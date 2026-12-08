@@ -21,11 +21,19 @@ def tv_arr(a, semilla=0):
 
 
 def periodico_arr(a, semilla=0):
-    """Diario chicha: gris, contraste alto y tramado de imprenta en blanco y negro."""
-    g = a.astype(np.float32) @ np.array([0.299, 0.587, 0.114], np.float32)
-    g = (g - g.mean()) * 2.0 + 140
-    g = np.where(g + np.random.default_rng(semilla).normal(0, 12, g.shape) > 128, 240, 28)
-    return np.repeat(g[..., None], 3, axis=2).astype(np.uint8)
+    """Diario chicha a color: colores chillones, pocas tintas, trama de imprenta, registro corrido y papel crema."""
+    f = a.astype(np.float32)
+    g = f @ np.array([0.299, 0.587, 0.114], np.float32)
+    f = g[..., None] + (f - g[..., None]) * 1.5               # más saturado
+    f = np.clip((f - 128) * 1.3 + 136, 0, 255)                 # más contraste
+    niveles = 4                                                # pocas tintas por canal (posterizado)
+    f = np.round(f / 255 * (niveles - 1)) / (niveles - 1) * 255
+    h, w = g.shape
+    yy, xx = np.mgrid[0:h, 0:w]
+    f[(xx + yy) % 3 == 0] *= 0.82                              # trama diagonal de la imprenta
+    f[:, 1:, 0] = f[:, :-1, 0].copy()                          # el rojo sale corrido 1 px (mal registro)
+    f *= np.array([250, 240, 214], np.float32) / 255           # el papel no es blanco: es crema
+    return np.clip(f, 0, 255).astype(np.uint8)
 
 
 def gris_arr(a, contraste=1.2):

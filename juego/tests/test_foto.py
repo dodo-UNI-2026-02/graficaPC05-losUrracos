@@ -119,12 +119,6 @@ class TestAmpayometro(unittest.TestCase):
         foto = evaluar(visor_en(300, 200), [persona("extra_1", 300, 200, tipo="extra")], 0.5, self.rel)
         self.assertEqual(foto.tipo, "aburrida")
 
-    def test_la_beba_sideral_vale_algo_y_no_tiene_riesgo(self):
-        foto = evaluar(visor_en(300, 190), [persona("beba", 300, 190, tipo="beba")], 0.3, self.rel)
-        self.assertEqual(foto.tipo, "beba")
-        self.assertEqual(foto.evidencia, "solida")
-        self.assertGreater(foto.jugosidad, 30)
-
     def test_jugosidad_siempre_entre_0_y_100(self):
         import random
         rng = random.Random(0)

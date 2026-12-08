@@ -22,9 +22,6 @@ PLANTILLAS = {
     ("solo", "suave"): ["{a} pasea por {lugar}", "{a} compra emoliente"],
     ("solo", "picante"): ["¡{a} solo y triste en {lugar}!", "¡{A} DE JUERGA SIN AVISAR!"],
     ("solo", "bomba"): ["¡{A} SE RETIRA PARA VENDER CEVICHE!", "¡{A} ABDUCIDO EN {LUGAR}!"],
-    ("beba", "suave"): ["La Beba Sideral comparte su sabiduría"],
-    ("beba", "picante"): ["¡La Beba Sideral revela el futuro!"],
-    ("beba", "bomba"): ["¡LA BEBA SIDERAL PREDICE EL FIN DEL MUNDO!"],
     ("aburrida", "suave"): ["Un día tranquilo en el barrio", "Las palomas de la plaza"],
     ("aburrida", "picante"): ["¡Señor misterioso camina por la vereda!"],
     ("aburrida", "bomba"): ["¡OVNI SOBRE LA CEVICHERÍA!"],
@@ -36,7 +33,6 @@ PORTADAS_CHICHA = {
     "reconciliacion": ["¡VOLVIERON!", "¡DONDE HUBO FUEGO...!", "¡SEGUNDAS PARTES!"],
     "oficial": ["¡SIGUEN JUNTITOS!", "¡NADA NUEVO, CAUSA!"],
     "solo": ["¡SOLITO SU ALMA!", "¡QUÉ PENA, PE!"],
-    "beba": ["¡SIDERAL!", "¡LO DIJO LA BEBA!"],
     "aburrida": ["¡NO PASÓ NADA!", "¡PURO RELLENO!"],
 }
 
@@ -71,8 +67,6 @@ def portada(foto, rng=random):
         bajada = f"{n['a']} y {n['b']} pescados en {n['lugar']}"
     elif foto.tipo == "solo":
         bajada = f"{n['a']} anda solito por {n['lugar']}"
-    elif foto.tipo == "beba":
-        bajada = "La vidente del pueblo lo vio en las estrellas"
     else:
         bajada = "El urraco se durmió en su chamba"
     return rng.choice(DIARIOS), rng.choice(PORTADAS_CHICHA[clave]), bajada

@@ -140,10 +140,6 @@ class Partida:
             citas.append(Cita(x, y, lugar, t0, False, 4.5))
         return sorted(citas, key=lambda c: c.t0)
 
-    def prediccion(self, citas):
-        """Lugar de la cita secreta del día (lo que 've' la Beba Sideral)."""
-        return next((c.lugar for c in citas if c.secreta), None)
-
     # ------------------------------------------------------------ emitir la foto del día
     def calcular(self, foto, tono):
         """(ganancia de rating, riesgo) de emitir `foto` con el titular `tono`."""
@@ -162,8 +158,6 @@ class Partida:
         riesgo = r_solida if foto.evidencia == "solida" else r_floja
         if tono == "bomba" and "senito" in foto.famosos:      # la Señito es intocable: riesgo doble
             riesgo *= 2
-        if foto.tipo == "beba":
-            riesgo = 0
         return round(ganancia, 1), riesgo
 
     def emitir(self, foto, tono, rng=None):

@@ -1,14 +1,14 @@
 """Simulación de un día en el mapa de ese día (lógica pura, sin pygame).
 
 Famosos con agenda y citas, gente que se pasa los chismes, el vehículo que cruza, los carritos ambulantes,
-Firulais, los guardaespaldas, la Beba Sideral y los especiales (Laura Bozo, la Chola Chabeca, el programa rival,
+Firulais, los guardaespaldas y los especiales (la Chola Chabeca, el programa rival,
 la Rulitos y el Tigre Garreca).
 """
 import math
 import random
 
 from . import config
-from .datos import (FAMOSOS, ESPECIALES, LUGARES, PIELES, FRASES_BEBA, FRASES_CHISME, FRASES_COMBI, FRASES_CARRITO,
+from .datos import (FAMOSOS, ESPECIALES, LUGARES, PIELES, FRASES_CHISME, FRASES_COMBI, FRASES_CARRITO,
                     ROSA, AMARILLO, VERDE, NARANJA, CIAN, MORADO)
 from .partida import clave
 
@@ -94,8 +94,6 @@ class Mundo:
         self.mapa = partida.mapa
         self.citas = partida.citas_del_dia()
         self.citas_estado = {id(c): "pendiente" for c in self.citas}
-        self.prediccion = None         # (lugar, texto) cuando la Beba habla
-        self.beba_hablo = False
         self.foco = {}                 # famoso -> segundos que el visor lleva encima
         self._crear_gente()
         self.combi = None
@@ -151,11 +149,6 @@ class Mundo:
             self.entidades.append(c)
         self.perro = Persona("firulais", "perro", 420, 200, vel=55, rng=rng)
         self.entidades.append(self.perro)
-        self.beba = Persona("beba", "beba", -20, 192, vel=26, rng=rng)
-        self.beba.visible = False
-        self.beba.datos["aparece"] = self.rng.uniform(0.12, 0.4)
-        self.beba.estado = "esperando"
-        self.entidades.append(self.beba)
         # especiales del día
         self.especiales = {}
         def nuevo(fid, x, y, visible=False):
@@ -165,9 +158,6 @@ class Mundo:
             self.especiales[fid] = e
             self.entidades.append(e)
             return e
-        if "bozo" in especiales:
-            e = nuevo("bozo", rng.uniform(100, 540), rng.uniform(Y_MIN + 10, Y_MAX - 10), True)
-            e.datos["grito"] = rng.uniform(8, 12)
         if "chabeca" in especiales:
             e = nuevo("chabeca", -12, LUGARES[mapa.lugares[4]].puerta[1] + 8)
             e.datos.update(inicio=rng.uniform(0.18, 0.3), dura=0.3)
@@ -210,7 +200,6 @@ class Mundo:
         for e in self.extras:
             self._extra(e, dt)
         self._perro(dt)
-        self._beba(dt)
         self._combi(dt)
         for c in self.carritos:
             self._carrito(c, dt)
@@ -391,42 +380,6 @@ class Mundo:
             if self.rng.random() < 0.3:
                 p.decir("¡Guau!", 1.0)
 
-    # ---- la Beba Sideral: cruza el barrio una vez al día; si le tomas foto, revela un secreto
-    def _beba(self, dt):
-        b = self.beba
-        if b.estado == "esperando" and self.hora >= b.datos["aparece"]:
-            b.estado, b.visible = "caminar", True
-            b.x, b.y = -10, 192
-            b.ir_a(config.ANCHO + 20, 186)
-            b.decir("¡Sideraaal!", 2.5)
-            self.eventos.append(("beba", None))
-        elif b.estado == "caminar":
-            b.objetivo = (config.ANCHO + 20, 186)
-            dx = config.ANCHO + 20 - b.x
-            b.x += min(dx, b.vel * dt)
-            b.y = 189 + 3 * math.sin(self.tiempo * 3)
-            b.mira = (1.0, 0.0)
-            b.moviendo = True
-            b.paso += dt * 4
-            if self.rng.random() < dt * 0.25:
-                b.decir(self.rng.choice(["¡Los astros!", "¡Sideral!", "Mercurio retrógrado...", "¡Brilla, brilla!"]), 2)
-            if b.x >= config.ANCHO + 10:
-                b.estado, b.visible = "fuera", False
-
-    def revelar_prediccion(self):
-        """Se llama cuando el jugador fotografía a la Beba."""
-        if self.beba_hablo:
-            return None
-        self.beba_hablo = True
-        lugar = self.partida.prediccion(self.citas)
-        if lugar is None:
-            return None
-        texto = self.rng.choice(FRASES_BEBA).format(lugar=LUGARES[lugar].nombre.upper())
-        self.prediccion = (lugar, texto)
-        self.beba.decir(texto, 4)
-        self.eventos.append(("prediccion", texto))
-        return texto
-
     # ---- la combi: cruza la pista y arruina las fotos
     def _combi(self, dt):
         if self.combi is None:
@@ -466,8 +419,6 @@ class Mundo:
     # ---- especiales
     def _especiales(self, dt):
         e = self.especiales
-        if "bozo" in e:
-            self._bozo(e["bozo"], dt)
         if "chabeca" in e:
             self._chabeca(e["chabeca"], dt)
         if "peluchon" in e:
@@ -482,24 +433,6 @@ class Mundo:
                 p.estado = "caminar"
         elif p.avanzar(dt):
             p.estado, p.timer = "esperar", self.rng.uniform(1.5, 4)
-
-    def _bozo(self, b, dt):
-        """Laura Bozo pasea y grita: las parejas que solo se saludan (citas falsas) se espantan."""
-        self._pasear(b, dt)
-        b.datos["grito"] -= dt
-        if b.datos["grito"] > 0:
-            return
-        b.datos["grito"] = self.rng.uniform(10, 15)
-        b.decir("¡QUE PASE EL DESGRACIADO!", 2.5)
-        self.eventos.append(("bozo", b.x, b.y - 40))
-        for c in self.citas:
-            k = id(c)
-            if c.real or self.citas_estado[k] not in ("yendo", "juntos"):
-                continue
-            a, o = self.famosos[c.a], self.famosos[c.b]
-            if math.dist((a.x, a.y), (b.x, b.y)) < 90:
-                a.decir("¡Ay, qué roche!", 1.5)
-                self._soltar(a, o, k)
 
     def _chabeca(self, c, dt):
         """La Chola Chabeca arma su concurso en el centro del mapa y la gente se junta a mirar."""

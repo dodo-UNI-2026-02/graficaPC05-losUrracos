@@ -134,9 +134,6 @@ ESPECIALES = {f.id: f for f in (
     Famoso("garreca", "El Tigre Garreca", "Tigre", "exentrenador", 0, (230, 230, 230), (60, 60, 70), (60, 60, 70),
            ("bigote",), frases=("¡Tres personas hacen un tigre!",),
            habilidad="Aparece cuando se arma un corrillo."),
-    Famoso("bozo", "Laura Bozo", "Laura", "conductora", 0, (200, 120, 40), (200, 40, 40), (40, 40, 40),
-           ("esponjado", "micro"), mujer=True, vel=30, frases=("¡QUE PASE EL DESGRACIADO!", "¡Basta, basta!"),
-           habilidad="Grita y espanta a las parejas que se están saludando."),
     Famoso("chabeca", "La Chola Chabeca", "Chabeca", "animadora", 1, NEGRO_PELO, (255, 140, 0), (200, 30, 120),
            ("trenzas", "pollera"), mujer=True, vel=24, frases=("¡Concurso, concurso!", "¡Acérquense, caseritos!"),
            habilidad="Arma un concurso y junta a la gente: ideal para corrillos."),
@@ -153,15 +150,9 @@ ESPECIALES = {f.id: f for f in (
 PERSONAJES = {**FAMOSOS, **ESPECIALES}
 CORTOS = {f.id: f.corto for f in PERSONAJES.values()}
 
-# El romance secreto que SÍ existe: se ven cada noche (la Beba Sideral sabe dónde)
+# El romance secreto que SÍ existe: se ven cada noche (en un lugar romántico del mapa)
 ROMANCE_SECRETO = ("gato", "yamila")
 FAMOSOS_POR_MAPA = 6            # incluye siempre al romance secreto
-
-FRASES_BEBA = [
-    "Esta noche el amor brillará en el {lugar}...",
-    "Los astros dicen: {lugar}. Ni más ni menos.",
-    "Veo, veo... dos corazones en el {lugar}.",
-]
 
 FRASES_COMBI = ["¡Al fondo hay sitio!", "¡Baja, baja, baja!", "¡Habla, sube!", "¡Todo Arequipa, todo Arequipa!"]
 FRASES_CARRITO = {

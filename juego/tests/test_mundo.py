@@ -76,20 +76,11 @@ class TestMundo(unittest.TestCase):
                             self.assertLess(abs(f.x - otro.x) + abs(f.y - otro.y), 20, (semilla, f.id))
                 p.nuevo_dia()
 
-    def test_hay_eventos_de_combi_beba_y_corazones(self):
+    def test_hay_eventos_de_combi_y_corazones(self):
         eventos = simular(Mundo(Partida(4), 4))
         tipos = {e[0] for e in eventos}
         self.assertIn("combi", tipos)
-        self.assertIn("beba", tipos)
         self.assertIn("corazon", tipos)
-
-    def test_la_beba_revela_el_lugar_de_la_cita_secreta(self):
-        m = Mundo(Partida(1), 1)
-        texto = m.revelar_prediccion()
-        secreta = next(c for c in m.citas if c.secreta)
-        self.assertEqual(m.prediccion[0], secreta.lugar)
-        self.assertTrue(texto)
-        self.assertIsNone(m.revelar_prediccion())                # solo habla una vez por día
 
     def test_guardaespaldas_bloquea_si_apuntas_mucho(self):
         p = Partida(0)
@@ -162,11 +153,11 @@ class TestMundo(unittest.TestCase):
         self.assertTrue(m.famosos["focacha"].visible)
 
     def test_especiales(self):
-        """Laura Bozo espanta citas falsas (nunca la secreta), la Chabeca junta gente y el rival roba exclusivas."""
+        """La Chabeca junta gente y el rival roba exclusivas (sin arruinar nunca la cita secreta)."""
         vistos = set()
         for semilla in range(12):
             p = Partida(semilla)
-            p.especiales[1] = ["bozo", "chabeca", "rivales"]
+            p.especiales[1] = ["chabeca", "rivales"]
             m = Mundo(p, semilla)
             secreta_juntos = False
             while not m.terminado:
@@ -177,7 +168,7 @@ class TestMundo(unittest.TestCase):
                 g, y = m.famosos["gato"], m.famosos["yamila"]
                 secreta_juntos |= g.cita_con == "yamila"
             self.assertTrue(secreta_juntos, semilla)
-        self.assertTrue({"bozo", "concurso", "robo"} <= vistos, vistos)
+        self.assertTrue({"concurso", "robo"} <= vistos, vistos)
 
     def test_el_tigre_aparece_con_el_corrillo(self):
         m = Mundo(Partida(0), 0)
