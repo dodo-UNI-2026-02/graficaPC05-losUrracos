@@ -76,10 +76,8 @@ class App:
         for e in eventos:
             if e.type == pygame.QUIT:
                 self.corriendo = False
-            elif e.type == pygame.KEYDOWN and e.key == pygame.K_ESCAPE:
-                self.corriendo = False
-            elif e.type == pygame.KEYDOWN and e.key == pygame.K_m:
-                self.son.alternar_mudo()
+            if e.type in (pygame.KEYDOWN, pygame.KEYUP, pygame.TEXTINPUT):
+                continue                           # el juego es puro mouse: el teclado no hace nada
             if hasattr(e, "pos") and e.type in (pygame.MOUSEMOTION, pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP):
                 self.raton = self._a_logico(e.pos)
             if e.type == pygame.MOUSEBUTTONDOWN and e.button == 1 and self.boton_sonido.collidepoint(self.raton):

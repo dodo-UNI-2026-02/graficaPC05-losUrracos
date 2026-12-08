@@ -1,5 +1,5 @@
-"""Datos fijos: lugares del barrio, famosos (parodias) y gente del barrio."""
-from dataclasses import dataclass, field
+"""Datos fijos: lugares, famosos (parodias), el programa rival y lo que grita la gente."""
+from dataclasses import dataclass
 
 # Colores chicha
 ROSA = (255, 46, 136)
@@ -71,9 +71,7 @@ class Famoso:
     pareja: str | None = None    # pareja oficial al empezar
     mujer: bool = False
     vel: float = 38
-    solo_noche: bool = False     # no sale hasta que oscurece
     frases: tuple = ()           # lo que dice de vez en cuando
-    habilidad: str = ""          # se explica en la presentación del día
 
 
 NEGRO_PELO = (20, 15, 15)
@@ -95,64 +93,42 @@ FAMOSOS = {f.id: f for f in (
            ("corte",)),
     Famoso("cuerwen", "Cuerwen el Cachudo", "Cuerwen", "cantante despechado", 0, (90, 60, 30), (200, 30, 40),
            (40, 40, 60), ("cachos",), frases=("Snif...", "¿Por qué a mí?", "Feliz Navidad... para otros",
-                                              "Yo la quería..."),
-           habilidad="Le fueron infiel: los cachos se le prenden cerca de una cita de verdad."),
+                                              "Yo la quería...")),
     Famoso("pancera", "La Pancera", "Pancera", "modelo", 1, (40, 25, 20), (230, 170, 60), (30, 20, 20),
-           ("pelo_largo", "manchas", "lentes"), mujer=True, vel=62, frases=("¡Grrr!", "¡Sin fotos, cariño!"),
-           habilidad="Es la más rápida del barrio: anticípala con la cámara."),
+           ("pelo_largo", "manchas", "lentes"), mujer=True, frases=("¡Grrr!", "¡Sin fotos, cariño!")),
     Famoso("blanca", "La Blanca de Chucuchito", "Blanca", "socialité", 0, (250, 245, 220), (250, 250, 250),
-           (200, 180, 200), ("pelo_largo", "cartera"), mujer=True, frases=("¿Y mi cartera?", "Ay, los futbolistas..."),
-           habilidad="Siempre anda cerca de los futbolistas."),
+           (200, 180, 200), ("pelo_largo", "cartera"), mujer=True, frases=("¿Y mi cartera?", "Ay, los futbolistas...")),
     Famoso("focacha", "La Focacha Farfulla", "Focacha", "futbolista", 2, NEGRO_PELO, (240, 240, 240), (200, 20, 30),
-           ("corte", "franja"), solo_noche=True, frases=("¡Arf, arf!", "¡A la juerga!"),
-           habilidad="Solo sale de noche, a la juerga."),
+           ("corte", "franja"), frases=("¡Arf, arf!", "¡A la juerga!")),
     Famoso("aladino", "Cristian Caverna", "Caverna", "futbolista y cantante", 2, NEGRO_PELO, (130, 60, 200),
-           (40, 40, 60), ("corte", "lampara"), "lopera", frases=("¡Ábrete, sésamo!", "♪ Cumbia ♪"),
-           habilidad="Se aparece «por arte de magia» en otro lugar."),
+           (40, 40, 60), ("corte", "lampara"), "lopera", frases=("¡Ábrete, sésamo!", "♪ Cumbia ♪")),
     Famoso("carlota", "Carlota", "Carlota", "conductora", 1, (50, 25, 15), (0, 190, 200), (30, 30, 50),
-           ("pelo_largo", "micro"), mujer=True, frases=("¡Ese Cristian me las paga!", "¡Al aire en 3, 2, 1!"),
-           habilidad="Ex de Cristian Domingo: si los pescas juntos, ¡reconciliación!"),
+           ("pelo_largo", "micro"), mujer=True, frases=("¡Ese Cristian me las paga!", "¡Al aire en 3, 2, 1!")),
     Famoso("cheila", "Cheila Riojas", "Cheila", "modelo y conductora", 0, RUBIO, (255, 255, 255), (255, 46, 136),
-           ("pelo_largo", "celular"), mujer=True, frases=("¡Selfie!", "¡Hola, mi gente bella!", "¿Salgo bien?"),
-           habilidad="Siempre se está tomando selfies: se queda quieta un rato."),
+           ("pelo_largo", "celular"), mujer=True, frases=("¡Selfie!", "¡Hola, mi gente bella!", "¿Salgo bien?")),
     Famoso("lopera", "Pamela Lopera", "Lopera", "tiktoker", 1, (60, 30, 20), (255, 120, 180), (40, 30, 60),
-           ("pelo_largo", "celular"), "aladino", True, frases=("¡Estoy en vivo!", "¡Denle like!"),
-           habilidad="Transmite en vivo: su chisme arranca con 2 vecinos contagiados."),
+           ("pelo_largo", "celular"), "aladino", True, frases=("¡Estoy en vivo!", "¡Denle like!")),
     Famoso("senito", "La Señito Valcalcetín", "Señito", "diva de la tele", 0, (250, 230, 150), (240, 220, 255),
-           (240, 220, 255), ("pelo_largo", "brillos"), mujer=True, frases=("¡Hola, mi gente!", "¡Qué lindo!"),
-           habilidad="La intocable: con titular BOMBA el riesgo es doble."),
+           (240, 220, 255), ("pelo_largo", "brillos"), mujer=True, frases=("¡Hola, mi gente!", "¡Qué lindo!")),
     Famoso("heart", "Mario Heart", "Mario", "piloto", 1, (50, 35, 25), (240, 240, 240), (30, 30, 30),
-           ("casco", "corazon"), vel=52, frases=("¡Brrrum!", "¡Pole position!")),
+           ("casco", "corazon"), frases=("¡Brrrum!", "¡Pole position!")),
     Famoso("susy", "Susy Diez", "Susy", "excongresista", 1, (90, 30, 20), (255, 60, 140), (255, 60, 140),
            ("pelo_largo", "banda"), mujer=True,
-           frases=("¡Vote por mí, que soy la diez!", "¡Yo no fui, fue mi otro yo!", "¡Tengo cuerpo de miss!"),
-           habilidad="Suelta frases absurdas; siempre da algo de rating."),
+           frases=("¡Vote por mí, que soy la diez!", "¡Yo no fui, fue mi otro yo!", "¡Tengo cuerpo de miss!")),
 )}
 
-# Personajes que no salen en ampays: hacen algo en el mapa
+# El programa rival: si ya están grabando al famoso que fotografías, te roban la exclusiva
 ESPECIALES = {f.id: f for f in (
-    Famoso("garreca", "El Tigre Garreca", "Tigre", "exentrenador", 0, (230, 230, 230), (60, 60, 70), (60, 60, 70),
-           ("bigote",), frases=("¡Tres personas hacen un tigre!",),
-           habilidad="Aparece cuando se arma un corrillo."),
-    Famoso("chabeca", "La Chola Chabeca", "Chabeca", "animadora", 1, NEGRO_PELO, (255, 140, 0), (200, 30, 120),
-           ("trenzas", "pollera"), mujer=True, vel=24, frases=("¡Concurso, concurso!", "¡Acérquense, caseritos!"),
-           habilidad="Arma un concurso y junta a la gente: ideal para corrillos."),
     Famoso("peluchon", "Peluchón", "Peluchón", "conductor rival", 0, (40, 30, 20), (40, 40, 90), (40, 40, 90),
-           ("brillo", "camara"), vel=40, frases=("¡Exclusiva nuestra!",),
-           habilidad="Con Yiyí, el programa rival: si llegan antes a una cita, te roban la exclusiva."),
+           ("brillo", "camara"), vel=40, frases=("¡Exclusiva nuestra!",)),
     Famoso("yiyi", "Yiyí", "Yiyí", "conductora rival", 0, (90, 50, 30), (240, 240, 240), (40, 40, 90),
            ("pelo_largo", "micro"), mujer=True, vel=40, frases=("¡Lo vimos primero!",)),
-    Famoso("rulitos", "Yanet la Rulitos", "Rulitos", "chismosa VIP", 1, (30, 20, 20), (255, 230, 0), (60, 30, 80),
-           ("rulos",), mujer=True, vel=26, frases=("¡Ay, no sabes!", "¡Me contaron!", "¡Chismeee!"),
-           habilidad="La chismosa más contagiosa del barrio."),
 )}
 
 PERSONAJES = {**FAMOSOS, **ESPECIALES}
 CORTOS = {f.id: f.corto for f in PERSONAJES.values()}
 
-# El romance secreto que SÍ existe: se ven cada noche (en un lugar romántico del mapa)
-ROMANCE_SECRETO = ("gato", "yamila")
-FAMOSOS_POR_MAPA = 6            # incluye siempre al romance secreto
+FAMOSOS_POR_MAPA = 6
 
 FRASES_COMBI = ["¡Al fondo hay sitio!", "¡Baja, baja, baja!", "¡Habla, sube!", "¡Todo Arequipa, todo Arequipa!"]
 FRASES_CARRITO = {
@@ -165,24 +141,13 @@ FRASES_EMOLIENTE = FRASES_CARRITO["emoliente"]
 FRASES_CHISME = ["¿Ya viste?", "¡Uyuyuy!", "¡Qué roche!", "¡No te creo!", "¡Habla!", "¡Asu mare!"]
 
 
-@dataclass
-class Relaciones:
-    """Parejas actuales. Cambian cuando un chisme se vuelve verdad."""
-    pareja: dict = field(default_factory=lambda: {f.id: f.pareja for f in FAMOSOS.values()})
-
-    def son_pareja(self, a, b):
-        return self.pareja.get(a) == b
-
-    def tiene_pareja(self, a):
-        return self.pareja.get(a) is not None
-
-    def juntar(self, a, b):
-        """a y b pasan a ser pareja; sus ex quedan solteros. Devuelve la lista de ex."""
-        ex = []
-        for x in (a, b):
-            antes = self.pareja.get(x)
-            if antes and antes not in (a, b):
-                self.pareja[antes] = None
-                ex.append(antes)
-        self.pareja[a], self.pareja[b] = b, a
-        return ex
+# Lo que grita la gente cuando el chisme ya es un tigre (según de qué era el chisme)
+GRITOS_TIGRE = {
+    "pareja": ["¡Infiel!", "¡Sinvergüenza!", "¡Ahí va el del ampay!"],
+    "carrito": ["¡Paga lo que debes!", "¡Pituco!", "¡Ahí va el que no paga!"],
+    "perro": ["¡Dale de comer!", "¡Pobre perrito!", "¡Maltratador!"],
+    "chicas": ["¡Mujeriego!", "¡Picaflor!", "¡Ahí va el del harén!"],
+    "musculosos": ["¡Infiel!", "¡Se fue con el del gym!", "¡Bandida!"],
+    "solo": ["¡Ahí va!", "¡Tú eres el del chisme!", "¡Uyuyuy!"],
+}
+FRASES_VICTIMA = ["¡Es mentira!", "¡Yo no fui!", "¡Déjenme en paz!", "¡Los voy a denunciar!"]

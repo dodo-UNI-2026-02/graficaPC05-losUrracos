@@ -34,10 +34,6 @@ def ev_mover(pos):
                               rel=(0, 0), buttons=(0, 0, 0))
 
 
-def ev_tecla(k):
-    return pygame.event.Event(pygame.KEYDOWN, key=k, mod=0, unicode="", scancode=0)
-
-
 class Bot:
     """Jugador automático. `habilidad` (0..1) = qué tan bueno es esperando el momento justo."""
 
@@ -67,9 +63,8 @@ class Bot:
                 for dx in (-14, 0, 14):
                     cx, cy = f.x + dx, f.y - 12
                     rect = (max(0, min(config.ANCHO - w, cx - w // 2)), max(0, min(config.ALTO_CALLE - h, cy - h // 2)), w, h)
-                    foto = evaluar(rect, m.entidades, m.hora, self.app.partida.relaciones, m.obstaculos(), zoom,
-                                    m.mapa.lugares)
-                    j = foto.jugosidad + (25 if foto.evidencia == "solida" and foto.tipo == "pareja" else 0)
+                    foto = evaluar(rect, m.entidades, m.hora, m.obstaculos(), m.mapa.lugares)
+                    j = foto.jugosidad - (40 if m.grabando and m.grabando in foto.famosos else 0)
                     if j > mejor[0]:
                         mejor = (j, (rect[0] + w // 2, rect[1] + h // 2), zoom)
         return mejor
@@ -84,13 +79,14 @@ class Bot:
             ev += self._calle(esc, dt)
         elif isinstance(esc, Edicion):
             esc.tono = self.tono
-            if esc.fotos and esc.foto_sel() and esc.foto_sel().evidencia == "floja" and self.app.partida.riesgo >= 50:
-                esc.tono = "suave"
-            f = esc.foto_sel()
-            if f is not None and f.noche > 0.5 and not f.retocada:
-                ev.append(ev_tecla(pygame.K_r))
+            if self.tono == "mixto":                       # inventa todo lo que puede sin llegar a la carceleta
+                p = self.app.partida
+                for t in ("bomba", "picante", "suave"):
+                    esc.tono = t
+                    if p.denuncias < config.MAX_DENUNCIAS - 1 or p.riesgo + config.TONOS[t][1] < config.RIESGO_DENUNCIA:
+                        break
             if esc.t > self.espera_menu:
-                ev.append(ev_tecla(pygame.K_RETURN))
+                ev.append(ev_clic(esc.boton_aire.rect.center))
         elif isinstance(esc, AlAire):
             if esc.t > 2.4:
                 ev.append(ev_clic((320, 200)))
@@ -100,7 +96,7 @@ class Bot:
         ev = []
         restan = config.FOTOS_POR_DIA - len(calle.fotos)
         if restan <= 0:
-            return [ev_tecla(pygame.K_SPACE)]
+            return [ev_clic(calle.boton_canal().center)]
         # Como una persona: mira cerca de donde está y de vez en cuando barre toda la pantalla
         self.pensar -= dt
         if self.pensar <= 0:
@@ -164,7 +160,7 @@ def jugar(semilla, habilidad=0.8, tono="picante", capturas=None, max_seg=900):
             break
     p = app.partida
     return dict(estado=p.estado, rating=round(p.rating, 1), denuncias=p.denuncias,
-                tigres=sum(r.completo for r in p.rumores.values()), dias=p.dia,
+                tigres=len(p.tigres), dias=p.dia,
                 ganancias=[round(e.ganancia, 1) for e in p.historial])
 
 
@@ -184,7 +180,8 @@ def main():
         print("Capturas en", carpeta)
     else:
         n = int(sys.argv[2]) if len(sys.argv) > 2 else 10
-        for hab, tono in ((0.9, "picante"), (0.5, "picante"), (0.9, "bomba"), (0.2, "suave")):
+        for hab, tono in ((0.9, "picante"), (0.5, "picante"), (0.9, "bomba"), (0.9, "mixto"), (0.5, "mixto"),
+                          (0.9, "suave")):
             res = [jugar(s, hab, tono) for s in range(n)]
             fin = {}
             for r in res:
@@ -195,9 +192,8 @@ def main():
 
 
 def capturas_especiales(carpeta):
-    """Pantallas que el bot no siempre alcanza: denuncia, victoria, noche con la combi y chisme hecho verdad."""
+    """Pantallas que el bot no siempre alcanza: el tigre en la calle, denuncia, victoria y los finales."""
     from ampay.foto import Foto
-    from ampay.partida import clave
 
     def guardar(app, nombre):
         pygame.image.save(pygame.transform.scale(app.pantalla, (1280, 720)), str(carpeta / nombre))
@@ -205,33 +201,30 @@ def capturas_especiales(carpeta):
     app = App(semilla=3, sonido=False)
     app.nueva_partida()
     p = app.partida
-    # 1) calle de noche con la combi y un chisme a punto de volverse verdad
-    p.emitir(Foto(tipo="pareja", pareja=("paulin", "yamila"), jugosidad=80, evidencia="floja", lugar="hotel",
-                  escandalo="infidelidad"), "picante")
+    # 1) el tigre: un famoso de mañana con su chisme inventado; sale en la pantalla previa y la calle lo persigue
+    victima = p.elencos[2][0]
+    p.emitir(Foto(tipo="chisme", situacion="carrito", protagonista=victima, otro="emoliente", jugosidad=80,
+                  lugar="quiosco"), "bomba")
     p.nuevo_dia()
+    app.cambiar(InicioDia(app))
+    for _ in range(int(1.2 / DT)):
+        app.paso([], DT)
+    guardar(app, "e1_inicio_con_tigre.png")
     calle = Calle(app)
     app.cambiar(calle)
     m = calle.mundo
-    verdad = False
-    while not m.terminado:
-        f = m.famosos["gato"]
+    while not m.terminado and not isinstance(app.escena, Edicion):
+        f = m.famosos[victima]
         app.paso([ev_mover((int(f.x), int(f.y) - 12))], DT)
-        if calle.verdades and not verdad:
-            verdad = True
-            for _ in range(int(0.4 / DT)):
-                app.paso([], DT)
-            guardar(app, "e1_chisme_hecho_verdad.png")
-        if m.combi and 200 < m.combi["x"] < 450 and m.hora > 0.62:
-            guardar(app, "e2_noche_combi.png")
-            break
-        if isinstance(app.escena, Edicion):
+        gritan = sum(1 for e in m.extras if e.burbuja and math.dist((e.x, e.y), (f.x, f.y)) < 60)
+        if gritan >= 2 and m.tiempo > 3:
+            guardar(app, "e2_tigre_en_la_calle.png")
             break
     # 2) al aire con denuncia
     app2 = App(semilla=4, sonido=False)
     app2.nueva_partida()
     app2.partida.riesgo = 70
-    foto = Foto(tipo="pareja", pareja=("cristian", "brenda"), jugosidad=88, evidencia="floja", lugar="disco",
-                escandalo="infidelidad")
+    foto = Foto(tipo="chisme", situacion="perro", protagonista="cristian", jugosidad=88, lugar="disco")
     img = app2.fondo("barrio").subsurface((260, 60, 124, 84)).copy()
     antes = app2.partida.rating
     em = app2.partida.emitir(foto, "bomba")
@@ -243,8 +236,7 @@ def capturas_especiales(carpeta):
     app3 = App(semilla=5, sonido=False)
     app3.nueva_partida()
     app3.partida.estado = "victoria"
-    app3.partida.rating = 31.5
-    app3.partida.rumores[clave("gato", "yamila")] = type("R", (), {"completo": True})()
+    app3.partida.rating = 44.5
     app3.cambiar(Final(app3))
     for _ in range(int(2 / DT)):
         app3.paso([], DT)
@@ -258,7 +250,7 @@ def capturas_especiales(carpeta):
         app4 = App(semilla=6, sonido=False)
         app4.nueva_partida()
         app4.partida.estado = estado
-        app4.partida.denuncias = 3 if estado == "derrota_denuncias" else 0
+        app4.partida.denuncias = 2 if estado == "derrota_denuncias" else 0
         app4.cambiar(Final(app4))
         for _ in range(int(2 / DT)):
             app4.paso([], DT)
@@ -266,7 +258,6 @@ def capturas_especiales(carpeta):
         for _ in range(int(3 / DT)):
             app4.paso([], DT)
         guardar(app4, nombre)
-
 
 
 if __name__ == "__main__":
