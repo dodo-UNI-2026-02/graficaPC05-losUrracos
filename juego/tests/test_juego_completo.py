@@ -1,0 +1,83 @@
+"""Tests de integración: el juego completo corre sin ventana, de la portada al final."""
+import os
+import sys
+import unittest
+from pathlib import Path
+
+os.environ["SDL_VIDEODRIVER"] = "dummy"
+os.environ["SDL_AUDIODRIVER"] = "dummy"
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "herramientas"))
+
+import pygame  # noqa: E402
+
+from ampay import config  # noqa: E402
+from ampay.app import App  # noqa: E402
+from ampay.escenas import AlAire, Calle, Edicion, Final, InicioDia, Portada, Tutorial  # noqa: E402
+import bot  # noqa: E402
+
+
+class TestJuegoCompleto(unittest.TestCase):
+    def test_partidas_completas_con_el_bot(self):
+        for semilla, tono in ((1, "picante"), (2, "bomba"), (3, "suave")):
+            r = bot.jugar(semilla, 0.6, tono)
+            self.assertIn(r["estado"], ("victoria", "derrota_rating", "derrota_denuncias"), r)
+            if r["estado"] != "derrota_denuncias":
+                self.assertEqual(r["dias"], config.DIAS)
+            self.assertEqual(len(r["ganancias"]), r["dias"])
+
+    def test_pasa_por_todas_las_escenas(self):
+        app = App(semilla=4, sonido=False)
+        b = bot.Bot(app, 0.6)
+        vistas = set()
+        for _ in range(int(400 / bot.DT)):
+            app.paso(b.eventos(bot.DT), bot.DT)
+            vistas.add(type(app.escena))
+            if isinstance(app.escena, Final):
+                break
+        self.assertEqual(vistas, {Portada, Tutorial, InicioDia, Calle, Edicion, AlAire, Final})
+
+    def test_foto_manual_con_clic(self):
+        app = App(semilla=5, sonido=False)
+        app.nueva_partida()
+        for _ in range(30):                                       # la portada del día espera un toque
+            app.paso([], bot.DT)
+        app.paso([bot.ev_clic((320, 200))], bot.DT)              # sale de InicioDia
+        calle = app.escena
+        self.assertIsInstance(calle, Calle)
+        app.paso([bot.ev_mover((300, 200)), bot.ev_clic((300, 200))], bot.DT)
+        self.assertEqual(len(calle.fotos), 1)
+        foto, img = calle.fotos[0]
+        self.assertEqual(img.get_size(), config.ZOOMS[0])
+        # rueda = zoom y el visor nunca se sale de la calle
+        app.paso([pygame.event.Event(pygame.MOUSEWHEEL, x=0, y=1, flipped=False, precise_x=0.0, precise_y=0.0,
+                                     touch=False), bot.ev_mover((639, 299))], bot.DT)
+        x, y, w, h = calle.visor
+        self.assertEqual((w, h), config.ZOOMS[1])
+        self.assertLessEqual(x + w, config.ANCHO)
+        self.assertLessEqual(y + h, config.ALTO_CALLE)
+        # máximo 3 fotos por día
+        for _ in range(5):
+            app.paso([bot.ev_clic((300, 200))], bot.DT)
+        self.assertEqual(len(calle.fotos), config.FOTOS_POR_DIA)
+        # ESPACIO lleva a la sala de edición
+        app.paso([bot.ev_tecla(pygame.K_SPACE)], bot.DT)
+        app.paso([], bot.DT)
+        self.assertIsInstance(app.escena, Edicion)
+
+    def test_r_reinicia_desde_el_final(self):
+        app = App(semilla=6, sonido=False)
+        app.nueva_partida()
+        app.partida.estado = "derrota_rating"
+        app.cambiar(Final(app))
+        app.paso([], bot.DT)
+        app.paso([bot.ev_tecla(pygame.K_r)], bot.DT)
+        self.assertIsInstance(app.escena, InicioDia)
+        self.assertEqual(app.partida.dia, 1)
+
+    def test_escape_cierra(self):
+        app = App(semilla=7, sonido=False)
+        self.assertFalse(app.paso([bot.ev_tecla(pygame.K_ESCAPE)], bot.DT))
+
+
+if __name__ == "__main__":
+    unittest.main()
