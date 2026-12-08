@@ -504,15 +504,6 @@ def dibujar_entidad(s, e, t):
         s.fill((130, 85, 40), (x + 4 * lado - (2 if lado < 0 else 0), y - 9, 4, 4))
         s.fill(TINTA, (x + 5 * lado, y - 8, 1, 1))
         s.fill((130, 85, 40), (x - 6 * lado, y - 8 + (1 if math.sin(t * 15) > 0 else 0), 1, 3))  # cola
-    elif tipo == "beba":
-        x, y = int(e.x), int(e.y)
-        dibujar_persona(s, x, y, PIELES[0], (255, 80, 200), MORADO, MORADO, e.mira, "pelo_largo", e.paso, e.moviendo)
-        s.fill(MORADO, (x - 6, y - 8, 13, 5))                    # vestido
-        for i in range(4):
-            if (int(t * 8) + i) % 2:
-                s.fill(BLANCO, (x - 5 + i * 3, y - 11 + (i % 2) * 3, 1, 1))  # lentejuelas
-        s.fill(AMARILLO, (x - 2, y - 27, 5, 2))                  # tiara
-        s.fill(AMARILLO, (x, y - 29, 1, 2))
 
 
 def dibujar_famoso(s, f, x, y, mira=(0, 1), paso=0.0, moviendo=False, disfrazado=False, alerta=False):

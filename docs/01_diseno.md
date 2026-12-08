@@ -2,7 +2,7 @@
 
 > **Estado (2026-12-02):** ya hay un prototipo jugable en `juego/` que implementa casi todo este documento. Los
 > números finales (46 s por día, meta de 25 puntos, riesgos por titular) y los personajes criollos agregados
-> (Beba Sideral, combi, emolientero, Doña Cucha, Firulais) están en el README y en `02_decisiones_y_pendientes.md`.
+> (combi, carritos, Doña Cucha, Firulais) están en el README y en `02_decisiones_y_pendientes.md`.
 
 ## Idea en una línea
 
@@ -68,7 +68,7 @@ Al disparar se revisa qué personajes quedan dentro del rectángulo del visor:
 ## Victoria y derrota
 
 - **Victoria:** llegar a la meta de rating al final del día 5.
-- **Derrota:** 3 denuncias (te botan del programa) o rating por debajo del mínimo (cancelan el segmento).
+- **Derrota:** 2 denuncias (te botan del programa) o rating por debajo del mínimo (cancelan el segmento).
   _Por decidir si quedan las dos._
 
 ## El mundo reacciona (escalada)
@@ -106,7 +106,7 @@ usar logos reales (ni del programa real ni de los diarios).
 
 - **PyGame** (pygame-ce ya instalado).
 - **La foto:** `screen.subsurface(rect).copy()` + filtros del curso con `surfarray`/numpy (grano, desenfoque,
-  viñeta, look VHS para la tele, blanco y negro para el diario).
+  viñeta, look VHS para la tele, diario a color con pocas tintas, trama de imprenta y papel crema).
 - **Puntaje:** distancias, producto punto de las miradas y la zona que contiene el encuadre.
 - **NPC:** máquinas de estados con rutas entre puntos de interés y horarios de día/noche.
 - **Línea gráfica:** estética chicha (fluorescentes, tipografía de cartel), interfaz de tele de señal abierta

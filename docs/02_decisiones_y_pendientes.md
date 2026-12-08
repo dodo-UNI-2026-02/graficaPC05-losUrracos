@@ -22,6 +22,11 @@
 | 2026-12-07 | Carritos ambulantes (emoliente en los 3 mapas, más anticuchos, helados o salchipapas): máximo 2 por mapa y 12 vecinos (antes 16) para no saturar. |
 | 2026-12-07 | Botón de parlante en todas las pantallas (además de la tecla M); `--mudo` empieza silenciado. |
 | 2026-12-07 | **Historia**: eres un aspirante a urraco a prueba 3 días. Tres finales: contratado (de espaldas con el chaleco del canal rumbo al Congreso, «continuará»), sin chamba (imagen en 3: sale del canal, vende periódicos, mira a Magoly desde El Tambito) y carceleta (carta del canal: lo felicitan pero no lo contratan). Se quitó el giro del «urraco ampayado». |
+| 2026-12-07 | Se quitan la **Beba Sideral** y **Laura Bozo**. Sin avisos emergentes arriba de la calle (lo importante sale como texto flotante en su sitio); con el rollo lleno, «¡ESPACIO! al canal» parpadea en el HUD. |
+| 2026-12-07 | Pantalla previa al día con poco texto: elenco en muñequitos (? = disfrazado, de terno = con guardaespaldas), especiales en una línea y máx. 2 chismes. El nombre del diario se achica para no pisar el lema. |
+| 2026-12-07 | **Denuncias alcanzables**: riesgo suave 0/20, picante 0/50, bomba 30/100 y **2 denuncias = carceleta** (con 3 emisiones y el máximo anterior de 75 por bomba nunca se llegaba a 3). |
+| 2026-12-07 | Foto del diario **a color** (antes umbral a blanco y negro): saturación y contraste altos, 4 tintas por canal, trama diagonal, rojo corrido 1 px y papel crema. |
+| 2026-12-08 | **Meta subida a 50** (sin la Beba el bot ganaba siempre con 13). Balance con el bot: hábil + picante 7/10 victorias; medio + picante y torpe + suave 0/10; puras bombas siempre a la carceleta. |
 
 ## Pendientes
 

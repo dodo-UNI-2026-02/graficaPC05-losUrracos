@@ -22,10 +22,15 @@ class TestFiltros(unittest.TestCase):
         out = filtros.tv_arr(blanco)
         self.assertLess(out[:3, :3].mean(), out[28:32, 38:42].mean())
 
-    def test_periodico_es_blanco_y_negro(self):
-        out = filtros.periodico_arr(self.img)
-        self.assertTrue(set(np.unique(out)).issubset({28, 240}))
-        self.assertTrue((out[..., 0] == out[..., 1]).all())
+    def test_periodico_es_a_color(self):
+        rojo = np.zeros((12, 12, 3), np.uint8)
+        rojo[..., 0] = 220
+        out = filtros.periodico_arr(rojo)
+        self.assertEqual(out.shape, rojo.shape)
+        self.assertGreater(out[..., 0].mean(), out[..., 2].mean() + 80)     # lo rojo sigue rojo
+        blanco = filtros.periodico_arr(np.full((12, 12, 3), 255, np.uint8))
+        self.assertGreater(blanco[..., 0].mean(), blanco[..., 2].mean())    # el papel es crema, no blanco
+        self.assertLessEqual(len(np.unique(filtros.periodico_arr(self.img)[..., 1])), 12)  # pocas tintas
 
     def test_noche_oscurece_y_azula(self):
         gris = np.full((4, 4, 3), 200, np.uint8)
@@ -106,7 +111,7 @@ class TestNoticias(unittest.TestCase):
 
     def test_portada_para_todos_los_tipos(self):
         for foto in (Foto(tipo="pareja", pareja=("gato", "brenda"), escandalo="romance", lugar="disco"),
-                     Foto(tipo="solo", protagonista="gato"), Foto(tipo="beba"), Foto(tipo="aburrida"),
+                     Foto(tipo="solo", protagonista="gato"), Foto(tipo="aburrida"),
                      Foto(tipo="arruinada")):
             diario, grande, bajada = noticias.portada(foto, random.Random(1))
             self.assertIn(diario, noticias.DIARIOS)

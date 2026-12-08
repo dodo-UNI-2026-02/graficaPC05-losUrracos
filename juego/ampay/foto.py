@@ -1,6 +1,6 @@
 """El Ampayómetro: evalúa qué tan jugosa es una foto (lógica pura, sin pygame).
 
-Cada entidad que se pasa necesita: id, tipo ("famoso", "extra", "beba", "perro", "guardia", ...), x, y (pies),
+Cada entidad que se pasa necesita: id, tipo ("famoso", "extra", "perro", "guardia", ...), x, y (pies),
 mira (vector unitario), visible, disfrazado, cita_con (id o None) y bloqueando (solo guardias).
 """
 from dataclasses import dataclass, field
@@ -15,7 +15,7 @@ CUERPO_W, CUERPO_H = 12, 24
 
 @dataclass
 class Foto:
-    tipo: str = "aburrida"          # "pareja", "solo", "beba", "aburrida", "arruinada"
+    tipo: str = "aburrida"          # "pareja", "solo", "aburrida", "arruinada"
     pareja: tuple | None = None     # ids de los famosos
     protagonista: str | None = None  # famoso de una foto "solo"
     jugosidad: int = 0              # 0..100
@@ -165,7 +165,6 @@ def _evaluar(rect, entidades, hora, relaciones, obstaculos=(), zoom=0, lugares=N
     famosos = [e for e in dentro if e.tipo == "famoso" and (not e.disfrazado or max_zoom)]
     disfrazados = [e for e in dentro if e.tipo == "famoso" and e.disfrazado and not max_zoom]
     perro = any(e.tipo == "perro" for e in dentro)
-    beba = next((e for e in dentro if e.tipo == "beba"), None)
 
     mejor = None
     for a, b in combinations(famosos, 2):
@@ -178,11 +177,7 @@ def _evaluar(rect, entidades, hora, relaciones, obstaculos=(), zoom=0, lugares=N
         evidencia = "solida" if (a.cita_con == b.id and b.cita_con == a.id) else "floja"
         foto = Foto(tipo="pareja", pareja=(a.id, b.id), jugosidad=j, evidencia=evidencia, lugar=det["lugar"],
                     escandalo=det["escandalo"], motivos=motivos_pareja(det, noche, perro), detalle=det)
-        if beba is None or j >= 45:
-            return foto
-
-    if beba is not None:
-        return Foto(tipo="beba", jugosidad=45, evidencia="solida", motivos=["+ ¡La Beba Sideral!"])
+        return foto
 
     if famosos:
         f = famosos[0]

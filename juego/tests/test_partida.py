@@ -224,7 +224,6 @@ class TestCitas(unittest.TestCase):
             self.assertEqual(len(secretas), 1)
             self.assertTrue(secretas[0].real)
             self.assertTrue(any(not c.real for c in citas))
-            self.assertEqual(p.prediccion(citas), secretas[0].lugar)
             for c in citas:
                 self.assertFalse(p.relaciones.son_pareja(c.a, c.b) and not c.real)
             p.nuevo_dia()

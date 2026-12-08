@@ -17,7 +17,7 @@ Nochebuena en el centro): tienes que llenar la barra de **rating** con fotos pic
 |---|---|---|
 | **Contratado** | Llenas o superas la barra de rating | De espaldas, con el chaleco del canal y la urraca en la espalda, caminando hacia el Congreso. «CONTINUARÁ...» |
 | **Sin chamba** | No llenas la barra | Imagen partida en 3: sales del canal con tu cajita, vendes el Ujú! en la esquina y miras a Magoly en la tele de El Tambito |
-| **Carceleta** | Tres denuncias por difamación | Tras las rejas te llega una carta del canal: te felicitan por tu trabajo... pero no contratan a alguien que está en cana |
+| **Carceleta** | Dos denuncias por difamación (una bomba sin pruebas ya es una) | Tras las rejas te llega una carta del canal: te felicitan por tu trabajo... pero no contratan a alguien que está en cana |
 
 ## Relación con "Tres personas hacen un tigre"
 
@@ -50,8 +50,8 @@ Requisitos: Python 3 con `pygame-ce` (o `pygame`) y `numpy`.
 
 **Un día (≈46 s de calle, de 16:00 a 01:00):** tomas fotos → eliges una y cómo venderla (**suave** ×1.0,
 **picante** ×1.5, **bomba** ×2.2) → sale al aire con rating, reacciones y, si exageraste una coincidencia,
-**carta notarial**. **3 días, un mapa distinto cada día.** **Ganas** con 13 puntos de rating; **pierdes** con
-3 denuncias o si no llegas a la meta.
+**carta notarial**. **3 días, un mapa distinto cada día.** **Ganas** con 50 puntos de rating; **pierdes** con
+2 denuncias o si no llegas a la meta.
 
 ## Los tres mapas
 
@@ -90,12 +90,11 @@ especiales. **En la portada desfilan todos.**
 | Especial | Qué hace |
 |---|---|
 | El Tigre Garreca | Aparece cuando se arma el primer corrillo: «¡Tres personas hacen un tigre!» |
-| Laura Bozo | Grita «¡Que pase el desgraciado!» y espanta a las parejas que solo se saludan (nunca a una cita real) |
 | La Chola Chabeca | Arma un concurso en el centro del mapa y la gente se junta: ideal para corrillos |
 | Peluchón y Yiyí | El programa rival: si llegan primero a una cita real, esa foto vale la mitad |
 | Yanet la Rulitos | Chismosa VIP: contagia a más distancia (algunos días reemplaza a Doña Cucha) |
 
-Siguen también la **Beba Sideral** (revela dónde será la cita secreta), **Doña Cucha**, **Firulais**, los
+Siguen también **Doña Cucha**, **Firulais**, los
 **guardaespaldas** (1.ª vez en la tele) y el **disfraz** (2.ª vez). Sonidos y música generados con numpy.
 
 ## Temas del curso que usa el juego
@@ -119,7 +118,7 @@ Siguen también la **Beba Sideral** (revela dónde será la cita secreta), **Do�
 | `ampay/mapas.py` | Los 3 mapas: lugares, a dónde va la gente de tarde y de noche, vehículo, carritos y especiales |
 | `ampay/foto.py` | **Ampayómetro**: cercanía, miradas (producto punto), lugar, encuadre y escándalo |
 | `ampay/partida.py` | Reglas: rating, riesgo y denuncias, rumores (TV + diario + calle), citas del día |
-| `ampay/mundo.py` | Simulación del mapa del día: agendas, citas, vehículo, carritos, especiales, Beba, guardias, contagio |
+| `ampay/mundo.py` | Simulación del mapa del día: agendas, citas, vehículo, carritos, especiales, guardias, contagio |
 | `ampay/filtros.py` | Procesamiento de imágenes con numpy: look de tele (grano, barrido, viñeta), tramado de diario, gris |
 | `ampay/sonido.py` | Síntesis de sonido con numpy |
 | `ampay/sprites.py` | Dibujo procedural del barrio y los personajes (placeholder del arte final) |

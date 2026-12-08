@@ -70,12 +70,8 @@ class Bot:
                     foto = evaluar(rect, m.entidades, m.hora, self.app.partida.relaciones, m.obstaculos(), zoom,
                                     m.mapa.lugares)
                     j = foto.jugosidad + (25 if foto.evidencia == "solida" and foto.tipo == "pareja" else 0)
-                    if m.beba.visible and not m.beba_hablo:
-                        pass
                     if j > mejor[0]:
                         mejor = (j, (rect[0] + w // 2, rect[1] + h // 2), zoom)
-        if m.beba.visible and not m.beba_hablo and 20 < m.beba.x < config.ANCHO - 20:
-            return (999, (m.beba.x, m.beba.y - 12), 0)
         return mejor
 
     def eventos(self, dt):
@@ -199,7 +195,7 @@ def main():
 
 
 def capturas_especiales(carpeta):
-    """Pantallas que el bot no siempre alcanza: denuncia, victoria, noche con la Beba y chisme hecho verdad."""
+    """Pantallas que el bot no siempre alcanza: denuncia, victoria, noche con la combi y chisme hecho verdad."""
     from ampay.foto import Foto
     from ampay.partida import clave
 
@@ -209,26 +205,24 @@ def capturas_especiales(carpeta):
     app = App(semilla=3, sonido=False)
     app.nueva_partida()
     p = app.partida
-    # 1) calle de noche con la Beba hablando, la combi y un chisme a punto de volverse verdad
+    # 1) calle de noche con la combi y un chisme a punto de volverse verdad
     p.emitir(Foto(tipo="pareja", pareja=("paulin", "yamila"), jugosidad=80, evidencia="floja", lugar="hotel",
                   escandalo="infidelidad"), "picante")
     p.nuevo_dia()
     calle = Calle(app)
     app.cambiar(calle)
     m = calle.mundo
-    m.beba.datos["aparece"] = 0.6
-    hablo = verdad = False
+    verdad = False
     while not m.terminado:
         f = m.famosos["gato"]
         app.paso([ev_mover((int(f.x), int(f.y) - 12))], DT)
-        if m.beba.visible and 200 < m.beba.x < 400 and not hablo:
-            m.revelar_prediccion()
-            hablo = True
-        if any(a[2] > 5 and "REALIDAD" in a[0] for a in calle.avisos) and not verdad:
+        if calle.verdades and not verdad:
             verdad = True
+            for _ in range(int(0.4 / DT)):
+                app.paso([], DT)
             guardar(app, "e1_chisme_hecho_verdad.png")
-        if hablo and m.combi and 200 < m.combi["x"] < 450 and m.hora > 0.62:
-            guardar(app, "e2_noche_beba_combi.png")
+        if m.combi and 200 < m.combi["x"] < 450 and m.hora > 0.62:
+            guardar(app, "e2_noche_combi.png")
             break
         if isinstance(app.escena, Edicion):
             break
