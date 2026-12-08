@@ -5,7 +5,7 @@ import random
 import pygame
 
 from . import config, filtros, noticias
-from .datos import CORTOS, ESPECIALES, FAMOSOS, PERSONAJES, LUGARES, ROSA, AMARILLO, VERDE, NARANJA, CIAN, MORADO, ROJO, TINTA, BLANCO, PIELES
+from .datos import CORTOS, FAMOSOS, PERSONAJES, LUGARES, ROSA, AMARILLO, VERDE, NARANJA, CIAN, MORADO, ROJO, TINTA, BLANCO, PIELES
 from .foto import evaluar
 from .mundo import Mundo
 from .partida import Partida
@@ -35,7 +35,7 @@ class Escena:
         return e.type == pygame.MOUSEBUTTONDOWN and e.button == 1
 
     def continuar(self, e):
-        return self.clic(e) or (e.type == pygame.KEYDOWN and e.key in (pygame.K_SPACE, pygame.K_RETURN))
+        return self.clic(e)
 
 
 def fondo_chicha(s, t, c1=ROSA, c2=(255, 90, 160), paso=40):
@@ -125,7 +125,6 @@ class Portada(Escena):
         if int(self.t * 2) % 2 == 0:
             texto(s, self.f.titulo(20), "CLIC PARA EMPEZAR", (320, 252), AMARILLO, borde=TINTA, centro=True,
                   ancho_borde=2)
-        texto(s, self.f.chica(), "M o el parlante: sonido   ESC: salir", (6, 4), TINTA)
 
 
 # ======================================================================= tutorial
@@ -133,12 +132,12 @@ PAGINAS = [
     "¡Así que quieres ser mi URRACO! Soy Magoly. Te pongo a prueba 3 días: hoy el barrio, mañana la playa y el "
     "último día, ¡Nochebuena! Si llenas la barra de RATING, la chamba es tuya.",
     "Mueve el MOUSE: es tu cámara. CLIC para tomar la foto y RUEDA para el zoom. Tienes solo 3 fotos por día.",
-    "Quiero FAMOSOS JUNTITOS: cerca, mirándose, en la puerta de un hotel o una disco, y mejor de noche. Si uno ya "
-    "tiene pareja... ¡uyuyuy, más rating! Mira el AMPAYÓMETRO antes de disparar.",
-    "Pero ojo: si te inventas un romance y lo vendes como BOMBA, te denuncian por DIFAMACIÓN. Tres denuncias y "
-    "terminas en la CARCELETA. Cuando sale un corazoncito, es amor de verdad.",
-    "Y el secreto del oficio: si la TELE, el DIARIO y la CALLE repiten tu chisme... ¡se vuelve verdad! Tres "
-    "personas hacen un tigre. ¡A chambear, aspirante!",
+    "Todo es chisme: pesca a un famoso con ALGO al lado. Otro famoso, un carrito, un perrito, un grupito de chicas "
+    "o de musculosos... ¡Mira el AMPAYÓMETRO antes de disparar!",
+    "En el canal eliges el titular: LA VERDAD, EXAGERADO o INVENTADO. Más exagerado = más rating... y más riesgo. "
+    "Dos denuncias y terminas en la CARCELETA.",
+    "Y ojo: tres personas hacen un tigre. Si la tele, el diario y la calle repiten tu chisme exagerado, se vuelve "
+    "un TIGRE que se come al famoso. ¡A chambear, aspirante!",
 ]
 
 
@@ -147,14 +146,16 @@ class Tutorial(Escena):
         super().__init__(app)
         self.pagina = 0
 
+    SALTAR = pygame.Rect(540, 296, 80, 22)
+
     def evento(self, e):
-        if self.continuar(e):
+        if self.clic(e) and self.SALTAR.collidepoint(self.app.raton):
+            self.app.nueva_partida()
+        elif self.continuar(e):
             self.app.son.tocar("pop")
             self.pagina += 1
             if self.pagina >= len(PAGINAS):
                 self.app.nueva_partida()
-        elif e.type == pygame.KEYDOWN and e.key == pygame.K_s:
-            self.app.nueva_partida()
 
     def dibujar(self, s):
         fondo_chicha(s, self.t, (40, 20, 60), (55, 30, 80))
@@ -167,7 +168,10 @@ class Tutorial(Escena):
         parrafo(s, self.f.get("arialbd.ttf", 14), PAGINAS[self.pagina], 236, 76, 370, TINTA, 19)
         for i in range(len(PAGINAS)):
             pygame.draw.circle(s, AMARILLO if i == self.pagina else GRIS, (380 + i * 14, 250), 4)
-        texto(s, self.f.media(), "clic: seguir   ·   S: saltar", (420, 300), BLANCO)
+        texto(s, self.f.media(), "clic: seguir", (380, 300), BLANCO, centro=True)
+        encima = self.SALTAR.collidepoint(self.app.raton)
+        caja(s, self.SALTAR, AMARILLO if encima else GRIS, BLANCO, 5, 1)
+        texto(s, self.f.media(), "SALTAR »", self.SALTAR.center, TINTA, centro=True)
 
 
 # ======================================================================= inicio de cada día
@@ -175,35 +179,19 @@ class InicioDia(Escena):
     def __init__(self, app):
         super().__init__(app)
         p = app.partida
-        self.lineas = []
-        if p.historial:
-            em = p.historial[-1]
-            self.portada = em.portada
-            self.foto = app.ultima_foto
-        else:
-            self.portada = None
-            self.foto = None
-        for r in p.rumores.values():
-            if r.completo:
-                continue
-            a, b = (CORTOS[x] for x in r.pareja)
-            self.lineas.append((f"Chisme {a} + {b}:", r))
+        em = p.historial[-1] if p.historial else None
+        self.portada = em.portada if em else None
+        self.foto = app.ultima_foto if em else None
+        self.tigre = em.tigre if em else None              # lo que el chisme de ayer le hizo al famoso
         # Sem05: la foto de ayer circula por WhatsApp; cada reenvío la vuelve a comprimir en JPEG
         self.wsp, self.reenvios = None, 0
-        if p.historial and self.foto is not None and p.historial[-1].foto is not None                 and p.historial[-1].foto.tipo == "pareja":
-            from .partida import clave
-            r = p.rumores.get(clave(*p.historial[-1].foto.pareja))
-            if r is not None:
-                self.reenvios = 2 + len(r.contagiados)          # la tele + el diario + cada vecino que lo pasa
-                img = filtros.reenviar(self.foto, self.reenvios, config.CALIDAD_WHATSAPP)
-                k = 84 / img.get_width()
-                self.wsp = pygame.transform.scale(img, (84, int(img.get_height() * k)))
-        # poco texto: el elenco se muestra con sus muñequitos; solo se avisa lo que cambia cómo jugar
+        if em is not None and self.foto is not None and em.foto is not None and em.foto.tipo == "chisme":
+            self.reenvios = {"suave": 2, "picante": 6, "bomba": 10}[em.tono]     # lo exagerado se reenvía más
+            img = filtros.reenviar(self.foto, self.reenvios, config.CALIDAD_WHATSAPP)
+            k = 84 / img.get_width()
+            self.wsp = pygame.transform.scale(img, (84, int(img.get_height() * k)))
         self.elenco = list(p.elenco)
-        self.disfrazados = p.disfrazados & set(p.elenco)
-        self.escoltados = (p.guardias - p.disfrazados) & set(p.elenco)
-        self.especiales = ["Peluchón y Yiyí" if e == "rivales" else ESPECIALES[e].corto
-                           for e in p.especiales.get(p.dia, [])]
+        self.perseguidos = p.perseguidos
         app.son.tocar("jingle", 0.6)
 
     def evento(self, e):
@@ -231,50 +219,31 @@ class InicioDia(Escena):
         fondo_chicha(s, self.t, (255, 200, 0), (255, 220, 60))
         p = self.app.partida
         cx = 130 if self.wsp is not None else 180                    # centro de la columna izquierda
-        texto(s, self.f.titulo(46), f"DÍA {p.dia}", (cx, 14), ROSA, borde=TINTA, centro=True, ancho_borde=3)
-        texto(s, self.f.titulo(20), p.mapa.nombre.upper(), (cx, 66), TINTA, centro=True)
-        texto(s, self.f.media(), f"meta: {config.META_RATING:.0f} pts de rating", (cx, 92), TINTA, centro=True)
+        dy = 0 if self.tigre else 24                                 # sin tigre hay menos texto: baja un poco
+        texto(s, self.f.titulo(46), f"DÍA {p.dia}", (cx, 14 + dy), ROSA, borde=TINTA, centro=True, ancho_borde=3)
+        texto(s, self.f.titulo(20), p.mapa.nombre.upper(), (cx, 66 + dy), TINTA, centro=True)
+        texto(s, self.f.media(), f"meta: {config.META_RATING:.0f} pts de rating", (cx, 92 + dy), TINTA, centro=True)
         # el elenco de hoy, en muñequitos
         ancho = 224 if self.wsp is not None else 320
         sep = ancho / max(1, len(self.elenco))
         x0 = cx - ancho / 2 + sep / 2
-        caja(s, (int(cx - ancho / 2 - 6), 112, ancho + 12, 104), (255, 240, 200), TINTA, 6, 2)
-        texto(s, self.f.chica(), "HOY SALEN", (cx, 115), TINTA, centro=True)
+        caja(s, (int(cx - ancho / 2 - 6), 112 + dy, ancho + 12, 104), (255, 240, 200), TINTA, 6, 2)
+        texto(s, self.f.chica(), "HOY SALEN", (cx, 115 + dy), TINTA, centro=True)
         for k, fid in enumerate(self.elenco):
             x = int(x0 + k * sep)
             mini = pygame.Surface((36, 44), pygame.SRCALPHA)          # muñequito al doble de tamaño
-            if fid in self.escoltados:                                 # su guardaespaldas, de terno, detrás
-                dibujar_persona(mini, 23, 39, PIELES[2], (10, 10, 10), (25, 25, 30), (25, 25, 30), (0, 1), "lentes", alto=2)
-            dibujar_famoso(mini, FAMOSOS[fid], 15, 41, (0, 1), 0, False, fid in self.disfrazados)
-            s.blit(pygame.transform.scale(mini, (72, 88)), (x - 32, 112))
-            texto(s, self.f.chica(), CORTOS[fid], (x, 202), TINTA, centro=True)
-            if fid in self.disfrazados:
-                texto(s, self.f.titulo(18), "?", (x + 12, 128), ROJO, borde=TINTA)
-        y = 222
-        if self.disfrazados:
-            texto(s, self.f.chica(), "? = disfrazado: usa el zoom máximo", (cx, y), ROJO, centro=True)
-            y += 11
-        if self.escoltados:
-            texto(s, self.f.chica(), "de terno = su guardaespaldas", (cx, y), TINTA, centro=True)
-            y += 11
-        if self.especiales:
-            texto(s, self.f.chica(), "también anda: " + " · ".join(self.especiales), (cx, y), TINTA, centro=True)
-            y += 11
-        # los chismes en curso: TV + DIARIO + CALLE
-        y += 6
-        for txt, r in self.lineas[:2]:
-            texto(s, self.f.media(), txt.rstrip(":"), (cx - ancho / 2, y), TINTA)
-            y += 15
-            marcas = [("TV", r.tv), ("DIARIO", r.diario),
-                      (f"CALLE {min(r.efectivos, config.CONTAGIADOS_PARA_CALLE)}/{config.CONTAGIADOS_PARA_CALLE}",
-                       r.calle)]
-            x = cx - ancho / 2
-            for nombre, ok in marcas:
-                w = self.f.chica().size(nombre)[0] + 8
-                caja(s, (int(x), y, w, 12), VERDE if ok else GRIS, TINTA, 3, 1)
-                texto(s, self.f.chica(), nombre, (int(x) + 4, y), TINTA)
-                x += w + 4
-            y += 18
+            dibujar_famoso(mini, FAMOSOS[fid], 15, 41, (0, 1), 0, False)
+            s.blit(pygame.transform.scale(mini, (72, 88)), (x - 32, 112 + dy))
+            texto(s, self.f.chica(), CORTOS[fid], (x, 202 + dy), ROJO if fid in self.perseguidos else TINTA,
+                  centro=True)
+        # el tigre de ayer: lo que tu chisme exagerado le hizo al famoso
+        if self.tigre:
+            y = 224
+            caja(s, (int(cx - ancho / 2 - 6), y, ancho + 12, 62), TINTA, ROJO, 6, 2)
+            quien = " y ".join(FAMOSOS[f].corto for f in self.tigre.famosos)
+            texto(s, self.f.titulo(14), f"EL TIGRE: {quien.upper()}", (int(cx - ancho / 2 + 2), y + 4), ROJO)
+            parrafo(s, self.f.chica(), self.tigre.consecuencia + " Hoy la calle le grita en la cara.",
+                    int(cx - ancho / 2 + 2), y + 24, ancho - 4, BLANCO)
         if self.wsp is not None:
             self.dibujar_whatsapp(s, 262, 104)
         if self.portada:
@@ -283,7 +252,7 @@ class InicioDia(Escena):
             caja(s, (372, 30, 240, 280), BLANCO, TINTA, 4, 2)
             texto(s, self.f.titulo(30), "UJÚ!", (492, 50), ROJO, borde=TINTA, centro=True)
             parrafo(s, self.f.media(), "Hoy no hay portada... ¡porque todavía no tomaste ninguna foto! Sal a la calle "
-                    "y consigue el primer ampay.", 388, 110, 210, TINTA)
+                    "y consigue el primer chisme.", 388, 110, 210, TINTA)
         if self.t > 0.6 and int(self.t * 2) % 2 == 0:
             texto(s, self.f.titulo(18), "CLIC: ¡A LA CALLE!", (cx, 322), ROSA, borde=TINTA, centro=True, ancho_borde=2)
 
@@ -328,7 +297,6 @@ class Calle(Escena):
         self.part = Particulas()
         self.fin = False
         self.noche = 0.0
-        self.verdades = []
         app.son.musica_on(0.3)
 
     @property
@@ -345,26 +313,30 @@ class Calle(Escena):
         elif e.type == pygame.MOUSEBUTTONDOWN and e.button in (4, 5):
             self.zoom = max(0, min(len(config.ZOOMS) - 1, self.zoom + (1 if e.button == 4 else -1)))
         elif self.clic(e):
-            self.disparar()
+            if self.boton_canal().collidepoint(self.app.raton):
+                if self.fotos:
+                    self.fin = True
+            elif self.app.raton[1] < config.ALTO_CALLE:
+                self.disparar()
         elif e.type == pygame.MOUSEBUTTONDOWN and e.button == 3:
             self.zoom = (self.zoom + 1) % len(config.ZOOMS)
-        elif e.type == pygame.KEYDOWN and e.key in (pygame.K_SPACE, pygame.K_RETURN) and self.fotos:
-            self.fin = True
+
+    def boton_canal(self):
+        return pygame.Rect(286, config.ALTO_CALLE + 34, 60, 24)
 
     def disparar(self):
         if len(self.fotos) >= config.FOTOS_POR_DIA:
             mx, my = self.app.raton
-            self.part.agregar(mx, my - 20, "texto", texto="¡Rollo lleno! ESPACIO", color=NARANJA)
+            self.part.agregar(mx, my - 20, "texto", texto="¡Rollo lleno! Ve al canal", color=NARANJA)
             self.app.son.tocar("zumbido", 0.5)
             return
         m = self.mundo
         rect = self.visor
-        foto = evaluar(rect, m.entidades, m.hora, self.app.partida.relaciones, m.obstaculos(), self.zoom, m.mapa.lugares)
+        foto = evaluar(rect, m.entidades, m.hora, m.obstaculos(), m.mapa.lugares)
         img = self.lienzo.subsurface(rect).copy()
-        from .partida import clave
-        if foto.tipo == "pareja" and clave(*foto.pareja) in self.app.partida.robados:
-            foto.robada = True                             # el programa rival lo sacó antes
-            foto.motivos.append("- ¡ya lo pasó Peluchón!")
+        if m.grabando and m.grabando in foto.famosos:
+            foto.robada = True                             # el programa rival ya lo estaba grabando
+            foto.motivos.append("- ¡ya lo grabó Peluchón!")
         self.fotos.append((foto, img))
         self.flash, self.temblor = 0.25, 0.2
         self.app.son.tocar("obturador")
@@ -385,32 +357,17 @@ class Calle(Escena):
             self.app.cambiar(Edicion(self.app, self.fotos))
             return
         m.actualizar(dt, self.visor)
-        self.previa = evaluar(self.visor, m.entidades, m.hora, self.app.partida.relaciones, m.obstaculos(), self.zoom, m.mapa.lugares)
+        self.previa = evaluar(self.visor, m.entidades, m.hora, m.obstaculos(), m.mapa.lugares)
+        if m.grabando and m.grabando in self.previa.famosos:
+            self.previa.robada = True
         for ev in m.eventos:
             tipo = ev[0]
-            if tipo == "corazon":
-                self.part.agregar(ev[1], ev[2], "corazon")
-            elif tipo == "combi":
+            if tipo == "combi":
                 self.app.son.tocar("bocina", 0.5)
-            elif tipo == "sin_fotos":
-                self.app.son.tocar("zumbido", 0.6)
-            elif tipo == "corrillo":
-                self.app.son.tocar("pop")
-                self.part.agregar(ev[1], ev[2], "texto", texto=f"¡CORRILLO DE {ev[3]}!", color=ROSA)
-            elif tipo == "magia":
-                self.part.agregar(ev[1], ev[2], "estrella", 10)
-            elif tipo == "concurso":
-                self.app.son.tocar("jingle", 0.4)
-            elif tipo == "robo":
-                self.app.son.tocar("trombon", 0.6)
-                pe = self.mundo.especiales.get("peluchon")
-                if pe is not None:
-                    self.part.agregar(pe.x, pe.y - 50, "texto", texto="¡EXCLUSIVA ROBADA!", color=CIAN)
-            elif tipo == "verdad":
-                self.verdades = [r.pareja for r in self.app.partida.rumores.values() if r.completo]
-                self.app.son.tocar("caja")
-                self.part.agregar(320, 110, "texto", texto="¡EL CHISME SE HIZO REALIDAD!", color=VERDE)
-                self.part.agregar(320, 120, "confeti", 60)
+            elif tipo == "rival":
+                self.app.son.tocar("trombon", 0.4)
+                pe = m.especiales["peluchon"]
+                self.part.agregar(pe.x, pe.y - 50, "texto", texto="¡PELUCHÓN LO ESTÁ GRABANDO!", color=CIAN)
         m.eventos.clear()
         self.part.actualizar(dt)
         self.flash = max(0.0, self.flash - dt)
@@ -437,29 +394,20 @@ class Calle(Escena):
 
     def dibujar_etiquetas(self, s):
         m = self.mundo
-        for (x1, y1), (x2, y2) in m.enlaces:                  # la red del chisme (componentes conectados)
-            pygame.draw.line(s, ROSA, (int(x1), int(y1) - 14), (int(x2), int(y2) - 14), 1)
-        max_zoom = self.zoom == len(config.ZOOMS) - 1
         puestos = []                                     # rectángulos ya usados: los nombres no se enciman
         etiquetas = []
         for f in m.famosos.values():
             if f.visible:
-                nombre = "???" if f.disfrazado and not max_zoom else f.datos["famoso"].nombre
-                etiquetas.append((f, nombre, AMARILLO))
+                etiquetas.append((f, f.datos["famoso"].nombre, ROJO if f.datos["tigre"] else AMARILLO))
         for e in m.especiales.values():
             if e.visible and e.id != "yiyi":
                 nombre = "Peluchón y Yiyí" if e.id == "peluchon" else e.datos["famoso"].nombre
                 etiquetas.append((e, nombre, (255, 170, 210)))
-        cucha = m.extras[0]
-        if cucha.visible and cucha.datos.get("vip"):
-            etiquetas.append((cucha, "Yanet la Rulitos", (255, 170, 210)))
-        elif cucha.visible and self.app.partida.dia == 1:
-            etiquetas.append((cucha, "Doña Cucha", (220, 200, 255)))
         for p, nombre, color in sorted(etiquetas, key=lambda e: -e[0].y):
             img = self.f.chica().render(nombre, True, color)
             w = img.get_width()
             x = int(p.x + (5 if p.id == "peluchon" else 0))
-            r = pygame.Rect(int(x - w / 2 - 2), int(p.y - 37), w + 4, 10)
+            r = pygame.Rect(int(x - w / 2 - 2), int(p.y - (44 if p.datos.get("tigre") else 37)), w + 4, 10)
             r.x = max(0, min(config.ANCHO - r.w, r.x))
             while r.collidelist(puestos) >= 0:
                 r.y -= 11
@@ -470,7 +418,7 @@ class Calle(Escena):
             s.blit(img, (r.x + 2, r.y - 1))
         for e in m.entidades:
             if e.burbuja and e.visible:
-                col = ROJO if e.tipo == "guardia" else TINTA
+                col = ROJO if e.tipo == "extra" else TINTA            # la calle gritándole al famoso del tigre
                 alto = 40 if e.tipo in ("famoso", "especial") else (36 if e.tipo == "carrito" else 28)
                 burbuja(s, self.f, int(e.x), int(e.y) - alto, e.burbuja[0], col)
         if m.combi:
@@ -507,10 +455,13 @@ class Calle(Escena):
         relleno = int((pw - 10) * jug / 100)
         if relleno:
             s.fill(col, (px + 5, py + 15, relleno, 6))
-        etiqueta = f"{jug}" + ("  ¡AMPAY!" if jug >= 75 and int(self.t * 6) % 2 else "")
+        etiqueta = f"{jug} %"
+        if p and p.situacion:
+            etiqueta += "  " + SITUACION_CORTA[p.situacion]
         texto(s, self.f.chica(), etiqueta, (px + 4, py + 23), col)
         if p:
-            for i, mot in enumerate(p.motivos[:2]):
+            motivos = p.motivos + (["- ¡ya lo graba Peluchón!"] if p.robada else [])
+            for i, mot in enumerate(motivos[:2]):
                 texto(s, self.f.chica(), mot[:23], (px + 4, py + 34 + i * 10), VERDE if mot.startswith("+") else
                       (255, 120, 120))
 
@@ -527,78 +478,62 @@ class Calle(Escena):
         pygame.draw.circle(s, (240, 240, 200) if self.noche > 0.5 else AMARILLO, (62, y0 + 29), 5)
         if self.noche > 0.5:
             pygame.draw.circle(s, TINTA, (64, y0 + 27), 4)
-        resta = max(0, config.DURACION_DIA - m.tiempo)
+        avance = min(1.0, m.tiempo / config.DURACION_DIA)            # se llena de izquierda a derecha
         s.fill((60, 50, 70), (8, y0 + 42, 100, 6))
-        s.fill(ROSA, (8, y0 + 42, int(100 * resta / config.DURACION_DIA), 6))
+        s.fill(ROSA, (8, y0 + 42, int(100 * avance), 6))
         # rating y riesgo
         x = 122
         texto(s, self.f.chica(), f"RATING {p.rating:.1f}/{config.META_RATING:.0f}", (x, y0 + 4), BLANCO)
         pygame.draw.rect(s, BLANCO, (x, y0 + 15, 150, 9), 1)
         s.fill(VERDE, (x + 1, y0 + 16, int(148 * min(1, p.rating / config.META_RATING)), 7))
-        texto(s, self.f.chica(), "RIESGO", (x, y0 + 28), BLANCO)
-        pygame.draw.rect(s, BLANCO, (x + 40, y0 + 29, 110, 7), 1)
-        s.fill(NARANJA, (x + 41, y0 + 30, int(108 * p.riesgo / config.RIESGO_DENUNCIA), 5))
-        texto(s, self.f.chica(), "DENUNCIAS", (x, y0 + 42), BLANCO)
-        for i in range(config.MAX_DENUNCIAS):
-            c = ROJO if i < p.denuncias else (70, 60, 80)
-            s.fill(c, (x + 58 + i * 12, y0 + 42, 9, 12))
-            s.fill(BLANCO, (x + 60 + i * 12, y0 + 45, 5, 1))
-            s.fill(BLANCO, (x + 60 + i * 12, y0 + 48, 5, 1))
-        # rollo
+        texto(s, self.f.chica(), f"RIESGO {p.riesgo:.0f}/{config.RIESGO_DENUNCIA}", (x, y0 + 32), BLANCO)
+        pygame.draw.rect(s, BLANCO, (x, y0 + 43, 150, 9), 1)
+        s.fill(NARANJA, (x + 1, y0 + 44, int(148 * min(1, p.riesgo / config.RIESGO_DENUNCIA)), 7))
+        # rollo y botón para ir al canal
         x = 290
         texto(s, self.f.chica(), "ROLLO", (x, y0 + 4), BLANCO)
         for i in range(config.FOTOS_POR_DIA):
             libre = i >= len(self.fotos)
             s.fill(AMARILLO if libre else (70, 60, 80), (x + i * 14, y0 + 16, 11, 15))
             pygame.draw.rect(s, BLANCO, (x + i * 14, y0 + 16, 11, 15), 1)
-        if len(self.fotos) >= config.FOTOS_POR_DIA:          # rollo lleno: que se note, parpadeando
-            col = ROSA if int(self.t * 4) % 2 == 0 else AMARILLO
-            caja(s, (x - 4, y0 + 34, 58, 24), col, BLANCO, 4, 2)
-            texto(s, self.f.chica(), "¡ESPACIO!", (x + 1, y0 + 35), TINTA)
-            texto(s, self.f.chica(), "al canal", (x + 1, y0 + 45), TINTA)
-        elif self.fotos:
-            texto(s, self.f.chica(), "ESPACIO:", (x, y0 + 36), (200, 200, 200))
-            texto(s, self.f.chica(), "al canal", (x, y0 + 46), (200, 200, 200))
-        # chisme en curso
-        x = 352
-        rumores = m.progreso_rumores()
-        if rumores:
-            r, n = max(rumores, key=lambda rn: rn[0].repeticiones * 10 + rn[1])
-            a, b = (CORTOS[i] for i in r.pareja)
-            texto(s, self.f.chica(), f"CHISME {a}+{b}", (x, y0 + 4), ROSA)
-            marcas = [("TV", r.tv), ("DIARIO", r.diario),
-                      (f"CALLE {min(n, config.CONTAGIADOS_PARA_CALLE)}/{config.CONTAGIADOS_PARA_CALLE}", r.calle)]
-            xx = x
-            for nombre, ok in marcas:
-                w = self.f.chica().size(nombre)[0] + 6
-                s.fill(VERDE if ok else (70, 60, 80), (xx, y0 + 16, w, 11))
-                texto(s, self.f.chica(), nombre, (xx + 3, y0 + 16), TINTA if ok else BLANCO)
-                xx += w + 3
-            texto(s, self.f.chica(), "3 repeticiones = ¡verdad!", (x, y0 + 32), (200, 200, 200))
-        elif self.verdades:
-            a, b = (CORTOS[i] for i in self.verdades[-1])
-            texto(s, self.f.chica(), f"CHISME {a}+{b}", (x, y0 + 4), ROSA)
-            s.fill(VERDE, (x, y0 + 16, 150, 11))
-            texto(s, self.f.chica(), "¡SE HIZO REALIDAD!", (x + 3, y0 + 16), TINTA)
-            texto(s, self.f.chica(), "tres personas hacen un tigre", (x, y0 + 32), (200, 200, 200))
-        else:
-            texto(s, self.f.chica(), "CHISMES: ninguno aún", (x, y0 + 4), (200, 200, 200))
-            texto(s, self.f.chica(), "TV + DIARIO + CALLE", (x, y0 + 16), (160, 160, 170))
-            texto(s, self.f.chica(), "= el rumor se hace verdad", (x, y0 + 28), (160, 160, 170))
+        if self.fotos:
+            r = self.boton_canal()
+            encima = r.collidepoint(self.app.raton)
+            if len(self.fotos) >= config.FOTOS_POR_DIA:          # rollo lleno: que se note, parpadeando
+                col = ROSA if int(self.t * 4) % 2 == 0 else AMARILLO
+            else:
+                col = AMARILLO if encima else (120, 110, 130)
+            caja(s, r, col, BLANCO, 4, 2)
+            texto(s, self.f.chica(), "¡AL CANAL!", (r.centerx, r.y + 6), TINTA, centro=True)
+        # denuncias
+        x = 372
+        texto(s, self.f.chica(), "DENUNCIAS", (x, y0 + 4), BLANCO)
+        for i in range(config.MAX_DENUNCIAS):
+            c = ROJO if i < p.denuncias else (70, 60, 80)
+            xx = x + i * 30
+            s.fill(c, (xx, y0 + 16, 22, 28))                      # cartas notariales
+            pygame.draw.rect(s, BLANCO, (xx, y0 + 16, 22, 28), 1)
+            for k in range(4):
+                s.fill(BLANCO, (xx + 4, y0 + 22 + k * 5, 14, 1))
+        texto(s, self.f.chica(), f"{config.MAX_DENUNCIAS} = carceleta", (x, y0 + 47), (200, 200, 200))
         logo(s, self.f, 548, y0 + 10, 20, self.t)
 
     def dibujar_pistas(self, s):
         t = self.mundo.tiempo
         pistas = [(0, 8, "Mueve el mouse: ¡es tu cámara! Rueda = zoom"),
-                  (8, 18, "Busca 2 famosos cerca y mirándose. ¡Mira el Ampayómetro!"),
-                  (18, 30, "Los corazoncitos = amor de verdad (foto sin riesgo)"),
-                  (30, 46, "De noche el Hotel y la Disco pican más...")]
+                  (8, 20, "Pesca a un famoso con algo al lado: otro famoso, un carrito, el perro..."),
+                  (20, 32, "...o junto a las chicas (ellos) o los musculosos (ellas). ¡Mira el Ampayómetro!"),
+                  (32, 46, "Si Peluchón ya lo está grabando, tu foto vale la mitad")]
         for t0, t1, txt in pistas:
             if t0 <= t < t1:
                 img = self.f.media().render(txt, True, BLANCO)
                 x = config.ANCHO // 2 - img.get_width() // 2
                 caja(s, (x - 6, 278, img.get_width() + 12, 18), (20, 16, 28), ROSA, 5, 1)
                 s.blit(img, (x, 279))
+
+
+SITUACION_CORTA = {"pareja": "PAREJA", "carrito": "CARRITO", "perro": "PERRITO", "chicas": "CHICAS",
+                   "musculosos": "MÚSCULOS", "solo": "solito"}
 
 
 def _dentro(e, rect):
@@ -608,26 +543,17 @@ def _dentro(e, rect):
 
 # ======================================================================= sala de edición
 class Edicion(Escena):
+    COLORES_TONO = {"suave": CIAN, "picante": NARANJA, "bomba": ROSA}
+
     def __init__(self, app, fotos):
         super().__init__(app)
         self.fotos = fotos
         self.sel = max(range(len(fotos)), key=lambda i: fotos[i][0].jugosidad) if fotos else None
         self.tono = "picante"
         self.botones_foto = [Boton((24 + i * 202, 40, 188, 132), "") for i in range(len(fotos))]
-        self.botones_tono = {t: Boton((24 + i * 132, 268, 124, 26), t.upper(), c)
-                             for i, (t, c) in enumerate((("suave", CIAN), ("picante", NARANJA), ("bomba", ROSA)))}
+        self.botones_tono = {t: pygame.Rect(24, 258 + i * 32, 404, 28) for i, t in enumerate(config.TONOS)}
         self.boton_aire = Boton((440, 300, 176, 40), "¡AL AIRE!", ROJO, BLANCO)
-        self.boton_retoque = Boton((440, 262, 176, 30), "RETOQUE: ECUALIZAR (R)", VERDE)
         self.miniaturas = [self._mini(img) for _, img in fotos]
-        # Sem01: versión ecualizada de cada foto y su histograma de luminancia (antes / después)
-        self.ecualizadas = [filtros.ecualizar(img) for _, img in fotos]
-        self.miniaturas_eq = [self._mini(img) for img in self.ecualizadas]
-        self.hist_antes = [filtros.histograma_luma(filtros.arreglo(img)) for _, img in fotos]
-        self.hist_despues = [filtros.histograma_luma(filtros.arreglo(img)) for img in self.ecualizadas]
-        # Sem03: ¿se parece demasiado (histograma de color) a la foto que salió ayer?
-        if app.ultimo_hist is not None:
-            for foto, img in fotos:
-                foto.similitud = filtros.similitud_hist(app.ultimo_hist, filtros.histograma(img))
         self.app.son.musica_off()
 
     def _mini(self, img):
@@ -638,53 +564,39 @@ class Edicion(Escena):
     def foto_sel(self):
         return self.fotos[self.sel][0] if self.sel is not None else None
 
+    def titular(self, tono):
+        """El titular de cada tono para la foto elegida (el mismo que sale al aire)."""
+        foto = self.foto_sel()
+        if foto is None:
+            return "Las palomas de la plaza (relleno)"
+        return noticias.titular(foto, tono, random.Random(hash((self.sel, tono, self.app.partida.dia)) & 0xFFFF))
+
     def evento(self, e):
         raton = self.app.raton
         for i, b in enumerate(self.botones_foto):
             if b.pulsado(e, raton):
                 self.sel = i
                 self.app.son.tocar("pop")
-        for t, b in self.botones_tono.items():
-            if b.pulsado(e, raton):
+        for t, r in self.botones_tono.items():
+            if self.clic(e) and r.collidepoint(raton):
                 self.tono = t
                 self.app.son.tocar("pop")
-        if self.boton_retoque.pulsado(e, raton) or (e.type == pygame.KEYDOWN and e.key == pygame.K_r):
-            self.retocar()
-        if e.type == pygame.KEYDOWN:
-            if e.key in (pygame.K_1, pygame.K_2, pygame.K_3) and e.key - pygame.K_1 < len(self.fotos):
-                self.sel = e.key - pygame.K_1
-            elif e.key == pygame.K_q:
-                self.tono = "suave"
-            elif e.key == pygame.K_w:
-                self.tono = "picante"
-            elif e.key == pygame.K_e:
-                self.tono = "bomba"
-        if self.boton_aire.pulsado(e, raton) or (e.type == pygame.KEYDOWN and e.key == pygame.K_RETURN):
+        if self.boton_aire.pulsado(e, raton):
             self.emitir()
-
-    def retocar(self):
-        foto = self.foto_sel()
-        if foto is not None:
-            foto.retocada = not foto.retocada
-            self.app.son.tocar("pop")
 
     def emitir(self):
         p = self.app.partida
         antes = p.rating
         foto = self.foto_sel()
-        img = None
-        if self.sel is not None:
-            crudo = self.fotos[self.sel][1]
-            img = self.ecualizadas[self.sel] if foto.retocada else crudo
-            self.app.ultimo_hist = filtros.histograma(crudo)
-        em = p.emitir(foto, self.tono)
+        img = self.fotos[self.sel][1] if self.sel is not None else None
+        em = p.emitir(foto, self.tono, self.titular(self.tono))
         self.app.ultima_foto = img
         self.app.cambiar(AlAire(self.app, em, img, antes))
 
     def dibujar(self, s):
         fondo_chicha(s, self.t, (40, 20, 60), (50, 28, 72))
         texto(s, self.f.titulo(22), "SALA DE EDICIÓN", (24, 6), AMARILLO, borde=TINTA, ancho_borde=2)
-        texto(s, self.f.media(), "Elige la foto y cómo la vendes. ¡Magoly espera!", (230, 14), BLANCO)
+        texto(s, self.f.media(), "Elige la foto y el titular. ¡Magoly espera!", (230, 14), BLANCO)
         raton = self.app.raton
         if not self.fotos:
             caja(s, (24, 40, 592, 132), (60, 40, 80), GRIS)
@@ -693,75 +605,59 @@ class Edicion(Escena):
         for i, ((foto, _), b) in enumerate(zip(self.fotos, self.botones_foto)):
             activo = i == self.sel
             caja(s, b.rect, (255, 90, 160) if activo else (60, 40, 80), BLANCO if activo else GRIS, 6, 3 if activo else 1)
-            mini = self.miniaturas_eq[i] if foto.retocada else self.miniaturas[i]
+            mini = self.miniaturas[i]
             s.blit(mini, (b.rect.centerx - mini.get_width() // 2, b.rect.y + 6))
-            if foto.retocada:
-                texto(s, self.f.chica(), "ecualizada", (b.rect.x + 10, b.rect.y + 8), VERDE, borde=TINTA)
             yy = b.rect.y + 102
             jug = foto.jugosidad
             pygame.draw.rect(s, BLANCO, (b.rect.x + 8, yy, 110, 8), 1)
             s.fill(ROSA if jug >= 50 else AMARILLO if jug >= 20 else GRIS, (b.rect.x + 9, yy + 1, int(108 * jug / 100), 6))
             texto(s, self.f.media(), f"{jug}", (b.rect.x + 124, yy - 3), BLANCO, borde=TINTA)
-            if foto.evidencia:
-                ev, col = ("SÓLIDA", VERDE) if foto.evidencia == "solida" else ("FLOJA", (255, 120, 120))
-                texto(s, self.f.chica(), f"evidencia: {ev}", (b.rect.x + 8, yy + 12), col, borde=TINTA)
-            elif foto.arruinada:
+            if foto.arruinada:
                 texto(s, self.f.chica(), foto.arruinada, (b.rect.x + 8, yy + 12), (255, 120, 120), borde=TINTA)
-            if self.app.ultimo_hist is not None:                # Sem03: parecido con la foto de ayer
-                rep = foto.similitud >= config.SIMILITUD_REPETIDA
-                txt = f"¡REPETIDA! {foto.similitud:.0%}" if rep else f"{foto.similitud:.0%} = ayer"
-                w = self.f.chica().size(txt)[0]
-                texto(s, self.f.chica(), txt, (b.rect.right - w - 10, b.rect.y + 8),
-                      (255, 90, 90) if rep else (210, 200, 230), borde=TINTA)
+            elif foto.situacion:
+                texto(s, self.f.chica(), "chisme: " + SITUACION_CORTA[foto.situacion], (b.rect.x + 8, yy + 12),
+                      AMARILLO, borde=TINTA)
+            if foto.robada:
+                texto(s, self.f.chica(), "¡lo grabó Peluchón! (x0.5)", (b.rect.x + 10, b.rect.y + 8), CIAN, borde=TINTA)
         # detalle de la foto elegida
         foto = self.foto_sel()
-        caja(s, (24, 180, 592, 68), TINTA, AMARILLO, 6, 1)
+        caja(s, (24, 180, 592, 58), TINTA, AMARILLO, 6, 1)
         if foto:
             quien = " + ".join(FAMOSOS[x].nombre for x in foto.famosos) or "nadie famoso"
             texto(s, self.f.media(), quien, (34, 186), AMARILLO)
-            for i, mot in enumerate(foto.motivos[:6]):
-                texto(s, self.f.chica(), mot[:24], (34 + (i // 3) * 152, 204 + (i % 3) * 11),
-                      VERDE if mot.startswith("+") else (255, 120, 120))
-            self.dibujar_histogramas(s, 344, 186)
-            if foto.evidencia == "floja" and foto.tipo == "pareja":
-                parrafo(s, self.f.chica(), "Coincidencia: no estaban en una cita. Si lo exageras, te pueden denunciar.",
-                        420, 190, 190, (255, 180, 120))
-            elif foto.evidencia == "solida" and foto.tipo == "pareja":
-                parrafo(s, self.f.chica(), "¡Estaban en una cita de verdad! Puedes venderlo picante sin miedo.",
-                        420, 190, 190, VERDE)
-        # tonos
-        texto(s, self.f.chica(), "¿CÓMO LO VENDES?  (Q / W / E)", (24, 254), BLANCO)
-        for t, b in self.botones_tono.items():
-            b.dibujar(s, self.f, raton, activo=(t == self.tono))
+            for k, mot in enumerate(foto.motivos[:3]):
+                texto(s, self.f.chica(), mot[:40], (34, 204 + k * 11), VERDE if mot.startswith("+") else (255, 120, 120))
+            ganancia, riesgo = self.app.partida.calcular(foto, self.tono)
+            tigre = noticias.tigre(foto, self.tono)
+            if tigre:
+                parrafo(s, self.f.chica(), "EL TIGRE: " + tigre, 330, 188, 276, (255, 140, 140))
+            elif foto.tipo == "chisme":
+                parrafo(s, self.f.chica(), "La verdad no le hace daño a nadie... pero rinde menos.", 330, 188, 276, VERDE)
+        # los tres titulares
+        texto(s, self.f.chica(), "ELIGE EL TITULAR:", (24, 245), BLANCO)
+        for t, r in self.botones_tono.items():
+            activo = t == self.tono
+            encima = r.collidepoint(raton)
+            col = self.COLORES_TONO[t]
+            caja(s, r, AMARILLO if activo else ((80, 60, 100) if encima else (55, 38, 72)), BLANCO if activo else col, 5,
+                 2 if activo else 1)
+            etiqueta = pygame.Rect(r.x + 3, r.y + 3, 84, r.h - 6)
+            caja(s, etiqueta, col, None, 4)
+            texto(s, self.f.chica(), config.NOMBRE_TONO[t], (etiqueta.centerx, etiqueta.y + 5), TINTA, centro=True)
+            tit = self.titular(t)
+            fuente = self.f.chica()
+            while fuente.size(tit)[0] > r.w - 100 and len(tit) > 10:
+                tit = tit[:-4] + "..."
+            texto(s, fuente, tit, (r.x + 94, r.y + 8), TINTA if activo else BLANCO)
         ganancia, riesgo = self.app.partida.calcular(foto, self.tono)
-        mult = config.TONOS[self.tono][0]
-        rng = random.Random(hash((self.sel, self.tono)) & 0xFFFF)
-        tit = noticias.titular(foto, self.tono, rng) if foto else "Las palomas de la plaza (relleno)"
-        caja(s, (24, 300, 404, 52), AMARILLO, TINTA, 4, 2)
-        texto(s, self.f.titulo(14), tit[:52], (32, 304), TINTA)
-        texto(s, self.f.chica(), f"rating {ganancia:+.1f}  (x{mult})", (32, 326), (40, 120, 40) if ganancia > 0 else ROJO)
-        col_r = ROJO if riesgo >= 40 else (NARANJA if riesgo > 0 else (40, 120, 40))
-        texto(s, self.f.chica(), f"riesgo +{riesgo:.0f}  (barra {self.app.partida.riesgo:.0f}/{config.RIESGO_DENUNCIA})",
-              (170, 326), col_r)
+        caja(s, (440, 246, 176, 48), TINTA, AMARILLO, 5, 1)
+        texto(s, self.f.chica(), f"rating {ganancia:+.1f}", (448, 252), (120, 230, 120) if ganancia > 0 else ROJO)
+        col_r = ROJO if riesgo >= 50 else (NARANJA if riesgo > 0 else (120, 230, 120))
+        texto(s, self.f.chica(), f"riesgo +{riesgo:.0f}  ({self.app.partida.riesgo:.0f}/{config.RIESGO_DENUNCIA})",
+              (448, 264), col_r)
         if self.app.partida.riesgo + riesgo >= config.RIESGO_DENUNCIA:
-            texto(s, self.f.chica(), "¡OJO: esto te trae una DENUNCIA!", (32, 338), ROJO)
-        if foto is not None:
-            self.boton_retoque.dibujar(s, self.f, raton, activo=foto.retocada)
+            texto(s, self.f.chica(), "¡te trae una DENUNCIA!", (448, 278), ROJO)
         self.boton_aire.dibujar(s, self.f, raton)
-
-    def dibujar_histogramas(self, s, x, y):
-        """Histograma de luminancia de la foto elegida, antes y después de ecualizar."""
-        i = self.sel
-        foto = self.foto_sel()
-        for k, (nombre, h) in enumerate((("antes", self.hist_antes[i]), ("ecualizada", self.hist_despues[i]))):
-            yy = y + k * 30
-            activo = (k == 1) == foto.retocada
-            texto(s, self.f.chica(), nombre, (x, yy - 1), BLANCO if activo else GRIS)
-            s.fill((40, 34, 52), (x, yy + 10, 66, 16))
-            for j, v in enumerate(h):
-                alto = int(math.sqrt(v) * 15)                     # raíz: que se vean también las barras chicas
-                if alto:
-                    s.fill(AMARILLO if activo else GRIS, (x + 1 + j * 2, yy + 25 - alto, 2, alto))
 
 
 # ======================================================================= al aire
@@ -887,7 +783,7 @@ class Final(Escena):
         super().__init__(app)
         p = app.partida
         self.estado = p.estado
-        self.tigres = sum(1 for r in p.rumores.values() if r.completo)
+        self.tigres = len({f for t in p.tigres for f in t.famosos})     # famosos perjudicados por tus chismes
         self.part = Particulas()
         self.flash = 0.0
         self.fase = 0
@@ -896,9 +792,15 @@ class Final(Escena):
         else:
             app.son.tocar("trombon")
 
+    OTRA = pygame.Rect(196, 326, 120, 22)
+    SALIR = pygame.Rect(324, 326, 120, 22)
+
     def evento(self, e):
-        if e.type == pygame.KEYDOWN and e.key == pygame.K_r:
-            self.app.nueva_partida()
+        if self.fase == 1 and self.t > 2.0 and self.clic(e):
+            if self.OTRA.collidepoint(self.app.raton):
+                self.app.nueva_partida()
+            elif self.SALIR.collidepoint(self.app.raton):
+                self.app.corriendo = False
         elif self.t > 1.5 and self.continuar(e) and self.fase == 0:
             self.fase, self.flash, self.t = 1, 0.5, 0.0
             self.part.lista.clear()
@@ -923,8 +825,10 @@ class Final(Escena):
         if self.fase == 1 and self.t > 2.0:
             p = self.app.partida
             texto(s, self.f.chica(), f"Rating {p.rating:.1f}/{config.META_RATING:.0f}  ·  denuncias {p.denuncias}  ·  "
-                  f"chismes hechos verdad: {self.tigres}   ·   R: jugar de nuevo   ESC: salir", (320, 349), BLANCO,
-                  borde=TINTA, centro=True)
+                  f"famosos perjudicados: {self.tigres}", (320, 314), BLANCO, borde=TINTA, centro=True)
+            for r, txt in ((self.OTRA, "JUGAR DE NUEVO"), (self.SALIR, "SALIR")):
+                caja(s, r, AMARILLO if r.collidepoint(self.app.raton) else BLANCO, TINTA, 5, 2)
+                texto(s, self.f.chica(), txt, (r.centerx, r.y + 5), TINTA, centro=True)
         self.part.dibujar(s, self.f)
         if self.flash > 0:
             b = pygame.Surface((config.ANCHO, config.ALTO))
@@ -940,10 +844,13 @@ class Final(Escena):
             titulo, col = "¡ESTÁS CONTRATADO!", ROSA
             txt = (f"Llenaste la barra de rating ({p.rating:.1f} de {config.META_RATING:.0f}). Desde hoy eres el urraco "
                    "oficial de AMPAY TV. Toma tu chaleco... ¡y a chambear!")
+            if self.tigres:
+                txt += f" (Y de paso le arruinaste la vida a {self.tigres}, pero eso no sale en el rating.)"
         elif self.estado == "derrota_denuncias":
             fondo_chicha(s, self.t, (60, 60, 70), (70, 70, 80))
             titulo, col = "¡A LA CARCELETA!", ROJO
-            txt = ("Tercera denuncia por difamación. Los famosos te demandaron y la policía vino por ti al canal. "
+            orden = {1: "Primera", 2: "Segunda", 3: "Tercera"}.get(p.denuncias, f"Denuncia N.º {p.denuncias}")
+            txt = (f"{orden} denuncia por difamación. Los famosos te demandaron y la policía vino por ti al canal. "
                    "Yo no te conozco, ¿ah?")
         else:
             fondo_chicha(s, self.t, (60, 60, 70), (70, 70, 80))

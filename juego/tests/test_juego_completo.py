@@ -59,8 +59,8 @@ class TestJuegoCompleto(unittest.TestCase):
         for _ in range(5):
             app.paso([bot.ev_clic((300, 200))], bot.DT)
         self.assertEqual(len(calle.fotos), config.FOTOS_POR_DIA)
-        # ESPACIO lleva a la sala de edición
-        app.paso([bot.ev_tecla(pygame.K_SPACE)], bot.DT)
+        # el botón «¡AL CANAL!» lleva a la sala de edición
+        app.paso([bot.ev_clic(calle.boton_canal().center)], bot.DT)
         app.paso([], bot.DT)
         self.assertIsInstance(app.escena, Edicion)
 
@@ -75,16 +75,32 @@ class TestJuegoCompleto(unittest.TestCase):
         app.paso([bot.ev_mover(boton), bot.ev_clic(boton)], bot.DT)
         self.assertTrue(app.son.mudo)
         self.assertEqual(calle.fotos, [])                        # el clic no llegó a la cámara
-        app.paso([bot.ev_tecla(pygame.K_m)], bot.DT)
+        app.paso([bot.ev_clic(boton)], bot.DT)
         self.assertFalse(app.son.mudo)
 
-    def test_r_reinicia_desde_el_final(self):
+    def test_el_teclado_no_hace_nada(self):
+        app = App(semilla=5, sonido=False)
+        app.nueva_partida()
+        for _ in range(30):
+            app.paso([], bot.DT)
+        calle = app.escena
+        tecla = lambda k: pygame.event.Event(pygame.KEYDOWN, key=k, mod=0, unicode="", scancode=0)
+        for k in (pygame.K_SPACE, pygame.K_RETURN, pygame.K_m, pygame.K_ESCAPE):
+            self.assertTrue(app.paso([tecla(k)], bot.DT))
+        self.assertIs(app.escena, calle)
+        self.assertFalse(app.son.mudo)
+
+    def test_jugar_de_nuevo_desde_el_final(self):
         app = App(semilla=6, sonido=False)
         app.nueva_partida()
         app.partida.estado = "derrota_rating"
         app.cambiar(Final(app))
-        app.paso([], bot.DT)
-        app.paso([bot.ev_tecla(pygame.K_r)], bot.DT)
+        for _ in range(60):
+            app.paso([], bot.DT)
+        app.paso([bot.ev_clic((320, 200))], bot.DT)
+        for _ in range(80):
+            app.paso([], bot.DT)
+        app.paso([bot.ev_clic(Final.OTRA.center)], bot.DT)
         self.assertIsInstance(app.escena, InicioDia)
         self.assertEqual(app.partida.dia, 1)
 
@@ -112,9 +128,17 @@ class TestJuegoCompleto(unittest.TestCase):
             self.assertEqual(app.escena.fase, 1, estado)
             self.assertTrue(llamado, estado)
 
-    def test_escape_cierra(self):
+    def test_salir_desde_el_final(self):
         app = App(semilla=7, sonido=False)
-        self.assertFalse(app.paso([bot.ev_tecla(pygame.K_ESCAPE)], bot.DT))
+        app.nueva_partida()
+        app.partida.estado = "victoria"
+        app.cambiar(Final(app))
+        for _ in range(60):
+            app.paso([], bot.DT)
+        app.paso([bot.ev_clic((320, 200))], bot.DT)
+        for _ in range(80):
+            app.paso([], bot.DT)
+        self.assertFalse(app.paso([bot.ev_clic(Final.SALIR.center)], bot.DT))
 
 
 if __name__ == "__main__":

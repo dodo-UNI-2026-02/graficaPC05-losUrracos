@@ -474,26 +474,24 @@ def _accesorios(s, x, y, cy, d, accs, pelo, alerta):
 def dibujar_entidad(s, e, t):
     tipo = e.tipo
     if tipo in ("famoso", "especial"):
-        dibujar_famoso(s, e.datos["famoso"], e.x, e.y, e.mira, e.paso, e.moviendo, e.disfrazado,
-                       e.datos.get("alerta", False))
-    elif tipo == "extra" and e.datos.get("vip"):                # la Rulitos
-        dibujar_famoso(s, e.datos["vip"], e.x, e.y, e.mira, e.paso, e.moviendo)
+        dibujar_famoso(s, e.datos["famoso"], e.x, e.y, e.mira, e.paso, e.moviendo)
+        if e.datos.get("tigre"):                                # su chisme es un tigre: nubecita negra encima
+            x, y = int(e.x), int(e.y) - 33
+            dy = int(math.sin(t * 3) * 1.5)
+            for dx, r in ((-4, 3), (0, 4), (4, 3)):
+                pygame.draw.circle(s, (60, 60, 70), (x + dx, y + dy), r)
+            if int(t * 3) % 2 == 0:                             # rayito
+                s.fill(AMARILLO, (x, y + dy + 4, 1, 3))
     elif tipo == "carrito":
         dibujar_carrito(s, e, t)
     elif tipo == "extra":
         dt = e.datos
         dibujar_persona(s, e.x, e.y, dt["piel"], dt["pelo"], dt["polo"], dt["pantalon"], e.mira,
                         "pelo_largo" if dt["largo"] else None, e.paso, e.moviendo)
-        if dt["chismosa"]:                                      # Doña Cucha: ruleros
-            for dx in (-3, 0, 3):
-                s.fill(ROSA, (int(e.x) + dx, int(e.y) - 25, 2, 2))
-    elif tipo == "guardia":
-        dibujar_persona(s, e.x, e.y, PIELES[2], (10, 10, 10), (25, 25, 30), (25, 25, 30), e.mira, "lentes",
-                        e.paso, e.moviendo, alto=2)
-        if e.bloqueando:                                        # la mano al lente
-            x, y = int(e.x), int(e.y)
-            s.fill(PIELES[2], (x - 4, y - 34, 9, 9))
-            s.fill(PIELES[1], (x - 3, y - 33, 7, 7))
+    elif tipo == "chica":
+        dibujar_chica(s, e, t)
+    elif tipo == "musculoso":
+        dibujar_musculoso(s, e, t)
     elif tipo == "perro":
         x, y = int(e.x), int(e.y)
         pata = int(math.sin(e.paso * 2)) if e.moviendo else 0
@@ -504,6 +502,35 @@ def dibujar_entidad(s, e, t):
         s.fill((130, 85, 40), (x + 4 * lado - (2 if lado < 0 else 0), y - 9, 4, 4))
         s.fill(TINTA, (x + 5 * lado, y - 8, 1, 1))
         s.fill((130, 85, 40), (x - 6 * lado, y - 8 + (1 if math.sin(t * 15) > 0 else 0), 1, 3))  # cola
+
+
+def dibujar_chica(s, e, t):
+    """Chica del grupito: en bikini en la playa, de fiesta en los otros mapas."""
+    d = e.datos
+    piel, ropa = d["piel"], d["ropa"]
+    if d["playa"]:
+        dibujar_persona(s, e.x, e.y, piel, d["pelo"], piel, piel, e.mira, "pelo_largo", e.paso, e.moviendo)
+        x, y = int(e.x), int(e.y)
+        s.fill(ropa, (x - 4, y - 12, 9, 2))                     # top
+        s.fill(ropa, (x - 3, y - 7, 7, 2))                      # calzón
+    else:
+        dibujar_persona(s, e.x, e.y, piel, d["pelo"], ropa, (30, 30, 40), e.mira, "pelo_largo", e.paso, e.moviendo)
+        x, y = int(e.x), int(e.y)
+        s.fill(piel, (x - 4, y - 13, 9, 2))                     # hombros al aire
+
+
+def dibujar_musculoso(s, e, t):
+    """Musculoso del grupito: en short en la playa, en bividí en los otros mapas. Brazos enormes."""
+    d = e.datos
+    piel, ropa = d["piel"], d["ropa"]
+    polo = piel if d["playa"] else (240, 240, 240)
+    dibujar_persona(s, e.x, e.y, piel, d["pelo"], polo, ropa, e.mira, None, e.paso, e.moviendo, alto=1)
+    x, y = int(e.x), int(e.y)
+    s.fill(polo, (x - 6, y - 14, 13, 3))                        # pecho ancho
+    s.fill(piel, (x - 8, y - 14, 3, 6))                         # bíceps
+    s.fill(piel, (x + 6, y - 14, 3, 6))
+    if d["k"] == 1 and int(t * 2) % 2 == 0:                     # uno saca músculo
+        s.fill(piel, (x + 8, y - 18, 3, 4))
 
 
 def dibujar_famoso(s, f, x, y, mira=(0, 1), paso=0.0, moviendo=False, disfrazado=False, alerta=False):

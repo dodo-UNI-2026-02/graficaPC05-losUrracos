@@ -102,20 +102,35 @@ class TestTemasDelCurso(unittest.TestCase):
 
 
 class TestNoticias(unittest.TestCase):
-    def test_titulares_con_nombres(self):
-        foto = Foto(tipo="pareja", pareja=("paulin", "yamila"), jugosidad=80, lugar="hotel", escandalo="infidelidad")
+    SITUACIONES = ("pareja", "carrito", "perro", "chicas", "musculosos", "solo")
+
+    def chisme(self, sit):
+        quien = "brenda" if sit == "musculosos" else "paulin"
+        otro = {"pareja": "yamila", "carrito": "anticuchos"}.get(sit)
+        return Foto(tipo="chisme", situacion=sit, protagonista=quien, otro=otro, jugosidad=80, lugar="hotel")
+
+    def test_titulares_con_nombres_para_cada_chisme(self):
         rng = random.Random(0)
-        for tono in ("suave", "picante", "bomba"):
-            t = noticias.titular(foto, tono, rng)
-            self.assertTrue("Paulin" in t or "PAULIN" in t, t)
+        for sit in self.SITUACIONES:
+            for tono in ("suave", "picante", "bomba"):
+                t = noticias.titular(self.chisme(sit), tono, rng)
+                self.assertNotIn("{", t)
+                self.assertTrue(any(n in t.upper() for n in ("PAULIN", "BRENDA")), (sit, tono, t))
+        self.assertIn("ANTICUCHOS", noticias.titular(self.chisme("carrito"), "bomba", rng).upper())
 
     def test_portada_para_todos_los_tipos(self):
-        for foto in (Foto(tipo="pareja", pareja=("gato", "brenda"), escandalo="romance", lugar="disco"),
-                     Foto(tipo="solo", protagonista="gato"), Foto(tipo="aburrida"),
-                     Foto(tipo="arruinada")):
+        fotos = [self.chisme(s) for s in self.SITUACIONES] + [Foto(tipo="aburrida"), Foto(tipo="arruinada")]
+        for foto in fotos:
             diario, grande, bajada = noticias.portada(foto, random.Random(1))
             self.assertIn(diario, noticias.DIARIOS)
             self.assertTrue(grande and bajada)
+
+    def test_el_tigre_solo_si_se_exagera(self):
+        for sit in self.SITUACIONES:
+            self.assertIsNone(noticias.tigre(self.chisme(sit), "suave"))
+            self.assertTrue(noticias.tigre(self.chisme(sit), "picante"))
+            self.assertTrue(noticias.tigre(self.chisme(sit), "bomba"))
+        self.assertIsNone(noticias.tigre(Foto(tipo="aburrida"), "bomba"))
 
     def test_reacciones_segun_ganancia(self):
         self.assertTrue(set(noticias.reacciones(10, random.Random(0))) <= set(noticias.REACCIONES["alta"]))

@@ -27,6 +27,14 @@
 | 2026-12-07 | **Denuncias alcanzables**: riesgo suave 0/20, picante 0/50, bomba 30/100 y **2 denuncias = carceleta** (con 3 emisiones y el máximo anterior de 75 por bomba nunca se llegaba a 3). |
 | 2026-12-07 | Foto del diario **a color** (antes umbral a blanco y negro): saturación y contraste altos, 4 tintas por canal, trama diagonal, rojo corrido 1 px y papel crema. |
 | 2026-12-08 | **Meta subida a 50** (sin la Beba el bot ganaba siempre con 13). Balance con el bot: hábil + picante 7/10 victorias; medio + picante y torpe + suave 0/10; puras bombas siempre a la carceleta. |
+| 2026-12-08 | El riesgo **ya no se perdona** cuando el chisme se vuelve verdad (se borraba y no llegaban las denuncias). Magoly dice «Segunda denuncia». |
+| 2026-12-08 | **Evidencia según el porcentaje**: sólida con 60 % o más en el Ampayómetro (marca verde en la barra), floja por debajo. Antes dependía de si era una cita real. |
+| 2026-12-08 | **Puro mouse**: sin teclas. Botón «¡AL CANAL!» junto al rollo, «SALTAR» en el tutorial y «JUGAR DE NUEVO / SALIR» en el final. |
+| 2026-12-08 | HUD: sin el bloque del chisme; ahí van las denuncias (cartas). Riesgo con número. La barra de tiempo se llena de izquierda a derecha. |
+| 2026-12-08 | La gente también camina por la vereda de arriba (frente a los locales). Las parejas van apuradas a sus citas (la cita secreta ya no se pierde por llegar tarde) y la Focacha no sale de día ni por una cita. Columna izquierda de la pantalla previa: baja un poco y sube si hay mucho texto. |
+| 2026-12-08 | Balance con el bot (meta 50): bomba con evidencia sólida 9/10 victorias; picante 0/10 (≈39 pts); suave 0/10. |
+| 2026-12-08 | **Picante también arriesga con prueba sólida**: riesgo 15 (antes 0); floja sigue en 50. Solo el suave con prueba es gratis. Inventario de mecánicas en `03_mecanicas.md`. |
+| 2026-12-08 | **Rama `simple`** (pedido del usuario: más simple y entretenido). El chisme sale de lo que el famoso tiene al lado (otro famoso, carrito, perro, chicas o musculosos); 3 titulares LA VERDAD / EXAGERADO / INVENTADO (riesgo 0/30/70: tres inventados = carceleta); **el tigre** = el problema que el chisme exagerado le trae al famoso (pantalla previa, la calle le grita, conteo final). Fuera: habilidades, especiales salvo Peluchón y Yiyí, guardias, disfraz, rumores, corrillos, retoque y foto repetida. Meta 40. 60 tests. Los cambios de main sin commit quedaron en `git stash` (stash@{0}). |
 
 ## Pendientes
 
