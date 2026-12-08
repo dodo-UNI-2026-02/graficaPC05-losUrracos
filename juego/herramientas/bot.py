@@ -67,7 +67,8 @@ class Bot:
                 for dx in (-14, 0, 14):
                     cx, cy = f.x + dx, f.y - 12
                     rect = (max(0, min(config.ANCHO - w, cx - w // 2)), max(0, min(config.ALTO_CALLE - h, cy - h // 2)), w, h)
-                    foto = evaluar(rect, m.entidades, m.hora, self.app.partida.relaciones, m.obstaculos(), zoom)
+                    foto = evaluar(rect, m.entidades, m.hora, self.app.partida.relaciones, m.obstaculos(), zoom,
+                                    m.mapa.lugares)
                     j = foto.jugosidad + (25 if foto.evidencia == "solida" and foto.tipo == "pareja" else 0)
                     if m.beba.visible and not m.beba_hablo:
                         pass
@@ -237,7 +238,7 @@ def capturas_especiales(carpeta):
     app2.partida.riesgo = 70
     foto = Foto(tipo="pareja", pareja=("cristian", "brenda"), jugosidad=88, evidencia="floja", lugar="disco",
                 escandalo="infidelidad")
-    img = app2.fondo.subsurface((260, 60, 124, 84)).copy()
+    img = app2.fondo("barrio").subsurface((260, 60, 124, 84)).copy()
     antes = app2.partida.rating
     em = app2.partida.emitir(foto, "bomba")
     app2.cambiar(AlAire(app2, em, img, antes))
@@ -255,9 +256,22 @@ def capturas_especiales(carpeta):
         app3.paso([], DT)
     guardar(app3, "e4_victoria.png")
     app3.paso([ev_clic((320, 200))], DT)
-    for _ in range(int(1 / DT)):
+    for _ in range(int(3 / DT)):
         app3.paso([], DT)
-    guardar(app3, "e5_urraco_ampayado.png")
+    guardar(app3, "e5_final_contratado.png")
+    # 4) los dos finales malos
+    for estado, nombre in (("derrota_rating", "e6_final_sin_chamba.png"), ("derrota_denuncias", "e7_final_carceleta.png")):
+        app4 = App(semilla=6, sonido=False)
+        app4.nueva_partida()
+        app4.partida.estado = estado
+        app4.partida.denuncias = 3 if estado == "derrota_denuncias" else 0
+        app4.cambiar(Final(app4))
+        for _ in range(int(2 / DT)):
+            app4.paso([], DT)
+        app4.paso([ev_clic((320, 200))], DT)
+        for _ in range(int(3 / DT)):
+            app4.paso([], DT)
+        guardar(app4, nombre)
 
 
 

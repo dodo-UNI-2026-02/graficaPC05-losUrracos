@@ -17,12 +17,18 @@
 | 2026-12-02 | Balance con el bot (`herramientas/bot.py balance`): con meta 25, un bot mediocre gana ~40–60 % de las partidas. |
 | 2026-12-02 | Temas del curso como mecánicas (ver tabla en el README): foto repetida por similitud de histogramas (≥85 % → ×0.5), JPEG de WhatsApp que se degrada con los reenvíos, corrillos por componentes conectados (3+ chismosos cuentan +2) y retoque por ecualización (×1.15 de noche). |
 | 2026-12-02 | Con los corrillos la calle pide **8** contagiados (antes 6). Balance con el bot: 2–6 victorias de 8 según habilidad y tono; se mantiene parejo. |
+| 2026-12-07 | **3 días = 3 mapas** muy distintos (barrio, playa, Nochebuena en el centro) con la misma plantilla de lugares; meta bajada a **13** (balance con el bot: 40–70 % de victorias). |
+| 2026-12-07 | Elenco completo: 17 famosos y 6 especiales (incluye Carlota, Cheila Riojas y Cristian Caverna, pedidos por el equipo). En cada mapa salen solo 6 famosos al azar (siempre Gato + Yamila) y 2–3 especiales; en la portada desfilan todos. |
+| 2026-12-07 | Carritos ambulantes (emoliente en los 3 mapas, más anticuchos, helados o salchipapas): máximo 2 por mapa y 12 vecinos (antes 16) para no saturar. |
+| 2026-12-07 | Botón de parlante en todas las pantallas (además de la tecla M); `--mudo` empieza silenciado. |
+| 2026-12-07 | **Historia**: eres un aspirante a urraco a prueba 3 días. Tres finales: contratado (de espaldas con el chaleco del canal rumbo al Congreso, «continuará»), sin chamba (imagen en 3: sale del canal, vende periódicos, mira a Magoly desde El Tambito) y carceleta (carta del canal: lo felicitan pero no lo contratan). Se quitó el giro del «urraco ampayado». |
 
 ## Pendientes
+
+- [ ] **Multijugador (más adelante, no desarrollar todavía):** 2 aspirantes a urraco compiten y solo uno consigue la chamba. Primero se termina la versión de un jugador.
 
 - [ ] Que el equipo lo juegue y diga si la meta de 25 es justa para alguien que lo juega por primera vez.
 - [ ] Arte dibujado por el equipo en Aseprite: fondo del barrio en 3/4 y hojas de personajes; reemplazar `sprites.py`.
 - [ ] Paleta chicha propia (la gótica del cruzado no sirve).
 - [ ] Nombre definitivo del programa y de los diarios (hoy: Ampay TV, Ujú!, Tromba, El Populacho).
-- [ ] ¿Más famosos o más lugares? (por ejemplo, una cantante de cumbia y el aeropuerto).
 - [ ] Decidir si se queda este proyecto o el del cruzado para la presentación del 11/12.

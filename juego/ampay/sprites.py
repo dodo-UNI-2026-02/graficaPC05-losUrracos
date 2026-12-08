@@ -51,8 +51,13 @@ def texto(surf, fuente, s, pos, color, borde=None, centro=False, ancho_borde=1):
 
 
 # ------------------------------------------------------------------ escenario
-def crear_fondo():
-    """Barrio sin gente (se dibuja una vez)."""
+def crear_fondo(mapa="barrio"):
+    """Fondo del mapa sin gente (se dibuja una vez por mapa)."""
+    return {"barrio": _fondo_barrio, "playa": _fondo_playa, "navidad": _fondo_navidad}[mapa]()
+
+
+def _fondo_barrio():
+    """Día 1: el barrio."""
     s = pygame.Surface((config.ANCHO, config.ALTO_CALLE))
     s.fill((135, 190, 230))
     pygame.draw.polygon(s, (150, 140, 125), [(0, 22), (90, 8), (200, 18), (330, 4), (470, 16), (640, 6), (640, 30), (0, 30)])
@@ -119,6 +124,141 @@ def crear_fondo():
     return s
 
 
+def _fondo_playa():
+    """Día 2: la playa. Malecón de madera arriba, camino de arena para la cuatrimoto y el mar abajo."""
+    s = pygame.Surface((config.ANCHO, config.ALTO_CALLE))
+    for y in range(0, 40):                                          # cielo de atardecer
+        k = y / 40
+        s.fill((int(255 - 60 * k), int(170 + 40 * k), int(120 + 110 * k)), (0, y, 640, 1))
+    pygame.draw.circle(s, (255, 230, 120), (590, 20), 12)
+    _edificio(s, 15, 205, 30, 112, (245, 245, 240), (40, 120, 200), (40, 90, 140))        # club de playa
+    for x in range(20, 205, 14):
+        s.fill((40, 120, 200) if (x // 14) % 2 else BLANCO, (x, 22, 14, 8))               # toldo a rayas
+    _edificio(s, 225, 415, 30, 112, (70, 30, 90), (40, 15, 55), (20, 5, 30))              # disco Sunset
+    for i in range(5):
+        pygame.draw.circle(s, (255, 140, 60), (250 + i * 36, 96), 3)
+    s.fill((230, 220, 190), (440, 18, 188, 94))                                           # condominio
+    s.fill((200, 190, 160), (440, 18, 188, 5))
+    for vx in range(450, 620, 18):
+        for vy in range(30, 100, 16):
+            s.fill((90, 140, 170), (vx, vy, 10, 9))
+            s.fill((240, 240, 240), (vx - 1, vy + 9, 12, 2))                              # balconcitos
+    s.fill((120, 90, 60), (524, 88, 20, 24))
+    s.fill((170, 120, 70), (0, 112, 640, 28))                                             # malecón de madera
+    for x in range(0, 640, 10):
+        pygame.draw.line(s, (140, 95, 55), (x, 112), (x, 139))
+    s.fill((235, 215, 160), (0, 140, 640, 62))                                            # camino de arena
+    rnd = random.Random(7)
+    for _ in range(140):
+        s.fill((215, 195, 140), (rnd.randrange(640), rnd.randrange(141, 201), 2, 1))
+    for y in (156, 182):                                                                  # huellas de llanta
+        for x in range(0, 640, 6):
+            s.fill((210, 188, 130), (x, y, 3, 2))
+    s.fill((170, 120, 70), (0, 202, 640, 20))                                             # pasarela
+    for x in range(0, 640, 10):
+        pygame.draw.line(s, (140, 95, 55), (x, 202), (x, 221))
+    s.fill((240, 220, 165), (0, 222, 640, 52))                                            # arena
+    for _ in range(160):
+        s.fill((220, 198, 140), (rnd.randrange(640), rnd.randrange(223, 272), 2, 1))
+    s.fill((205, 185, 135), (0, 272, 640, 6))                                             # arena mojada
+    s.fill((40, 140, 200), (0, 278, 640, 22))                                             # mar
+    for x in range(0, 640, 22):
+        pygame.draw.arc(s, (230, 245, 255), (x, 276, 22, 8), 0, math.pi, 1)
+    for px in (214, 430):                                                                 # palmeras
+        s.fill((120, 80, 40), (px, 96, 4, 16))
+        for dx, dy in ((-10, -2), (10, -2), (-7, -6), (7, -6), (0, -8)):
+            pygame.draw.line(s, (40, 140, 60), (px + 2, 96), (px + 2 + dx, 96 + dy), 2)
+    s.fill((30, 110, 60), (25, 230, 110, 40))                                             # canillita
+    s.fill(AMARILLO, (20, 224, 120, 10))
+    for i in range(4):
+        s.fill(BLANCO, (32 + i * 25, 240, 18, 22))
+        s.fill(ROJO if i % 2 == 0 else (30, 60, 200), (34 + i * 25, 243, 14, 5))
+    s.fill((60, 60, 60), (363, 214, 4, 34))                                               # pantalla gigante
+    s.fill((30, 30, 30), (346, 194, 40, 26))
+    for ux, uy, col in ((236, 244, ROSA), (280, 262, AMARILLO), (420, 246, CIAN), (470, 258, VERDE)):  # sombrillas
+        s.fill((200, 200, 200), (ux, uy - 12, 1, 14))
+        pygame.draw.ellipse(s, col, (ux - 12, uy - 18, 25, 9))
+        s.fill(BLANCO, (ux - 3, uy - 18, 6, 3))
+    for tx, ty, col in ((250, 268, (230, 90, 90)), (440, 264, (90, 160, 230))):           # toallas
+        s.fill(col, (tx, ty, 18, 7))
+        s.fill(BLANCO, (tx, ty + 3, 18, 1))
+    return s
+
+
+def _fondo_navidad():
+    """Día 3: Nochebuena en el centro. Balcones de madera, chifa, galería, árbol gigante y feria."""
+    s = pygame.Surface((config.ANCHO, config.ALTO_CALLE))
+    for y in range(0, 40):                                          # cielo de atardecer morado
+        k = y / 40
+        s.fill((int(70 + 80 * k), int(50 + 40 * k), int(120 + 40 * k)), (0, y, 640, 1))
+    rnd = random.Random(11)
+    for _ in range(20):
+        s.fill((255, 250, 220), (rnd.randrange(640), rnd.randrange(0, 22), 1, 1))
+    # hostal colonial amarillo con balcón de madera
+    _edificio(s, 15, 205, 30, 112, (235, 190, 70), (150, 60, 40), (90, 50, 30))
+    s.fill((110, 60, 30), (40, 50, 140, 22))
+    for x in range(44, 178, 12):
+        s.fill((140, 85, 45), (x, 53, 8, 16))
+    s.fill((90, 45, 20), (36, 72, 148, 4))
+    # chifa: rojo y dorado con techo de pagoda
+    s.fill((190, 30, 30), (225, 36, 190, 76))
+    pygame.draw.polygon(s, (40, 110, 60), [(215, 40), (425, 40), (405, 26), (235, 26)])
+    pygame.draw.line(s, AMARILLO, (215, 40), (425, 40), 2)
+    for vx in range(240, 400, 30):
+        s.fill(AMARILLO, (vx, 58, 16, 14))
+        s.fill((150, 20, 20), (vx + 2, 60, 12, 10))
+    s.fill((60, 10, 10), (310, 88, 20, 24))
+    for lx in (245, 395):                                           # faroles
+        pygame.draw.ellipse(s, ROJO, (lx - 5, 78, 10, 12))
+        s.fill(AMARILLO, (lx - 1, 76, 2, 2))
+    # galería de Gamarra: concreto con carteles
+    s.fill((170, 170, 180), (440, 22, 188, 90))
+    for i, col in enumerate((ROSA, CIAN, AMARILLO, VERDE, NARANJA, MORADO)):
+        s.fill(col, (446 + (i % 3) * 61, 30 + (i // 3) * 28, 56, 20))
+        s.fill(BLANCO, (452 + (i % 3) * 61, 38 + (i // 3) * 28, 44, 3))
+    s.fill((80, 80, 90), (520, 88, 28, 24))
+    # veredas y jirón
+    s.fill((185, 175, 165), (0, 112, 640, 28))
+    s.fill((60, 58, 66), (0, 140, 640, 62))
+    for x in range(0, 640, 28):
+        s.fill((240, 220, 120), (x, 170, 14, 2))
+    s.fill((185, 175, 165), (0, 202, 640, 20))
+    for x in range(8, 640, 24):
+        pygame.draw.line(s, (170, 160, 150), (x, 113), (x, 139))
+        pygame.draw.line(s, (170, 160, 150), (x, 203), (x, 221))
+    s.fill((150, 140, 130), (0, 222, 640, 78))                      # plaza de piedra
+    for x in range(0, 640, 20):
+        for y in range(226, 300, 14):
+            pygame.draw.rect(s, (140, 130, 120), (x + (y // 14 % 2) * 10, y, 20, 14), 1)
+    # quiosco navideño
+    s.fill((30, 110, 60), (25, 228, 125, 64))
+    for x in range(20, 155, 12):
+        s.fill(ROJO if (x // 12) % 2 else BLANCO, (x, 222, 12, 12))
+    for i in range(5):
+        s.fill(BLANCO, (34 + i * 23, 244, 18, 24))
+        s.fill(ROJO if i % 2 == 0 else VERDE, (36 + i * 23, 247, 14, 5))
+    # árbol de Navidad gigante
+    for i, (w, y) in enumerate(((60, 236), (46, 220), (32, 204), (18, 190))):
+        pygame.draw.polygon(s, (30, 110 + i * 10, 50), [(300 - w // 2, y + 18), (300 + w // 2, y + 18), (300, y - 4)])
+    s.fill((100, 60, 30), (296, 254, 8, 8))
+    pygame.draw.polygon(s, AMARILLO, [(300, 178), (303, 185), (297, 185)])
+    for gx, gy, col in ((280, 250, ROSA), (318, 248, CIAN), (290, 268, AMARILLO), (312, 270, ROJO)):  # regalos
+        s.fill(col, (gx, gy + 6, 10, 8))
+        s.fill(BLANCO, (gx + 4, gy + 6, 2, 8))
+    s.fill((60, 60, 60), (363, 226, 4, 34))                         # pantalla
+    s.fill((30, 30, 30), (346, 206, 40, 26))
+    # feria de panetones
+    for i in range(3):
+        fx = 476 + i * 52
+        for k in range(5):
+            s.fill(ROJO if k % 2 == 0 else VERDE, (fx + k * 9, 232, 9, 8))
+        s.fill((230, 220, 200), (fx, 240, 45, 22))
+        for k in range(3):
+            s.fill((240, 200, 60), (fx + 3 + k * 14, 244, 11, 12))     # cajas de panetón
+            s.fill((60, 120, 200), (fx + 3 + k * 14, 248, 11, 3))
+    return s
+
+
 def _edificio(s, x0, x1, y0, y1, pared, techo, puerta):
     s.fill(techo, (x0, y0 - 8, x1 - x0, 8))
     s.fill(pared, (x0, y0, x1 - x0, y1 - y0))
@@ -134,10 +274,19 @@ VENTANAS = [(vx, vy) for x0, x1 in ((15, 205), (225, 415)) for vx in range(x0 + 
             for vy in range(56, 112 - 34, 18)]
 
 
-def dibujar_luces(surf, noche, t, f):
+LETREROS = {
+    "barrio": [("HOTEL PASIÓN", (110, 35), ROSA, (60, 20, 30)), ("DISCO LA CUMBIA", (320, 35), CIAN, (10, 5, 15))],
+    "playa": [("CLUB LOS PITUCOS", (110, 35), (40, 120, 200), BLANCO), ("SUNSET", (320, 35), NARANJA, (30, 10, 40))],
+    "navidad": [("HOSTAL NOCHE BUENA", (110, 33), AMARILLO, (80, 30, 20)),
+                ("CHIFA DRAGÓN FELIZ", (320, 44), AMARILLO, (120, 10, 10))],
+}
+PANTALLAS = {"barrio": (349, 209), "playa": (349, 197), "navidad": (349, 209)}
+
+
+def dibujar_luces(surf, noche, t, f, mapa="barrio"):
     """Letreros de neón (siempre) y ventanas encendidas (de noche)."""
     rnd = random.Random(3)
-    if noche > 0.05:
+    if noche > 0.05 and mapa != "navidad":
         for vx, vy in VENTANAS:
             if rnd.random() < 0.6:
                 c = (255, 220, 120)
@@ -147,12 +296,24 @@ def dibujar_luces(surf, noche, t, f):
                 surf.blit(img, (vx, vy))
         cono = pygame.Surface((60, 110), pygame.SRCALPHA)
         pygame.draw.polygon(cono, (255, 250, 200, int(30 * noche)), [(30, 0), (2, 110), (58, 110)])
-        for tx in (446, 612):
-            surf.blit(cono, (tx - 28, 4))
-    surf.fill((140, 200, 255) if noche > 0.3 else (90, 150, 220), (349, 209, 34, 20))   # la tele de la plaza
+        if mapa == "barrio":
+            for tx in (446, 612):
+                surf.blit(cono, (tx - 28, 4))
+    px, py = PANTALLAS[mapa]
+    surf.fill((140, 200, 255) if noche > 0.3 else (90, 150, 220), (px, py, 34, 20))   # la pantalla gigante
+    if mapa == "navidad":                                         # guirnaldas y luces del árbol
+        cols = (ROJO, VERDE, AMARILLO, CIAN)
+        for x in range(0, 640, 8):
+            y = 112 + int(6 * math.sin(x / 40))
+            if (x // 8 + int(t * 3)) % 4:
+                surf.fill(cols[(x // 8) % 4], (x, y, 2, 2))
+        rnd = random.Random(5)
+        for _ in range(16):
+            lx, ly = rnd.randrange(274, 326), rnd.randrange(196, 252)
+            if abs(lx - 300) < (ly - 186) * 0.5 and (rnd.random() + t * 2) % 1 > 0.3:
+                surf.fill(cols[rnd.randrange(4)], (lx, ly, 2, 2))
     parpadeo = 0.75 + 0.25 * math.sin(t * 9) if noche > 0.3 else 1
-    letreros = [("HOTEL PASIÓN", (110, 35), ROSA, (60, 20, 30)), ("DISCO LA CUMBIA", (320, 35), CIAN, (10, 5, 15))]
-    for s, (cx, y), col, fondo in letreros:
+    for s, (cx, y), col, fondo in LETREROS[mapa]:
         img = f.media().render(s, True, col)
         w = img.get_width()
         surf.fill(fondo, (cx - w // 2 - 4, y - 1, w + 8, 16))
@@ -162,10 +323,18 @@ def dibujar_luces(surf, noche, t, f):
             for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1)):
                 surf.blit(glow, (cx - w // 2 + dx, y + dy))
         surf.blit(img, (cx - w // 2, y))
-    texto(surf, f.chica(), "ESTADIO NACIONAL", (474, 30), AMARILLO)
-    texto(surf, f.chica(), "UJÚ · TROMBA · EL POPULACHO", (24, 223), TINTA if noche < 0.5 else ROSA)
-    texto(surf, f.chica(), "EL PULPO LOCO", (514, 286), ROJO)
-    texto(surf, f.chica(), "AMPAY TV", (351, 213), ROSA)
+    if mapa == "barrio":
+        texto(surf, f.chica(), "ESTADIO NACIONAL", (474, 30), AMARILLO)
+        texto(surf, f.chica(), "UJÚ · TROMBA · EL POPULACHO", (24, 223), TINTA if noche < 0.5 else ROSA)
+        texto(surf, f.chica(), "EL PULPO LOCO", (514, 286), ROJO)
+    elif mapa == "playa":
+        texto(surf, f.chica(), "LAS BRISAS", (506, 8), (120, 90, 60))
+        texto(surf, f.chica(), "CANILLITA", (52, 225), TINTA)
+    else:
+        texto(surf, f.chica(), "GAMARRITA", (508, 12), BLANCO, borde=TINTA)
+        texto(surf, f.chica(), "¡FELIZ NAVIDAD!", (36, 270), AMARILLO, borde=TINTA)
+        texto(surf, f.chica(), "PANETONES", (514, 264), ROJO, borde=BLANCO)
+    texto(surf, f.chica(), "AMPAY TV", (px + 2, py + 4), ROSA)
 
 
 # ------------------------------------------------------------------ personas
@@ -177,9 +346,12 @@ def _dir(mira):
 
 
 def dibujar_persona(s, x, y, piel, pelo, polo, pant, mira=(0, 1), acc=None, paso=0.0, moviendo=False,
-                    disfrazado=False, alto=0):
+                    disfrazado=False, alto=0, alerta=False):
     x, y = int(x), int(y)
     d = _dir(mira)
+    accs = (acc,) if isinstance(acc, str) else tuple(acc or ())
+    acc = "pelo_largo" if "pelo_largo" in accs else ("gorra" if "gorra" in accs else
+                                                      ("lentes" if "lentes" in accs else None))
     sombra = pygame.Surface((14, 5), pygame.SRCALPHA)
     pygame.draw.ellipse(sombra, (0, 0, 0, 80), (0, 0, 14, 5))
     s.blit(sombra, (x - 7, y - 2))
@@ -219,16 +391,95 @@ def dibujar_persona(s, x, y, piel, pelo, polo, pant, mira=(0, 1), acc=None, paso
         ojos = {"D": (x - 2, x + 2), "R": (x + 2, x + 4), "L": (x - 4, x - 2)}[d]
         for ox in ojos:
             s.fill(TINTA, (ox, cy + 4, 1, 1))
-    if (acc == "lentes" or disfrazado) and d != "U":
+    if (("lentes" in accs) or disfrazado) and d != "U":
         s.fill(TINTA, (x - 4, cy + 3, 9, 2))
+    if len(accs) > 1 or (accs and accs[0] not in ("pelo_largo", "gorra", "lentes", "corte")):
+        _accesorios(s, x, y - alto, cy, d, accs, pelo, alerta)
+
+
+def _accesorios(s, x, y, cy, d, accs, pelo, alerta):
+    """Accesorios de los personajes nuevos (pixel art de pocos píxeles: fáciles de redibujar en Aseprite)."""
+    t = pygame.time.get_ticks() / 1000
+    mano = x + 6 if d != "L" else x - 7                        # mano libre (hacia donde mira)
+    if "cachos" in accs:                                       # cachos de reno con lucecitas
+        cafe = (120, 80, 40)
+        for sx in (-1, 1):
+            bx = x + sx * 3
+            s.fill(cafe, (bx, cy - 7, 1, 6))
+            s.fill(cafe, (bx + sx * 1, cy - 9, 1, 3))
+            s.fill(cafe, (bx + sx * 2, cy - 6, 3 if sx > 0 else 1, 1))
+            if sx < 0:
+                s.fill(cafe, (bx - 3, cy - 6, 3, 1))
+            on = alerta and int(t * 8) % 2 == 0
+            s.fill((255, 60, 60) if on else (120, 40, 40), (bx + sx, cy - 10, 1, 1))
+            s.fill((255, 230, 60) if on else (110, 100, 40), (bx + sx * 3, cy - 7, 1, 1))
+    if "manchas" in accs:                                      # animal print
+        for dx, dy in ((-3, 2), (1, 1), (3, 4), (-1, 5), (2, 6)):
+            s.fill((60, 30, 10), (x + dx, y - 13 + dy, 1, 1))
+    if "franja" in accs:                                       # camiseta con franja roja
+        for i in range(7):
+            s.fill(ROJO, (x - 4 + i, y - 13 + i, 2, 1))
+    if "banda" in accs:                                        # banda de congresista
+        for i in range(7):
+            s.fill(AMARILLO, (x + 3 - i, y - 13 + i, 2, 1))
+    if "corazon" in accs:
+        s.fill(ROJO, (x - 1, y - 11, 1, 1))
+        s.fill(ROJO, (x + 1, y - 11, 1, 1))
+        s.fill(ROJO, (x - 1, y - 10, 3, 1))
+        s.fill(ROJO, (x, y - 9, 1, 1))
+    if "pollera" in accs:                                      # pollera ancha
+        s.fill((200, 30, 120), (x - 6, y - 7, 13, 4))
+        s.fill(AMARILLO, (x - 6, y - 4, 13, 1))
+    if "cartera" in accs:
+        s.fill((140, 40, 160), (mano - 1, y - 7, 4, 3))
+    if "lampara" in accs:                                      # lámpara maravillosa
+        s.fill(AMARILLO, (mano - 1, y - 8, 5, 2))
+        s.fill(AMARILLO, (mano + 3, y - 9, 2, 1))
+    if "celular" in accs:                                      # celular en alto (en vivo / selfie)
+        s.fill(TINTA, (mano, y - 18, 2, 4))
+        if int(t * 4) % 2:
+            s.fill(ROJO, (mano, y - 19, 1, 1))
+    if "micro" in accs:
+        s.fill((150, 150, 160), (mano, y - 15, 2, 2))
+        s.fill(TINTA, (mano, y - 13, 1, 3))
+    if "camara" in accs:                                       # cámara de TV al hombro
+        s.fill((40, 40, 50), (x - 8 if d != "L" else x + 2, cy + 6, 8, 5))
+        s.fill((90, 140, 200), (x - 9 if d != "L" else x + 9, cy + 7, 1, 2))
+    if "casco" in accs:
+        s.fill(ROJO, (x - 5, cy - 3, 11, 7))
+        if d != "U":
+            s.fill((40, 40, 60), (x - 4, cy + 2, 9, 2))
+    if "bigote" in accs and d != "U":
+        s.fill((240, 240, 240), (x - 2, cy + 5, 5, 1))
+    if "esponjado" in accs:                                    # pelo esponjado
+        s.fill(pelo, (x - 7, cy - 5, 15, 6))
+        s.fill(pelo, (x - 7, cy, 3, 6))
+        s.fill(pelo, (x + 5, cy, 3, 6))
+    if "rulos" in accs:                                        # rulos enormes
+        for dx, dy in ((-6, -3), (-2, -5), (2, -5), (6, -3), (-7, 1), (7, 1)):
+            pygame.draw.circle(s, pelo, (x + dx, cy + dy), 2)
+    if "trenzas" in accs:                                      # trenzas y sombrerito
+        s.fill(pelo, (x - 5, cy + 2, 1, 9))
+        s.fill(pelo, (x + 5, cy + 2, 1, 9))
+        s.fill((240, 240, 240), (x - 4, cy - 5, 9, 3))
+        s.fill((240, 240, 240), (x - 6, cy - 2, 13, 1))
+    if "brillo" in accs:                                       # peinado brillante
+        s.fill(BLANCO, (x - 1, cy - 2, 2, 1))
+    if "brillos" in accs and int(t * 6) % 3 == 0:              # destellos de diva
+        s.fill(BLANCO, (x - 8, cy - 2, 1, 3))
+        s.fill(BLANCO, (x - 9, cy - 1, 3, 1))
+        s.fill(BLANCO, (x + 8, cy + 6, 1, 1))
 
 
 def dibujar_entidad(s, e, t):
     tipo = e.tipo
-    if tipo == "famoso":
-        f = e.datos["famoso"]
-        dibujar_persona(s, e.x, e.y, PIELES[f.piel], f.pelo, f.polo, f.pantalon, e.mira, f.accesorio,
-                        e.paso, e.moviendo, e.disfrazado)
+    if tipo in ("famoso", "especial"):
+        dibujar_famoso(s, e.datos["famoso"], e.x, e.y, e.mira, e.paso, e.moviendo, e.disfrazado,
+                       e.datos.get("alerta", False))
+    elif tipo == "extra" and e.datos.get("vip"):                # la Rulitos
+        dibujar_famoso(s, e.datos["vip"], e.x, e.y, e.mira, e.paso, e.moviendo)
+    elif tipo == "carrito":
+        dibujar_carrito(s, e, t)
     elif tipo == "extra":
         dt = e.datos
         dibujar_persona(s, e.x, e.y, dt["piel"], dt["pelo"], dt["polo"], dt["pantalon"], e.mira,
@@ -262,21 +513,68 @@ def dibujar_entidad(s, e, t):
                 s.fill(BLANCO, (x - 5 + i * 3, y - 11 + (i % 2) * 3, 1, 1))  # lentejuelas
         s.fill(AMARILLO, (x - 2, y - 27, 5, 2))                  # tiara
         s.fill(AMARILLO, (x, y - 29, 1, 2))
-    elif tipo == "emolientero":
-        x, y = int(e.x), int(e.y)
-        s.fill((150, 90, 40), (x - 14, y - 14, 22, 10))           # carrito
-        s.fill((200, 200, 210), (x - 12, y - 19, 6, 5))
-        s.fill((200, 200, 210), (x - 4, y - 19, 6, 5))
-        pygame.draw.circle(s, TINTA, (x - 10, y - 3), 2)
-        pygame.draw.circle(s, TINTA, (x + 5, y - 3), 2)
-        dibujar_persona(s, x + 12, y, PIELES[2], (20, 20, 20), (240, 240, 240), (40, 40, 60), (-1, 0.2))
-        for i in range(3):                                       # vapor
+
+
+def dibujar_famoso(s, f, x, y, mira=(0, 1), paso=0.0, moviendo=False, disfrazado=False, alerta=False):
+    dibujar_persona(s, x, y, PIELES[f.piel], f.pelo, f.polo, f.pantalon, mira, f.accs, paso, moviendo, disfrazado,
+                    alerta=alerta)
+
+
+CARRITOS = {   # color del carrito, color del toldo/letrero, texto
+    "emoliente": ((150, 90, 40), (200, 200, 210), "EMOLIENTE"),
+    "anticuchos": ((90, 90, 100), (230, 120, 40), "ANTICUCHOS"),
+    "helados": ((240, 240, 250), (60, 170, 230), "HELADOS"),
+    "salchipapas": ((230, 60, 40), (255, 210, 0), "SALCHIPAPAS"),
+}
+
+
+def dibujar_carrito(s, e, t):
+    """Carrito ambulante con su vendedor (empuja desde atrás)."""
+    x, y = int(e.x), int(e.y)
+    tipo = e.datos["tipo"]
+    cuerpo, detalle, _ = CARRITOS[tipo]
+    lado = 1 if e.mira[0] >= 0 else -1
+    s.fill(cuerpo, (x - 11, y - 14, 22, 10))
+    s.fill(TINTA, (x - 11, y - 14, 22, 1))
+    pygame.draw.circle(s, TINTA, (x - 7, y - 3), 2)
+    pygame.draw.circle(s, TINTA, (x + 7, y - 3), 2)
+    if tipo == "emoliente":                                    # ollas con vapor
+        s.fill(detalle, (x - 9, y - 19, 6, 5))
+        s.fill(detalle, (x - 1, y - 19, 6, 5))
+        for i in range(3):
             vy = (t * 10 + i * 5) % 14
-            s.fill((235, 235, 235), (x - 10 + i * 3 + int(math.sin(t * 3 + i) * 2), y - 21 - int(vy), 2, 2))
+            s.fill((235, 235, 235), (x - 7 + i * 3 + int(math.sin(t * 3 + i) * 2), y - 21 - int(vy), 2, 2))
+    elif tipo == "anticuchos":                                 # parrilla con humo y palitos
+        s.fill((200, 60, 30), (x - 9, y - 16, 18, 2))
+        for i in range(4):
+            s.fill((150, 90, 50), (x - 8 + i * 5, y - 18, 1, 3))
+        for i in range(2):
+            vy = (t * 8 + i * 7) % 16
+            s.fill((150, 150, 150), (x - 3 + i * 5 + int(math.sin(t * 2 + i) * 2), y - 20 - int(vy), 3, 2))
+    elif tipo == "helados":                                    # triciclo con sombrilla
+        s.fill(detalle, (x - 11, y - 11, 22, 2))
+        s.fill((200, 200, 200), (x, y - 28, 1, 14))
+        pygame.draw.ellipse(s, detalle, (x - 10, y - 32, 21, 7))
+        s.fill(ROSA, (x - 3, y - 32, 6, 3))
+    else:                                                      # salchipapas: vitrina y letrero
+        s.fill((220, 240, 255), (x - 9, y - 20, 18, 6))
+        s.fill(detalle, (x - 10, y - 23, 20, 3))
+        s.fill(AMARILLO, (x - 6, y - 18, 3, 2))
+        s.fill((200, 120, 60), (x + 1, y - 18, 4, 2))
+    dibujar_persona(s, x - 16 * lado, y, PIELES[2], (20, 20, 20), (240, 240, 240), (40, 40, 60),
+                    (lado, 0.2), None, e.paso, e.moviendo)
 
 
 def dibujar_combi(s, c, t):
     x, y = int(c["x"]), int(c["y"])
+    if c.get("tipo") == "cuatrimoto":                          # el salvavidas en cuatrimoto
+        s.fill((230, 40, 40), (x + 4, y + 6, 32, 9))
+        s.fill(TINTA, (x + 8, y + 2, 10, 4))
+        for rx in (x + 8, x + 32):
+            pygame.draw.circle(s, TINTA, (rx, y + 17), 5)
+            pygame.draw.circle(s, (120, 120, 120), (rx, y + 17), 2)
+        dibujar_persona(s, x + 20, y + 8, PIELES[1], (20, 20, 20), AMARILLO, ROJO, (c["dir"], 0))
+        return
     s.fill((240, 240, 230), (x, y, 66, 22))
     s.fill(AMARILLO, (x, y + 12, 66, 4))
     s.fill(ROJO, (x, y + 16, 66, 2))
@@ -291,11 +589,19 @@ def dibujar_combi(s, c, t):
     s.fill(PIELES[2], (cob, y + 2, 4, 4))
     s.fill(NARANJA, (cob, y + 6, 4, 7))
     s.fill((60, 60, 60), (x + 8, y + 18, 50, 1))
+    if c.get("tipo") == "combi_navidad":                       # combi con luces y gorro de Papá Noel
+        for i, lx in enumerate(range(x + 2, x + 64, 6)):
+            if (i + int(t * 4)) % 3:
+                s.fill((ROJO, VERDE, AMARILLO)[i % 3], (lx, y - 1, 2, 2))
+        s.fill(ROJO, (x + 26, y - 6, 14, 5))
+        s.fill(BLANCO, (x + 24, y - 2, 18, 2))
+        s.fill(BLANCO, (x + 39, y - 8, 3, 3))
 
 
 def dibujar_mundo(s, mundo, fondo, f, t):
     """Dibuja el barrio y la gente en `s` (lo que sale en la foto)."""
     s.blit(fondo, (0, 0))
+    mapa_id = getattr(getattr(mundo, "mapa", None), "id", "barrio")
     cosas = [(e.y, "e", e) for e in mundo.entidades if e.visible]
     if mundo.combi:
         cosas.append((mundo.combi["y"] + 24, "c", mundo.combi))
@@ -308,7 +614,7 @@ def dibujar_mundo(s, mundo, fondo, f, t):
     if noche > 0:
         mult = tuple(int(255 * (1 - noche * (1 - k))) for k in (0.33, 0.36, 0.62))
         s.fill(mult, special_flags=pygame.BLEND_MULT)
-    dibujar_luces(s, noche, t, f)
+    dibujar_luces(s, noche, t, f, mapa_id)
     return noche
 
 
@@ -416,5 +722,5 @@ def urraco(s, x, y, escala=1):
     s.blit(c, (x, y))
 
 
-__all__ = ["Fuentes", "crear_fondo", "dibujar_mundo", "Particulas", "burbuja", "logo", "conductora", "urraco",
+__all__ = ["Fuentes", "crear_fondo", "dibujar_mundo", "dibujar_famoso", "dibujar_carrito", "Particulas", "burbuja", "logo", "conductora", "urraco",
            "texto", "dibujar_persona", "LUGARES"]

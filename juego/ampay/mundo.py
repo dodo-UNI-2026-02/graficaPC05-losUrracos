@@ -1,19 +1,26 @@
-"""Simulación del barrio durante un día (lógica pura, sin pygame).
+"""Simulación de un día en el mapa de ese día (lógica pura, sin pygame).
 
-Famosos con agenda y citas, gente del barrio que se pasa los chismes, la combi, el emolientero,
-Firulais, los guardaespaldas y la Beba Sideral.
+Famosos con agenda y citas, gente que se pasa los chismes, el vehículo que cruza, los carritos ambulantes,
+Firulais, los guardaespaldas, la Beba Sideral y los especiales (Laura Bozo, la Chola Chabeca, el programa rival,
+la Rulitos y el Tigre Garreca).
 """
 import math
 import random
 
 from . import config
-from .datos import (FAMOSOS, LUGARES, PIELES, FRASES_BEBA, FRASES_CHISME, FRASES_COMBI, FRASES_EMOLIENTE,
+from .datos import (FAMOSOS, ESPECIALES, LUGARES, PIELES, FRASES_BEBA, FRASES_CHISME, FRASES_COMBI, FRASES_CARRITO,
                     ROSA, AMARILLO, VERDE, NARANJA, CIAN, MORADO)
 from .partida import clave
 
 X_MIN, X_MAX = 8, config.ANCHO - 8
 Y_MIN, Y_MAX = 118, 294
-TELE_PLAZA = (365, 250)        # la tele de la plaza: quien pasa cerca se entera del chisme
+FUTBOLISTAS = ("paulin", "morsita", "gato", "focacha", "aladino")
+VEHICULOS = {   # tamaño del rectángulo que tapa la foto, velocidad, nombre y frases
+    "combi": (66, 26, 150, "combi", FRASES_COMBI),
+    "combi_navidad": (66, 26, 140, "combi", ["¡Feliz Navidad, al fondo hay sitio!", "¡Jo, jo, baja!",
+                                             "¡Todo Gamarra, todo Gamarra!"]),
+    "cuatrimoto": (40, 22, 170, "cuatrimoto", ["¡Abran paso, salvavidas!", "¡Cuidado con la ola!", "¡Brrrum!"]),
+}
 COLORES_POLO = [ROSA, AMARILLO, VERDE, NARANJA, CIAN, MORADO, (240, 240, 240), (120, 120, 130), (90, 160, 90),
                 (200, 80, 40)]
 
@@ -84,6 +91,7 @@ class Mundo:
         self.tiempo = 0.0
         self.entidades = []
         self.eventos = []              # (tipo, texto) para que la escena los muestre
+        self.mapa = partida.mapa
         self.citas = partida.citas_del_dia()
         self.citas_estado = {id(c): "pendiente" for c in self.citas}
         self.prediccion = None         # (lugar, texto) cuando la Beba habla
@@ -92,43 +100,55 @@ class Mundo:
         self._crear_gente()
         self.combi = None
         self.combi_timer = self.rng.uniform(5, 9)
-        self.emoliente_timer = 4.0
         self.corrillo_timer = 0.0
         self.enlaces = []
+        self.robos = set()
 
     # ------------------------------------------------------------ creación
     def _crear_gente(self):
         rng = self.rng
+        mapa = self.mapa
         self.famosos = {}
-        for f in FAMOSOS.values():
-            p = Persona(f.id, "famoso", *punto_en(rng.choice(f.lugares_dia), rng, 30), vel=38, rng=rng)
+        for fid in self.partida.elenco:
+            f = FAMOSOS[fid]
+            p = Persona(f.id, "famoso", *punto_en(rng.choice(mapa.dia), rng, 30), vel=f.vel, rng=rng)
             p.datos["famoso"] = f
+            p.datos["charla"] = rng.uniform(6, 20)
             p.disfrazado = f.id in self.partida.disfrazados
+            if f.solo_noche:                                   # sale recién cuando oscurece
+                p.estado, p.visible, p.timer, p.lugar = "dentro", False, 999, mapa.noche[0]
             self.famosos[f.id] = p
             self.entidades.append(p)
         self.guardias = {}
-        for fid in sorted(self.partida.guardias):
+        for fid in sorted(self.partida.guardias & set(self.famosos)):
             f = self.famosos[fid]
             g = Persona(f"guardia_{fid}", "guardia", f.x - 12, f.y + 2, vel=48, rng=rng)
             g.datos["de"] = fid
             g.datos["enfriamiento"] = 0.0
             self.guardias[fid] = g
             self.entidades.append(g)
+        especiales = self.partida.especiales.get(self.partida.dia, [])
         self.extras = []
-        for i in range(16):
+        for i in range(12):
             x, y = rng.uniform(20, 620), rng.uniform(Y_MIN + 4, Y_MAX - 4)
             p = Persona(f"extra_{i}", "extra", x, y, vel=rng.uniform(22, 32), rng=rng)
             p.datos.update(piel=rng.choice(PIELES), pelo=rng.choice([(20, 20, 20), (60, 40, 30), (110, 70, 30)]),
                            polo=rng.choice(COLORES_POLO), pantalon=rng.choice([(30, 30, 60), (40, 40, 40), (60, 40, 30)]),
                            chismosa=(i == 0), largo=rng.random() < 0.45)
-            if i == 0:
+            if i == 0:                                         # Doña Cucha... o la Rulitos, si toca hoy
                 p.datos.update(piel=PIELES[1], pelo=(200, 200, 210), polo=(160, 60, 160), largo=True)
+                if "rulitos" in especiales:
+                    p.datos["vip"] = ESPECIALES["rulitos"]
                 p.vel = 26
             p.chismes = set()
             self.extras.append(p)
             self.entidades.append(p)
-        self.emolientero = Persona("emolientero", "emolientero", 196, 214, vel=0, rng=rng)
-        self.entidades.append(self.emolientero)
+        self.carritos = []
+        for i, (tipo, x0, x1, y) in enumerate(mapa.carritos):
+            c = Persona(f"carrito_{tipo}", "carrito", rng.uniform(x0, x1), y, vel=9, rng=rng)
+            c.datos.update(tipo=tipo, x0=x0, x1=x1, grito=3.0 + i * 4)
+            self.carritos.append(c)
+            self.entidades.append(c)
         self.perro = Persona("firulais", "perro", 420, 200, vel=55, rng=rng)
         self.entidades.append(self.perro)
         self.beba = Persona("beba", "beba", -20, 192, vel=26, rng=rng)
@@ -136,6 +156,28 @@ class Mundo:
         self.beba.datos["aparece"] = self.rng.uniform(0.12, 0.4)
         self.beba.estado = "esperando"
         self.entidades.append(self.beba)
+        # especiales del día
+        self.especiales = {}
+        def nuevo(fid, x, y, visible=False):
+            e = Persona(fid, "especial", x, y, vel=ESPECIALES[fid].vel, rng=rng)
+            e.datos["famoso"] = ESPECIALES[fid]
+            e.visible = visible
+            self.especiales[fid] = e
+            self.entidades.append(e)
+            return e
+        if "bozo" in especiales:
+            e = nuevo("bozo", rng.uniform(100, 540), rng.uniform(Y_MIN + 10, Y_MAX - 10), True)
+            e.datos["grito"] = rng.uniform(8, 12)
+        if "chabeca" in especiales:
+            e = nuevo("chabeca", -12, LUGARES[mapa.lugares[4]].puerta[1] + 8)
+            e.datos.update(inicio=rng.uniform(0.18, 0.3), dura=0.3)
+            e.estado = "fuera"
+        if "rivales" in especiales:
+            x, y = rng.uniform(100, 540), rng.uniform(Y_MIN + 10, Y_MAX - 10)
+            nuevo("peluchon", x, y, True)
+            nuevo("yiyi", x + 10, y + 2, True)
+        self.tigre = nuevo("garreca", -12, 200)                # cameo: sale cuando se arma el primer corrillo
+        self.tigre.estado = "fuera"
 
     # ------------------------------------------------------------ consultas
     @property
@@ -147,7 +189,7 @@ class Mundo:
         return self.tiempo >= config.DURACION_DIA
 
     def obstaculos(self):
-        return [self.combi["rect"]] if self.combi else []
+        return [self.combi["rect"] + (VEHICULOS[self.combi["tipo"]][3],)] if self.combi else []
 
     def citas_de(self, fid):
         return [c for c in self.citas if fid in (c.a, c.b) and self.citas_estado[id(c)] != "hecha"]
@@ -170,7 +212,9 @@ class Mundo:
         self._perro(dt)
         self._beba(dt)
         self._combi(dt)
-        self._emoliente(dt)
+        for c in self.carritos:
+            self._carrito(c, dt)
+        self._especiales(dt)
         self._contagio(dt)
         self._corrillos(dt)
 
@@ -178,7 +222,20 @@ class Mundo:
     def _famoso(self, f, dt):
         if f.estado.startswith("cita"):
             return                                    # lo maneja _citas
+        fam = f.datos["famoso"]
+        if fam.frases and f.visible:
+            f.datos["charla"] -= dt
+            if f.datos["charla"] <= 0:
+                f.decir(self.rng.choice(fam.frases), 2.2)
+                f.datos["charla"] = self.rng.uniform(12, 22)
+        if fam.id == "cuerwen":                                # los cachos se prenden cerca del amor verdadero
+            f.datos["alerta"] = any(p.cita_con and math.dist((p.x, p.y), (f.x, f.y)) < 110
+                                    for p in self.famosos.values() if p is not f)
         if f.estado == "dentro":
+            if fam.solo_noche and f.timer > 900:
+                if self.hora >= config.INICIO_NOCHE - 0.08:
+                    f.timer = 0
+                return
             f.timer -= dt
             if f.timer <= 0:
                 f.visible = True
@@ -189,18 +246,30 @@ class Mundo:
         if f.estado == "esperar":
             f.timer -= dt
             if f.timer <= 0:
-                fam = f.datos["famoso"]
-                opciones = fam.lugares_noche if self.hora >= config.INICIO_NOCHE else fam.lugares_dia
+                opciones = self.mapa.noche if self.hora >= config.INICIO_NOCHE else self.mapa.dia
                 f.lugar = self.rng.choice(opciones)
-                f.ir_a(*punto_en(f.lugar, self.rng))
+                destino = punto_en(f.lugar, self.rng)
+                if fam.id == "blanca":                         # se acerca a algún futbolista
+                    cerca = [p for p in self.famosos.values() if p.id in FUTBOLISTAS and p.visible]
+                    if cerca and self.rng.random() < 0.6:
+                        o = self.rng.choice(cerca)
+                        destino = (o.x + self.rng.choice((-16, 16)), o.y + self.rng.uniform(-4, 4))
+                if fam.id == "aladino" and self.rng.random() < 0.35:   # ¡por arte de magia!
+                    self.eventos.append(("magia", f.x, f.y - 12))
+                    f.x, f.y = destino
+                    self.eventos.append(("magia", f.x, f.y - 12))
+                f.ir_a(*destino)
                 f.estado = "caminar"
             return
         if f.estado == "caminar" and f.avanzar(dt):
-            lugar = LUGARES[f.lugar]
+            lugar = LUGARES.get(f.lugar) or LUGARES[self.mapa.dia[0]]
             if lugar.interior and self.rng.random() < 0.45:
                 f.estado, f.visible, f.timer = "dentro", False, self.rng.uniform(3, 6)
             else:
                 f.estado, f.timer = "esperar", self.rng.uniform(2, 5)
+                if fam.id == "cheila":                         # pausa para la selfie
+                    f.timer += 3
+                    f.decir("¡Selfie!", 1.5)
 
     def _citas(self, dt):
         for c in self.citas:
@@ -287,16 +356,23 @@ class Mundo:
             e.timer -= dt
             if e.timer <= 0:
                 r = self.rng.random()
-                if r < 0.35:
-                    e.ir_a(TELE_PLAZA[0] + self.rng.uniform(-40, 30), TELE_PLAZA[1] + self.rng.uniform(-8, 30))
-                elif r < 0.55:
-                    e.ir_a(*punto_en("quiosco", self.rng, 24))
+                tele = self.mapa.pantalla
+                cha = self.especiales.get("chabeca")
+                if cha is not None and cha.estado == "concurso" and r < 0.45:
+                    e.ir_a(cha.x + self.rng.uniform(-30, 30), cha.y + self.rng.uniform(-6, 14))
+                elif r < 0.35:
+                    e.ir_a(tele[0] + self.rng.uniform(-40, 30), tele[1] + self.rng.uniform(-8, 30))
+                elif r < 0.52:
+                    e.ir_a(*punto_en(self.mapa.diarios, self.rng, 24))
+                elif r < 0.62 and self.carritos:
+                    c = self.rng.choice(self.carritos)
+                    e.ir_a(c.x + self.rng.uniform(-22, 22), c.y + self.rng.uniform(4, 14))
                 else:
                     e.ir_a(self.rng.uniform(20, 620), self.rng.uniform(Y_MIN + 6, Y_MAX - 4))
                 e.estado = "caminar"
         elif e.avanzar(dt):
             e.estado, e.timer = "esperar", self.rng.uniform(1, 4)
-            if TELE_PLAZA and math.dist((e.x, e.y), TELE_PLAZA) < 45:
+            if math.dist((e.x, e.y), self.mapa.pantalla) < 45:
                 e.mira = (0.3, -0.95)
 
     def _perro(self, dt):
@@ -357,41 +433,168 @@ class Mundo:
             self.combi_timer -= dt
             if self.combi_timer <= 0:
                 derecha = self.rng.random() < 0.5
+                w, h, _, _, frases = VEHICULOS[self.mapa.vehiculo]
                 y = 146 if derecha else 172
                 x = -70 if derecha else config.ANCHO + 4
-                self.combi = dict(x=x, y=y, dir=1 if derecha else -1, rect=(x, y, 66, 26),
-                                  frase=self.rng.choice(FRASES_COMBI))
+                self.combi = dict(x=x, y=y, dir=1 if derecha else -1, rect=(x, y, w, h), tipo=self.mapa.vehiculo,
+                                  frase=self.rng.choice(frases))
                 self.eventos.append(("combi", self.combi["frase"]))
             return
         c = self.combi
-        c["x"] += c["dir"] * 150 * dt
-        c["rect"] = (c["x"], c["y"], 66, 26)
+        w, h, vel, _, _ = VEHICULOS[c["tipo"]]
+        c["x"] += c["dir"] * vel * dt
+        c["rect"] = (c["x"], c["y"], w, h)
         if c["x"] < -90 or c["x"] > config.ANCHO + 30:
             self.combi = None
             self.combi_timer = self.rng.uniform(7, 13)
 
-    def _emoliente(self, dt):
-        self.emoliente_timer -= dt
-        if self.emoliente_timer <= 0:
-            self.emolientero.decir(self.rng.choice(FRASES_EMOLIENTE), 2.5)
-            self.emoliente_timer = self.rng.uniform(7, 12)
+    # ---- carritos ambulantes: avanzan despacito por la vereda, paran y pregonan
+    def _carrito(self, c, dt):
+        d = c.datos
+        d["grito"] -= dt
+        if d["grito"] <= 0:
+            c.decir(self.rng.choice(FRASES_CARRITO[d["tipo"]]), 2.5)
+            d["grito"] = self.rng.uniform(9, 15)
+        if c.estado == "esperar":
+            c.timer -= dt
+            if c.timer <= 0:
+                c.ir_a(self.rng.uniform(d["x0"], d["x1"]), c.y)
+                c.estado = "caminar"
+        elif c.avanzar(dt):
+            c.estado, c.timer = "esperar", self.rng.uniform(5, 9)
+
+    # ---- especiales
+    def _especiales(self, dt):
+        e = self.especiales
+        if "bozo" in e:
+            self._bozo(e["bozo"], dt)
+        if "chabeca" in e:
+            self._chabeca(e["chabeca"], dt)
+        if "peluchon" in e:
+            self._rivales(e["peluchon"], e["yiyi"], dt)
+        self._tigre(dt)
+
+    def _pasear(self, p, dt):
+        if p.estado == "esperar":
+            p.timer -= dt
+            if p.timer <= 0:
+                p.ir_a(self.rng.uniform(30, 610), self.rng.uniform(Y_MIN + 8, Y_MAX - 6))
+                p.estado = "caminar"
+        elif p.avanzar(dt):
+            p.estado, p.timer = "esperar", self.rng.uniform(1.5, 4)
+
+    def _bozo(self, b, dt):
+        """Laura Bozo pasea y grita: las parejas que solo se saludan (citas falsas) se espantan."""
+        self._pasear(b, dt)
+        b.datos["grito"] -= dt
+        if b.datos["grito"] > 0:
+            return
+        b.datos["grito"] = self.rng.uniform(10, 15)
+        b.decir("¡QUE PASE EL DESGRACIADO!", 2.5)
+        self.eventos.append(("bozo", b.x, b.y - 40))
+        for c in self.citas:
+            k = id(c)
+            if c.real or self.citas_estado[k] not in ("yendo", "juntos"):
+                continue
+            a, o = self.famosos[c.a], self.famosos[c.b]
+            if math.dist((a.x, a.y), (b.x, b.y)) < 90:
+                a.decir("¡Ay, qué roche!", 1.5)
+                self._soltar(a, o, k)
+
+    def _chabeca(self, c, dt):
+        """La Chola Chabeca arma su concurso en el centro del mapa y la gente se junta a mirar."""
+        d = c.datos
+        centro = LUGARES[self.mapa.lugares[4]].puerta
+        if c.estado == "fuera" and self.hora >= d["inicio"]:
+            c.visible, c.estado = True, "llegando"
+            c.ir_a(centro[0] - 40, centro[1] + 8)
+            c.decir("¡Concurso, concurso!", 2.5)
+            self.eventos.append(("concurso", None))
+        elif c.estado == "llegando" and c.avanzar(dt):
+            c.estado = "concurso"
+        elif c.estado == "concurso":
+            c.mira = (0.0, 1.0)
+            if self.rng.random() < dt * 0.2:
+                c.decir(self.rng.choice(c.datos["famoso"].frases), 2)
+            if self.hora >= d["inicio"] + d["dura"]:
+                c.estado = "yendo"
+                c.ir_a(config.ANCHO + 20, c.y)
+        elif c.estado == "yendo" and c.avanzar(dt):
+            c.estado, c.visible = "fin", False
+
+    def _rivales(self, pel, yiyi, dt):
+        """El programa rival busca citas de verdad: si llega primero, se roba la exclusiva."""
+        objetivo = None
+        for c in self.citas:
+            if c.real and self.citas_estado[id(c)] == "juntos" and clave(c.a, c.b) not in self.robos:
+                objetivo = c
+                break
+        if objetivo is not None:
+            a, b = self.famosos[objetivo.a], self.famosos[objetivo.b]
+            mx, my = (a.x + b.x) / 2, (a.y + b.y) / 2 + 14
+            pel.objetivo = (max(X_MIN, min(X_MAX, mx + 18)), max(Y_MIN, min(Y_MAX, my)))
+            pel.avanzar(dt)
+            pel.estado = "persiguiendo"
+            if math.dist((pel.x, pel.y), (mx, my)) < 30:
+                k = clave(objetivo.a, objetivo.b)
+                self.robos.add(k)
+                self.partida.robados.add(k)
+                pel.decir("¡Exclusiva nuestra!", 2.5)
+                yiyi.decir("¡Lo vimos primero!", 2.5)
+                self.eventos.append(("robo", f"{FAMOSOS[objetivo.a].corto} y {FAMOSOS[objetivo.b].corto}"))
+                pel.estado, pel.timer = "esperar", 2.0
+        else:
+            if pel.estado == "persiguiendo":
+                pel.estado, pel.timer = "esperar", 1.0
+            self._pasear(pel, dt)
+        yiyi.ir_a(pel.x + 11, pel.y + 2)
+        yiyi.vel = max(40, pel.vel + 5)
+        yiyi.avanzar(dt)
+        yiyi.mira = pel.mira
+
+    def cameo_tigre(self, x, y):
+        t = self.tigre
+        if t.estado != "fuera":
+            return
+        lado = -12 if x > config.ANCHO / 2 else config.ANCHO + 12
+        t.x, t.y = (config.ANCHO + 12, y + 16) if lado < 0 else (-12, y + 16)
+        t.visible, t.estado = True, "llegando"
+        t.ir_a(x + (20 if t.x > x else -20), y + 16)
+        t.datos["salida"] = (t.x, t.y)
+
+    def _tigre(self, dt):
+        t = self.tigre
+        if t.estado == "llegando" and t.avanzar(dt):
+            t.estado, t.timer = "hablando", 3.0
+            t.decir("¡Tres personas hacen un tigre!", 3)
+            self.eventos.append(("tigre", None))
+        elif t.estado == "hablando":
+            t.timer -= dt
+            if t.timer <= 0:
+                t.estado = "yendo"
+                t.ir_a(*t.datos["salida"])
+        elif t.estado == "yendo" and t.avanzar(dt):
+            t.estado, t.visible = "fin", False
 
     # ---- chismes: tele de la plaza y quiosco -> gente -> gente
     def _contagio(self, dt):
         rumores = self.partida.rumores_activos()
         if not rumores:
             return
-        qx, qy = LUGARES["quiosco"].puerta
+        qx, qy = LUGARES[self.mapa.diarios].puerta
+        tele = self.mapa.pantalla
         for r in rumores:
             k = r.pareja
             for e in self.extras:
                 if k in e.chismes:
                     continue
-                fuente = math.dist((e.x, e.y), TELE_PLAZA) < 42 or (r.diario and math.dist((e.x, e.y), (qx, qy)) < 32)
+                fuente = math.dist((e.x, e.y), tele) < 42 or (r.diario and math.dist((e.x, e.y), (qx, qy)) < 32)
                 if not fuente:
                     for o in self.extras:
                         if o is not e and k in o.chismes:
-                            radio = config.RADIO_CONTAGIO_CHISMOSA if o.datos["chismosa"] else config.RADIO_CONTAGIO
+                            radio = config.RADIO_CONTAGIO
+                            if o.datos["chismosa"]:
+                                radio = config.RADIO_CONTAGIO_VIP if o.datos.get("vip") else config.RADIO_CONTAGIO_CHISMOSA
                             if math.dist((e.x, e.y), (o.x, o.y)) < radio:
                                 fuente = True
                                 break
@@ -420,6 +623,7 @@ class Mundo:
                 cx = sum(e.x for e in g) / len(g)
                 cy = min(e.y for e in g)
                 self.eventos.append(("corrillo", cx, cy - 30, mayor))
+                self.cameo_tigre(cx, cy)
             r.corrillo = max(r.corrillo, mayor)
             msg = self.partida.revisar(r)
             if msg:

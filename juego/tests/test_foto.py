@@ -35,6 +35,24 @@ class TestAmpayometro(unittest.TestCase):
         self.assertEqual(foto.evidencia, "solida")
         self.assertEqual(foto.escandalo, "infidelidad")      # Paulin tiene pareja oficial (Brenda)
 
+    def test_los_ex_juntos_son_reconciliacion(self):
+        x, y = HOTEL
+        a = persona("carlota", x - 6, y, mira=(1, 0))
+        b = persona("cristian", x + 6, y, mira=(-1, 0))
+        rel = Relaciones()
+        rel.pareja["cristian"] = None
+        foto = evaluar(visor_en(x, y), [a, b], NOCHE, rel, zoom=1)
+        self.assertEqual(foto.escandalo, "reconciliacion")
+
+    def test_el_lugar_es_del_mapa_de_hoy(self):
+        x, y = HOTEL
+        a = persona("paulin", x - 6, y, mira=(1, 0))
+        b = persona("yamila", x + 6, y, mira=(-1, 0))
+        lugares = ("club", "sunset", "condominio", "canillita", "sombrillas", "orilla")
+        foto = evaluar(visor_en(x, y), [a, b], NOCHE, self.rel, zoom=1, lugares=lugares)
+        self.assertEqual(foto.lugar, "club")
+        self.assertIn("+ club de noche", foto.motivos)
+
     def test_de_espaldas_y_lejos_es_aburrido(self):
         x, y = 300, 180
         a = persona("paulin", x - 25, y, mira=(-1, 0))

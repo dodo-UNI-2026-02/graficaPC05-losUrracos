@@ -33,6 +33,7 @@ PLANTILLAS = {
 PORTADAS_CHICHA = {
     "infidelidad": ["¡LE SACÓ LA VUELTA!", "¡LO AMPAYARON!", "¡CACHUDO DEL AÑO!"],
     "romance": ["¡AMOR DE BARRIO!", "¡SE QUIEREN!", "¡CHAPA TU CHOCLO!"],
+    "reconciliacion": ["¡VOLVIERON!", "¡DONDE HUBO FUEGO...!", "¡SEGUNDAS PARTES!"],
     "oficial": ["¡SIGUEN JUNTITOS!", "¡NADA NUEVO, CAUSA!"],
     "solo": ["¡SOLITO SU ALMA!", "¡QUÉ PENA, PE!"],
     "beba": ["¡SIDERAL!", "¡LO DIJO LA BEBA!"],

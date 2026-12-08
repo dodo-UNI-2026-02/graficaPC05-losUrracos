@@ -5,6 +5,7 @@ from ampay import config
 from ampay.mundo import Mundo, X_MIN, X_MAX, Y_MIN, Y_MAX, UnionFind, componentes_conectados
 from ampay.partida import Partida, clave
 from ampay.foto import Foto
+from ampay.datos import FAMOSOS
 
 DT = 1 / 30
 
@@ -92,11 +93,12 @@ class TestMundo(unittest.TestCase):
 
     def test_guardaespaldas_bloquea_si_apuntas_mucho(self):
         p = Partida(0)
-        p.ampayados["paulin"] = 1
+        fid = next(f for f in p.elenco if f not in ("gato", "yamila") and not FAMOSOS[f].solo_noche)
+        p.ampayados[fid] = 1
         m = Mundo(p, 0)
         bloqueo = False
         for _ in range(int(20 / DT)):
-            f = m.famosos["paulin"]
+            f = m.famosos[fid]
             visor = (f.x - 50, f.y - 46, 100, 68)
             m.actualizar(DT, visor)
             if any(e[0] == "sin_fotos" for e in m.eventos):
@@ -110,7 +112,8 @@ class TestMundo(unittest.TestCase):
         p.ampayados["gato"] = 2
         m = Mundo(p, 0)
         self.assertTrue(m.famosos["gato"].disfrazado)
-        self.assertFalse(m.famosos["paulin"].disfrazado)
+        otro = next(f for f in p.elenco if f != "gato")
+        self.assertFalse(m.famosos[otro].disfrazado)
 
     def test_el_chisme_se_propaga_por_la_calle_hasta_volverse_verdad(self):
         p = Partida(3)
@@ -124,6 +127,67 @@ class TestMundo(unittest.TestCase):
         self.assertTrue(r.completo)
         self.assertTrue(any(e[0] == "verdad" for e in eventos))
         self.assertTrue(p.relaciones.son_pareja("paulin", "yamila"))
+
+    def test_solo_estan_los_famosos_de_hoy_y_el_mapa_del_dia(self):
+        p = Partida(1)
+        for _ in range(config.DIAS):
+            m = Mundo(p, 1)
+            self.assertEqual(sorted(m.famosos), p.elenco)
+            self.assertEqual(m.mapa.id, p.mapa.id)
+            self.assertLessEqual(len(m.carritos), 2)
+            p.nuevo_dia()
+
+    def test_los_carritos_ambulantes_se_mueven_dentro_de_su_tramo(self):
+        m = Mundo(Partida(2), 2)
+        inicio = [c.x for c in m.carritos]
+        gritos = set()
+        while not m.terminado:
+            m.actualizar(DT)
+            for c in m.carritos:
+                self.assertTrue(c.datos["x0"] - 1 <= c.x <= c.datos["x1"] + 1)
+                if c.burbuja:
+                    gritos.add(c.id)
+        self.assertNotEqual(inicio, [c.x for c in m.carritos])
+        self.assertEqual(gritos, {c.id for c in m.carritos})
+
+    def test_focacha_solo_sale_de_noche(self):
+        p = Partida(0)
+        p.elencos[1] = sorted(["focacha", "gato", "yamila", "paulin", "brenda", "susy"])
+        m = Mundo(p, 0)
+        while m.hora < config.INICIO_NOCHE - 0.12:
+            m.actualizar(DT)
+            self.assertFalse(m.famosos["focacha"].visible)
+        while not m.terminado and not m.famosos["focacha"].visible:
+            m.actualizar(DT)
+        self.assertTrue(m.famosos["focacha"].visible)
+
+    def test_especiales(self):
+        """Laura Bozo espanta citas falsas (nunca la secreta), la Chabeca junta gente y el rival roba exclusivas."""
+        vistos = set()
+        for semilla in range(12):
+            p = Partida(semilla)
+            p.especiales[1] = ["bozo", "chabeca", "rivales"]
+            m = Mundo(p, semilla)
+            secreta_juntos = False
+            while not m.terminado:
+                m.actualizar(DT)
+                for ev in m.eventos:
+                    vistos.add(ev[0])
+                m.eventos.clear()
+                g, y = m.famosos["gato"], m.famosos["yamila"]
+                secreta_juntos |= g.cita_con == "yamila"
+            self.assertTrue(secreta_juntos, semilla)
+        self.assertTrue({"bozo", "concurso", "robo"} <= vistos, vistos)
+
+    def test_el_tigre_aparece_con_el_corrillo(self):
+        m = Mundo(Partida(0), 0)
+        m.cameo_tigre(300, 200)
+        while not m.terminado and m.tigre.estado != "fin":
+            m.actualizar(DT)
+            if any(e[0] == "tigre" for e in m.eventos):
+                break
+            m.eventos.clear()
+        self.assertEqual(m.tigre.estado, "hablando")
 
     def test_misma_semilla_mismo_dia(self):
         def huella(semilla):
