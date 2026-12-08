@@ -28,6 +28,7 @@ class Foto:
     noche: float = 0.0              # 0 = tarde, 1 = noche cerrada (para el retoque)
     similitud: float = 0.0          # parecido (histogramas) con la foto emitida ayer
     retocada: bool = False          # ecualizada en la sala de edición
+    robada: bool = False            # el programa rival ya la había sacado
 
     @property
     def famosos(self):
@@ -53,9 +54,10 @@ def fraccion_dentro(e, rect):
     return area_interseccion(caja, rect) / (CUERPO_W * CUERPO_H)
 
 
-def lugar_cercano(x, y):
+def lugar_cercano(x, y, lugares=None):
+    """Lugar más cercano entre los del mapa de hoy (`lugares` = ids; por defecto, todos)."""
     mejor, dmin = None, 1e9
-    for lugar in LUGARES.values():
+    for lugar in (LUGARES[i] for i in lugares) if lugares else LUGARES.values():
         d = math.dist((x, y), lugar.puerta)
         if d < lugar.radio and d < dmin:
             mejor, dmin = lugar, d
@@ -70,19 +72,19 @@ def valor_lugar(lugar, noche):
     """Lo que aporta el lugar: el hotel y la disco pican mucho más de noche."""
     if lugar is None:
         return 0.05
-    if lugar.id in ("hotel", "disco"):
+    if lugar.nocturno:
         return lugar.valor * (0.55 + 0.45 * noche)
     return lugar.valor
 
 
-def puntuar_pareja(a, b, rect, noche, relaciones, perro=False):
+def puntuar_pareja(a, b, rect, noche, relaciones, perro=False, lugares=None):
     """Devuelve (jugosidad 0..100, detalle) para dos famosos dentro del encuadre."""
     d = max(1e-6, math.dist((a.x, a.y), (b.x, b.y)))
     cercania = _clamp((60 - d) / 48)
     ux, uy = (b.x - a.x) / d, (b.y - a.y) / d
     miradas = (max(0.0, a.mira[0] * ux + a.mira[1] * uy) + max(0.0, -(b.mira[0] * ux + b.mira[1] * uy))) / 2
     mx, my = (a.x + b.x) / 2, (a.y + b.y) / 2
-    lugar = lugar_cercano(mx, my)
+    lugar = lugar_cercano(mx, my, lugares)
     v_lugar = valor_lugar(lugar, noche)
 
     rx, ry, rw, rh = rect
@@ -97,6 +99,8 @@ def puntuar_pareja(a, b, rect, noche, relaciones, perro=False):
     base = (cercania ** 0.7) * (0.35 + 0.65 * miradas) * (0.3 + 0.7 * v_lugar) * (0.7 + 0.3 * encuadre)
     if relaciones.son_pareja(a.id, b.id):
         escandalo, mult = "oficial", 0.4
+    elif {a.id, b.id} == {"carlota", "cristian"}:          # los ex: ¿volvieron?
+        escandalo, mult = "reconciliacion", 1.5
     elif relaciones.tiene_pareja(a.id) or relaciones.tiene_pareja(b.id):
         escandalo, mult = "infidelidad", 1.6
     else:
@@ -118,12 +122,14 @@ def motivos_pareja(det, noche, perro):
         m.append("- ni se miran")
     elif det["miradas"] > 0.7:
         m.append("+ ¡se miran!")
-    if det["lugar"] in ("hotel", "disco"):
-        m.append(f"+ {det['lugar']}" + (" de noche" if noche > 0.5 else ""))
+    if det["lugar"] and LUGARES[det["lugar"]].nocturno:
+        m.append(f"+ {LUGARES[det['lugar']].corto}" + (" de noche" if noche > 0.5 else ""))
     if det["encuadre"] < 0.35:
         m.append("- mal encuadre")
     if det["escandalo"] == "oficial":
         m.append("- pareja oficial (bostezo)")
+    elif det["escandalo"] == "reconciliacion":
+        m.append("+ ¡los ex juntos otra vez!")
     elif det["escandalo"] == "infidelidad":
         m.append("+ ¡le saca la vuelta!")
     if perro:
@@ -135,21 +141,22 @@ def nivel_noche(hora):
     return _clamp((hora - config.INICIO_NOCHE + 0.15) / 0.3)
 
 
-def evaluar(rect, entidades, hora, relaciones, obstaculos=(), zoom=0):
+def evaluar(rect, entidades, hora, relaciones, obstaculos=(), zoom=0, lugares=None):
     """Evalúa la foto que se tomaría con el visor `rect` (x, y, w, h) en este instante."""
-    foto = _evaluar(rect, entidades, hora, relaciones, obstaculos, zoom)
+    foto = _evaluar(rect, entidades, hora, relaciones, obstaculos, zoom, lugares)
     foto.noche = nivel_noche(hora)
     return foto
 
 
-def _evaluar(rect, entidades, hora, relaciones, obstaculos=(), zoom=0):
+def _evaluar(rect, entidades, hora, relaciones, obstaculos=(), zoom=0, lugares=None):
     noche = nivel_noche(hora)
     dentro = [e for e in entidades if e.visible and fraccion_dentro(e, rect) >= 0.6]
 
     # ¿Algo tapa la foto?
     for o in obstaculos:
-        if area_interseccion(o, rect) > 0.3 * rect[2] * rect[3]:
-            return Foto(tipo="arruinada", arruinada="¡Se cruzó la combi!", motivos=["- ¡combi!"])
+        nombre = o[4] if len(o) > 4 else "combi"
+        if area_interseccion(o[:4], rect) > 0.3 * rect[2] * rect[3]:
+            return Foto(tipo="arruinada", arruinada=f"¡Se cruzó la {nombre}!", motivos=[f"- ¡{nombre}!"])
     for e in dentro:
         if e.tipo == "guardia" and e.bloqueando:
             return Foto(tipo="arruinada", arruinada="¡Mano en el lente!", motivos=["- guardaespaldas"])
@@ -162,7 +169,7 @@ def _evaluar(rect, entidades, hora, relaciones, obstaculos=(), zoom=0):
 
     mejor = None
     for a, b in combinations(famosos, 2):
-        j, det = puntuar_pareja(a, b, rect, noche, relaciones, perro)
+        j, det = puntuar_pareja(a, b, rect, noche, relaciones, perro, lugares)
         if mejor is None or j > mejor[0]:
             mejor = (j, a, b, det)
 
@@ -179,7 +186,7 @@ def _evaluar(rect, entidades, hora, relaciones, obstaculos=(), zoom=0):
 
     if famosos:
         f = famosos[0]
-        lugar = lugar_cercano(f.x, f.y)
+        lugar = lugar_cercano(f.x, f.y, lugares)
         j = int(round(8 + 22 * valor_lugar(lugar, noche) + (5 if perro else 0)))
         return Foto(tipo="solo", protagonista=f.id, jugosidad=j, evidencia="solida",
                     lugar=lugar.id if lugar else None,

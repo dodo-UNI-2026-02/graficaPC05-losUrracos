@@ -3,6 +3,8 @@ import unittest
 
 from ampay import config
 from ampay.foto import Foto
+from ampay.datos import FAMOSOS, FAMOSOS_POR_MAPA, LUGARES, ROMANCE_SECRETO
+from ampay.mapas import MAPAS
 from ampay.partida import Partida, clave
 
 
@@ -46,13 +48,10 @@ class TestEmitir(unittest.TestCase):
 
     def test_bombas_falsas_traen_denuncias_y_derrota(self):
         p = Partida(0)
-        denuncias = 0
-        for _ in range(4):
-            em = p.emitir(foto_pareja(), "bomba")
-            denuncias += em.denuncia
+        for _ in range(4):                                      # el mismo día, para no llegar al final
+            p.emitir(foto_pareja(), "bomba")
             if p.estado != "jugando":
                 break
-            p.nuevo_dia()
         self.assertEqual(p.denuncias, config.MAX_DENUNCIAS)
         self.assertEqual(p.estado, "derrota_denuncias")
 
@@ -146,6 +145,74 @@ class TestTresPersonasHacenUnTigre(unittest.TestCase):
         self.assertEqual(p.rumores_activos(), [])
         p.nuevo_dia()
         self.assertEqual(len(p.rumores_activos()), 1)
+
+
+class TestMapasYElenco(unittest.TestCase):
+    def test_tres_mapas_distintos_uno_por_dia(self):
+        self.assertEqual(config.DIAS, len(MAPAS))
+        p = Partida(0)
+        vistos = []
+        for _ in range(config.DIAS):
+            vistos.append(p.mapa.id)
+            for lugar in p.mapa.lugares + p.mapa.dia + p.mapa.noche + p.mapa.romanticos:
+                self.assertIn(lugar, LUGARES)
+            p.nuevo_dia()
+        self.assertEqual(len(set(vistos)), config.DIAS)
+        # los mapas no comparten lugares: son de verdad distintos
+        todos = [l for m in MAPAS for l in m.lugares]
+        self.assertEqual(len(todos), len(set(todos)))
+
+    def test_en_cada_mapa_salen_solo_algunos_famosos_al_azar(self):
+        elencos = set()
+        for semilla in range(10):
+            p = Partida(semilla)
+            for d in range(1, config.DIAS + 1):
+                hoy = p.elencos[d]
+                self.assertEqual(len(hoy), FAMOSOS_POR_MAPA)
+                self.assertLess(len(hoy), len(FAMOSOS))
+                self.assertTrue(set(ROMANCE_SECRETO) <= set(hoy))
+                elencos.add(tuple(hoy))
+        self.assertGreater(len(elencos), 10)                     # cambia de partida en partida
+
+    def test_las_citas_son_entre_los_de_hoy_y_en_lugares_del_mapa(self):
+        for semilla in range(6):
+            p = Partida(semilla)
+            for _ in range(config.DIAS):
+                for c in p.citas_del_dia():
+                    self.assertIn(c.a, p.elenco)
+                    self.assertIn(c.b, p.elenco)
+                    self.assertIn(c.lugar, p.mapa.lugares)
+                p.nuevo_dia()
+
+    def test_carritos_sin_saturar(self):
+        for m in MAPAS:
+            self.assertLessEqual(len(m.carritos), 2)
+            self.assertIn("emoliente", [c[0] for c in m.carritos])
+
+
+class TestPersonajesNuevos(unittest.TestCase):
+    def test_senito_duplica_el_riesgo_de_la_bomba(self):
+        p = Partida(0)
+        normal = p.calcular(foto_pareja("paulin", "yamila"), "bomba")[1]
+        senito = p.calcular(foto_pareja("senito", "yamila"), "bomba")[1]
+        self.assertEqual(senito, normal * 2)
+        self.assertEqual(p.calcular(foto_pareja("senito", "yamila"), "picante")[1],
+                         p.calcular(foto_pareja("paulin", "yamila"), "picante")[1])
+
+    def test_lopera_transmite_en_vivo(self):
+        p = Partida(0)
+        p.emitir(foto_pareja("lopera", "gato", escandalo="infidelidad"), "picante")
+        self.assertEqual(len(p.rumores[clave("lopera", "gato")].contagiados), 2)
+
+    def test_exclusiva_robada_vale_la_mitad(self):
+        p = Partida(0)
+        f = foto_pareja(jug=60)
+        normal = p.calcular(f, "suave")[0]
+        f.robada = True
+        self.assertAlmostEqual(p.calcular(f, "suave")[0], normal * config.MULT_ROBADA, places=1)
+        p.robados.add(clave("paulin", "yamila"))
+        p.nuevo_dia()
+        self.assertEqual(p.robados, set())
 
 
 class TestCitas(unittest.TestCase):

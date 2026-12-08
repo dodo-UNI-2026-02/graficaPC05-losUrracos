@@ -3,7 +3,8 @@ from dataclasses import dataclass, field
 import random
 
 from . import config, noticias
-from .datos import FAMOSOS, LUGARES, ROMANCE_SECRETO, Relaciones
+from .datos import FAMOSOS, FAMOSOS_POR_MAPA, LUGARES, ROMANCE_SECRETO, Relaciones
+from .mapas import mapa_del_dia
 
 
 @dataclass
@@ -75,6 +76,24 @@ class Partida:
         self.historial = []          # Emision de cada día
         self.estado = "jugando"      # "victoria", "derrota_denuncias", "derrota_rating"
         self.mensajes = []           # avisos para mostrar en pantalla
+        self.robados = set()         # parejas que el programa rival ya sacó hoy (su foto rinde menos)
+        # Quién sale cada día: el romance secreto siempre, el resto al azar (no están todos en todos los mapas)
+        self.elencos, self.especiales = {}, {}
+        otros = sorted(set(FAMOSOS) - set(ROMANCE_SECRETO))
+        for d in range(1, config.DIAS + 1):
+            hoy = self.rng.sample(otros, FAMOSOS_POR_MAPA - len(ROMANCE_SECRETO))
+            self.elencos[d] = sorted(hoy + list(ROMANCE_SECRETO))
+            esp = list(mapa_del_dia(d).especiales)
+            self.rng.shuffle(esp)
+            self.especiales[d] = esp[:2] + (["rulitos"] if self.rng.random() < 0.5 else [])
+
+    @property
+    def mapa(self):
+        return mapa_del_dia(self.dia)
+
+    @property
+    def elenco(self):
+        return self.elencos.get(self.dia, sorted(FAMOSOS))
 
     # ------------------------------------------------------------ consecuencias en el mundo
     @property
@@ -90,16 +109,19 @@ class Partida:
         rng = random.Random(self.rng.random())
         citas = []
         ocupados = set()
+        mapa, elenco = self.mapa, set(self.elenco)
+        lugares_dia = sorted(set(mapa.dia))
+        lugares_noche = sorted(set(mapa.noche))
         a, b = ROMANCE_SECRETO          # se ven todas las noches, sean o no pareja oficial
-        lugar = "hotel" if self.dia % 2 == 1 else rng.choice(["hotel", "cevicheria"])
+        lugar = mapa.romanticos[0] if self.dia % 2 == 1 else rng.choice(mapa.romanticos)
         citas.append(Cita(a, b, lugar, rng.uniform(0.58, 0.72), True, 6.0))
         ocupados |= {a, b}
         # una pareja oficial sale (foto real pero aburrida)
         oficiales = sorted({clave(x, y) for x, y in self.relaciones.pareja.items()
-                            if y and not ({x, y} & ocupados)})
+                            if y and x in elenco and y in elenco and not ({x, y} & ocupados)})
         if oficiales:
             x, y = rng.choice(oficiales)
-            citas.append(Cita(x, y, rng.choice(["cevicheria", "plaza", "disco"]), rng.uniform(0.2, 0.5), True, 5.0))
+            citas.append(Cita(x, y, rng.choice(lugares_dia), rng.uniform(0.2, 0.5), True, 5.0))
             ocupados |= {x, y}
         # coincidencias: se cruzan y se saludan (evidencia floja, pero la foto puede picar)
         # Cualquiera puede cruzarse con cualquiera, salvo con su pareja y si ya tiene otra cita a esa hora.
@@ -107,14 +129,14 @@ class Partida:
         franjas = [(0.1, 0.24), (0.3, 0.45), (0.5, 0.62), (0.76, 0.9)]
         for franja in franjas:
             t0 = rng.uniform(*franja)
-            candidatos = [clave(x, y) for x in FAMOSOS for y in FAMOSOS if x < y
+            candidatos = [clave(x, y) for x in sorted(elenco) for y in sorted(elenco) if x < y
                           and not self.relaciones.son_pareja(x, y) and clave(x, y) not in usados
                           and not any(abs(c.t0 - t0) < 0.14 and ({x, y} & {c.a, c.b}) for c in citas)]
             if not candidatos:
                 continue
             x, y = rng.choice(candidatos)
             usados.add(clave(x, y))
-            lugar = rng.choice(["hotel", "disco", "cevicheria"] if t0 > 0.5 else ["cevicheria", "quiosco", "plaza", "estadio"])
+            lugar = rng.choice(lugares_noche if t0 > 0.5 else lugares_dia)
             citas.append(Cita(x, y, lugar, t0, False, 4.5))
         return sorted(citas, key=lambda c: c.t0)
 
@@ -135,7 +157,11 @@ class Partida:
             ganancia *= config.MULT_REPETIDA
         if foto.retocada and foto.noche > 0.5:                # Sem01: ecualizada, de noche se ve mejor
             ganancia *= config.MULT_RETOQUE_NOCHE
+        if getattr(foto, "robada", False):                    # el programa rival lo pasó primero
+            ganancia *= config.MULT_ROBADA
         riesgo = r_solida if foto.evidencia == "solida" else r_floja
+        if tono == "bomba" and "senito" in foto.famosos:      # la Señito es intocable: riesgo doble
+            riesgo *= 2
         if foto.tipo == "beba":
             riesgo = 0
         return round(ganancia, 1), riesgo
@@ -156,6 +182,8 @@ class Partida:
             if rumor is None or rumor.completo:
                 rumor = Rumor(k, self.dia)
                 self.rumores[k] = rumor
+                if "lopera" in foto.famosos:                   # lo transmitió en vivo: ya hay gente que lo sabe
+                    rumor.contagiados |= {"en_vivo_1", "en_vivo_2"}
             rumor.riesgo += riesgo
         if foto is not None:
             for f in foto.famosos:
@@ -173,6 +201,7 @@ class Partida:
     def nuevo_dia(self):
         """Pasa al día siguiente: los chismes de ayer salen en el diario (2.ª repetición)."""
         self.dia += 1
+        self.robados = set()
         for r in self.rumores.values():
             if not r.completo:
                 r.diario = True

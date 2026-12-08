@@ -64,6 +64,20 @@ class TestJuegoCompleto(unittest.TestCase):
         app.paso([], bot.DT)
         self.assertIsInstance(app.escena, Edicion)
 
+    def test_parlante_silencia_sin_tomar_foto(self):
+        app = App(semilla=5, sonido=False)
+        app.nueva_partida()
+        for _ in range(30):
+            app.paso([], bot.DT)
+        app.paso([bot.ev_clic((320, 200))], bot.DT)
+        calle = app.escena
+        boton = app.boton_sonido.center
+        app.paso([bot.ev_mover(boton), bot.ev_clic(boton)], bot.DT)
+        self.assertTrue(app.son.mudo)
+        self.assertEqual(calle.fotos, [])                        # el clic no llegó a la cámara
+        app.paso([bot.ev_tecla(pygame.K_m)], bot.DT)
+        self.assertFalse(app.son.mudo)
+
     def test_r_reinicia_desde_el_final(self):
         app = App(semilla=6, sonido=False)
         app.nueva_partida()
@@ -73,6 +87,30 @@ class TestJuegoCompleto(unittest.TestCase):
         app.paso([bot.ev_tecla(pygame.K_r)], bot.DT)
         self.assertIsInstance(app.escena, InicioDia)
         self.assertEqual(app.partida.dia, 1)
+
+    def test_los_tres_finales(self):
+        """Contratado (Congreso), sin chamba (imagen en 3) y carceleta (carta del canal)."""
+        from ampay import escenas
+        dibujos = {"victoria": "final_contratado", "derrota_rating": "final_sin_chamba",
+                   "derrota_denuncias": "final_carceleta"}
+        for estado, funcion in dibujos.items():
+            app = App(semilla=6, sonido=False)
+            app.nueva_partida()
+            app.partida.estado = estado
+            app.cambiar(Final(app))
+            for _ in range(60):
+                app.paso([], bot.DT)
+            llamado = []
+            original = getattr(escenas, funcion)
+            setattr(escenas, funcion, lambda *a, _o=original: (llamado.append(1), _o(*a)))
+            try:
+                app.paso([bot.ev_clic((320, 200))], bot.DT)
+                for _ in range(120):
+                    app.paso([], bot.DT)
+            finally:
+                setattr(escenas, funcion, original)
+            self.assertEqual(app.escena.fase, 1, estado)
+            self.assertTrue(llamado, estado)
 
     def test_escape_cierra(self):
         app = App(semilla=7, sonido=False)

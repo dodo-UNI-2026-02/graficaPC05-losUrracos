@@ -44,8 +44,8 @@ que caminar: el jugador mueve el **visor de la cámara** con el mouse y dispara 
    rating y reacción del público.
 3. **Consecuencias:** el mundo cambia según la noticia (ver abajo) y empieza el día siguiente.
 
-5 días ≈ 4:40 en total (máximo del enunciado: 5 min). Día y noche se alternan con un filtro de color sobre la misma
-escena.
+3 días ≈ 3–4 min en total (máximo del enunciado: 5 min), **un mapa distinto por día** (barrio, playa y Nochebuena en
+el centro; ver el README). Día y noche se alternan con un filtro de color sobre la misma escena.
 
 ## Ampayómetro (puntaje de una foto)
 

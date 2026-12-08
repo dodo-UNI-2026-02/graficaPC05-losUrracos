@@ -22,7 +22,8 @@ class App:
         self.reloj = pygame.time.Clock()
         self.f = Fuentes()
         self.son = Sonidos(sonido)
-        self.fondo = crear_fondo().convert()
+        self.fondos = {}                    # un fondo por mapa (se dibuja la primera vez que se usa)
+        self.boton_sonido = pygame.Rect(config.ANCHO - 22, 3, 19, 15)
         self.semilla = semilla
         self.partida = None
         self.ultima_foto = None
@@ -31,6 +32,28 @@ class App:
         self.corriendo = True
         from .escenas import Portada
         self.escena = Portada(self)
+
+    def fondo(self, mapa_id):
+        if mapa_id not in self.fondos:
+            self.fondos[mapa_id] = crear_fondo(mapa_id).convert()
+        return self.fondos[mapa_id]
+
+    def dibujar_boton_sonido(self, s):
+        """Parlante en la esquina: clic (o M) para activar/desactivar el sonido."""
+        r = self.boton_sonido
+        sobre = r.collidepoint(self.raton)
+        pygame.draw.rect(s, (20, 16, 28), r, border_radius=4)
+        pygame.draw.rect(s, (255, 230, 0) if sobre else (150, 140, 160), r, 1, border_radius=4)
+        x, y = r.x + 4, r.y + 4
+        col = (250, 246, 236)
+        s.fill(col, (x, y + 2, 3, 4))
+        pygame.draw.polygon(s, col, [(x + 3, y + 2), (x + 7, y - 1), (x + 7, y + 9), (x + 3, y + 6)])
+        if self.son.mudo:
+            pygame.draw.line(s, (230, 30, 40), (x + 9, y + 1), (x + 13, y + 6), 2)
+            pygame.draw.line(s, (230, 30, 40), (x + 13, y + 1), (x + 9, y + 6), 2)
+        else:
+            pygame.draw.arc(s, col, (x + 6, y, 5, 8), -1.2, 1.2, 1)
+            pygame.draw.arc(s, col, (x + 7, y - 2, 7, 12), -1.2, 1.2, 1)
 
     def cambiar(self, escena):
         self.escena = escena
@@ -59,9 +82,13 @@ class App:
                 self.son.alternar_mudo()
             if hasattr(e, "pos") and e.type in (pygame.MOUSEMOTION, pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP):
                 self.raton = self._a_logico(e.pos)
+            if e.type == pygame.MOUSEBUTTONDOWN and e.button == 1 and self.boton_sonido.collidepoint(self.raton):
+                self.son.alternar_mudo()           # el clic en el parlante no llega a la escena (no toma foto)
+                continue
             self.escena.evento(e)
         self.escena.actualizar(dt)
         self.escena.dibujar(self.pantalla)
+        self.dibujar_boton_sonido(self.pantalla)
         if self.escala_directa:
             self.ventana.blit(self.pantalla, (0, 0))
         else:

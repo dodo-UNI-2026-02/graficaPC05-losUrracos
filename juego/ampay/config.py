@@ -7,10 +7,10 @@ ALTO_CALLE = 300                # debajo va la franja del HUD
 FPS = 60
 
 # Partida
-DIAS = 5
+DIAS = 3                        # un mapa distinto por día
 DURACION_DIA = 46.0             # segundos de calle por día
 FOTOS_POR_DIA = 3
-META_RATING = 25.0              # puntos para ganar al final del día 5
+META_RATING = 13.0              # puntos para ganar al final del último día
 MAX_DENUNCIAS = 3
 RIESGO_DENUNCIA = 100           # cuando la barra de riesgo llega aquí cae una carta notarial
 
@@ -32,6 +32,7 @@ TONOS = {
 CONTAGIADOS_PARA_CALLE = 8
 RADIO_CONTAGIO = 20
 RADIO_CONTAGIO_CHISMOSA = 34
+RADIO_CONTAGIO_VIP = 46          # la Rulitos
 PROB_CONTAGIO = 0.9             # por segundo, si están cerca
 BONO_PROFECIA = 2.0             # rating extra cuando el chisme se vuelve verdad
 
@@ -47,3 +48,4 @@ RADIO_CORRILLO = 26             # Sem04: dos chismosos a menos de esto están "c
 TAMANO_CORRILLO = 3             # tres personas hacen un tigre: un corrillo de 3 o más...
 BONO_CORRILLO = 2               # ...cuenta como 2 contagiados extra para la CALLE
 CALIDAD_WHATSAPP = 25           # Sem05: calidad JPEG del primer reenvío (baja en cada reenvío)
+MULT_ROBADA = 0.5               # foto de una cita que el programa rival ya pasó
