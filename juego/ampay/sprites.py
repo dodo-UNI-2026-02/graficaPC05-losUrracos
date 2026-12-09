@@ -1,14 +1,18 @@
 """Dibujo procedural del barrio y los personajes (provisional hasta tener el arte del equipo en Aseprite)."""
 import math
 import random
+from functools import lru_cache
 from pathlib import Path
+from warnings import warn
 
 import pygame
 
 from . import config
-from .datos import (LUGARES, PIELES, ROSA, AMARILLO, VERDE, NARANJA, CIAN, MORADO, ROJO, TINTA, BLANCO)
+from .datos import (DIARIO_CERO, LUGARES, PIELES, ROSA, AMARILLO, VERDE, NARANJA, CIAN, MORADO, ROJO, TINTA, BLANCO)
 
 FUENTES_WIN = Path("C:/Windows/Fonts")
+ARTE_MAGOLY = Path(__file__).resolve().parents[1] / "assets" / "magoly"
+TAM_MAGOLY = (40, 48)
 
 
 class Fuentes:
@@ -325,7 +329,8 @@ def dibujar_luces(surf, noche, t, f, mapa="barrio"):
         surf.blit(img, (cx - w // 2, y))
     if mapa == "barrio":
         texto(surf, f.chica(), "ESTADIO NACIONAL", (474, 30), AMARILLO)
-        texto(surf, f.chica(), "UJÚ · TROMBA · EL POPULACHO", (24, 223), TINTA if noche < 0.5 else ROSA)
+        texto(surf, f.chica(), f"{DIARIO_CERO.upper()} · TROMBA · EL POPULACHO", (24, 223),
+              TINTA if noche < 0.5 else ROSA)
         texto(surf, f.chica(), "EL PULPO LOCO", (514, 286), ROJO)
     elif mapa == "playa":
         texto(surf, f.chica(), "LAS BRISAS", (506, 8), (120, 90, 60))
@@ -703,9 +708,24 @@ def logo(s, f, x, y, tam=22, t=0.0):
     texto(s, f.media(), "TV", (x + w - 14, y + int(tam * 1.1)), BLANCO, borde=TINTA)
 
 
-def conductora(s, x, y, t, hablando=False, escala=1):
-    """Magoly, la conductora (retrato de 40x48 px)."""
-    c = pygame.Surface((40, 48), pygame.SRCALPHA)
+@lru_cache(maxsize=2)
+def _cargar_retrato_magoly(nombre):
+    ruta = ARTE_MAGOLY / nombre
+    try:
+        retrato = pygame.image.load(ruta)
+    except FileNotFoundError:
+        return None
+    except (OSError, pygame.error) as error:
+        warn(f"No se pudo cargar el retrato {ruta}: {error}")
+        return None
+    if retrato.get_size() != TAM_MAGOLY:
+        warn(f"El retrato {ruta} debe medir 40 × 48 píxeles.")
+        return None
+    return retrato
+
+
+def _magoly_original(boca_abierta):
+    c = pygame.Surface(TAM_MAGOLY, pygame.SRCALPHA)
     c.fill((255, 120, 40), (6, 2, 28, 12))                      # pelo
     c.fill((255, 120, 40), (4, 8, 6, 22))
     c.fill((255, 120, 40), (30, 8, 6, 22))
@@ -714,7 +734,7 @@ def conductora(s, x, y, t, hablando=False, escala=1):
     c.fill(TINTA, (13, 15, 5, 3))                                # lentes
     c.fill(TINTA, (22, 15, 5, 3))
     c.fill(TINTA, (18, 16, 4, 1))
-    boca = 3 if hablando and math.sin(t * 18) > 0 else 1
+    boca = 3 if boca_abierta else 1
     c.fill(ROJO, (16, 24, 8, boca))
     c.fill(AMARILLO, (7, 24, 3, 4))                              # aretes
     c.fill(AMARILLO, (30, 24, 3, 4))
@@ -722,9 +742,21 @@ def conductora(s, x, y, t, hablando=False, escala=1):
     c.fill(BLANCO, (16, 30, 8, 10))
     c.fill(TINTA, (30, 30, 4, 10))                               # micro
     c.fill((150, 150, 160), (29, 26, 6, 5))
+    return c
+
+
+def conductora(s, x, y, t, hablando=False, escala=1):
+    """Dibuja el retrato de Magoly con su animación de boca."""
+    boca_abierta = hablando and math.sin(t * 18) > 0
+    retrato = _cargar_retrato_magoly("normal.png")
+    if retrato is None:
+        retrato = _magoly_original(boca_abierta)
+    elif boca_abierta:
+        retrato = _cargar_retrato_magoly("hablando.png") or retrato
     if escala != 1:
-        c = pygame.transform.scale(c, (40 * escala, 48 * escala))
-    s.blit(c, (x, y))
+        ancho, alto = TAM_MAGOLY
+        retrato = pygame.transform.scale(retrato, (ancho * escala, alto * escala))
+    s.blit(retrato, (x, y))
 
 
 def urraco(s, x, y, escala=1):

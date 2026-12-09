@@ -11,6 +11,7 @@ MORADO = (138, 43, 226)
 ROJO = (230, 30, 40)
 TINTA = (20, 16, 28)
 BLANCO = (250, 246, 236)
+DIARIO_CERO = "Diario Cero"
 PIELES = [(240, 200, 160), (205, 150, 110), (160, 105, 70), (120, 80, 55)]
 
 
@@ -37,7 +38,7 @@ LUGARES = {l.id: l for l in (
     _L("hotel", "Hotel Pasión", (110, 120), 1.0, True, nocturno=True),
     _L("disco", "Disco La Cumbia", (320, 120), 0.8, True, nocturno=True),
     _L("estadio", "Estadio", (534, 120), 0.3, True),
-    _L("quiosco", "Quiosco Ujú", (88, 216), 0.15, False),
+    _L("quiosco", f"Quiosco {DIARIO_CERO}", (88, 216), 0.15, False),
     _L("plaza", "Plaza", (300, 262), 0.2, False, 60),
     _L("cevicheria", "Cevichería El Pulpo Loco", (548, 262), 0.5, False, 44, corto="cevichería"),
     # Día 2 · La playa

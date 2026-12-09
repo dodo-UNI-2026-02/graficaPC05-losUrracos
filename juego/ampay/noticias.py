@@ -1,7 +1,7 @@
 """Titulares de la tele, portadas de los diarios chicha y lo que el chisme le hace al famoso (el tigre)."""
 import random
 
-from .datos import FAMOSOS, LUGARES
+from .datos import DIARIO_CERO, FAMOSOS, LUGARES
 
 # {a} = el famoso, {b} = el otro famoso, {c} = lo que vende el carrito, {lugar} = dónde
 PLANTILLAS = {
@@ -55,7 +55,7 @@ TIGRE = {
     ("solo", "bomba"): "Tuvo que salir a desmentir que se retira.",
 }
 
-DIARIOS = ["UJÚ!", "TROMBA", "EL POPULACHO"]
+DIARIOS = [DIARIO_CERO.upper(), "TROMBA", "EL POPULACHO"]
 
 REACCIONES = {
     "alta": ["¡AMPAAAY!", "¡Uyuyuy!", "¡Asu mare!", "¡Lo sabía!", "¡Qué tal roche!", "¡Habla, causa!"],

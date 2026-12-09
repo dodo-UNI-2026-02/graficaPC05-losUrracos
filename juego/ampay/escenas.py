@@ -5,14 +5,17 @@ import random
 import pygame
 
 from . import config, filtros, noticias
-from .datos import CORTOS, FAMOSOS, PERSONAJES, LUGARES, ROSA, AMARILLO, VERDE, NARANJA, CIAN, MORADO, ROJO, TINTA, BLANCO, PIELES
+from .datos import (CORTOS, DIARIO_CERO, FAMOSOS, PERSONAJES, LUGARES, ROSA, AMARILLO, VERDE, NARANJA, CIAN,
+                    MORADO, ROJO, TINTA, BLANCO, PIELES)
 from .foto import evaluar
 from .mundo import Mundo
 from .partida import Partida
 from .sprites import (Particulas, burbuja, conductora, dibujar_famoso, dibujar_mundo, dibujar_persona, logo, texto,
                       urraco)
+from .video import VideoCarceleta
 
 GRIS = (110, 104, 120)
+ALTO_BARRA_RATING = 28
 
 
 class Escena:
@@ -51,6 +54,19 @@ def caja(s, rect, fondo=TINTA, borde=AMARILLO, radio=6, grosor=2):
     pygame.draw.rect(s, fondo, rect, border_radius=radio)
     if borde:
         pygame.draw.rect(s, borde, rect, grosor, border_radius=radio)
+
+
+def barra_rating(s, f, x, y, ancho, rating, valor_barra):
+    meta = config.META_RATING
+    progreso = max(0.0, min(1.0, valor_barra / meta))
+    caja(s, (x, y, ancho, ALTO_BARRA_RATING), TINTA, ROSA, 6, 2)
+    fuente = f.media()
+    texto(s, fuente, "RATING ACUMULADO", (x + 8, y + 3), CIAN)
+    cuenta = f"{rating:.1f} / {meta:.0f} pts"
+    texto(s, fuente, cuenta, (x + ancho - 8 - fuente.size(cuenta)[0], y + 3), BLANCO)
+    ancho_barra = ancho - 16
+    s.fill(BLANCO, (x + 8, y + 18, ancho_barra, 7))
+    s.fill(VERDE, (x + 8, y + 18, round(ancho_barra * progreso), 7))
 
 
 def parrafo(s, fuente, txt, x, y, ancho, color, interlinea=None):
@@ -176,9 +192,10 @@ class Tutorial(Escena):
 
 # ======================================================================= inicio de cada día
 class InicioDia(Escena):
-    def __init__(self, app):
+    def __init__(self, app, rating_antes=0.0):
         super().__init__(app)
         p = app.partida
+        self.rating_antes = rating_antes
         em = p.historial[-1] if p.historial else None
         self.portada = em.portada if em else None
         self.foto = app.ultima_foto if em else None
@@ -222,12 +239,12 @@ class InicioDia(Escena):
         dy = 0 if self.tigre else 24                                 # sin tigre hay menos texto: baja un poco
         texto(s, self.f.titulo(46), f"DÍA {p.dia}", (cx, 14 + dy), ROSA, borde=TINTA, centro=True, ancho_borde=3)
         texto(s, self.f.titulo(20), p.mapa.nombre.upper(), (cx, 66 + dy), TINTA, centro=True)
-        texto(s, self.f.media(), f"meta: {config.META_RATING:.0f} pts de rating", (cx, 92 + dy), TINTA, centro=True)
         # el elenco de hoy, en muñequitos
         ancho = 224 if self.wsp is not None else 320
         sep = ancho / max(1, len(self.elenco))
         x0 = cx - ancho / 2 + sep / 2
-        caja(s, (int(cx - ancho / 2 - 6), 112 + dy, ancho + 12, 104), (255, 240, 200), TINTA, 6, 2)
+        recuadro_elenco = pygame.Rect(int(cx - ancho / 2 - 6), 112 + dy, ancho + 12, 104)
+        caja(s, recuadro_elenco, (255, 240, 200), TINTA, 6, 2)
         texto(s, self.f.chica(), "HOY SALEN", (cx, 115 + dy), TINTA, centro=True)
         for k, fid in enumerate(self.elenco):
             x = int(x0 + k * sep)
@@ -236,10 +253,15 @@ class InicioDia(Escena):
             s.blit(pygame.transform.scale(mini, (72, 88)), (x - 32, 112 + dy))
             texto(s, self.f.chica(), CORTOS[fid], (x, 202 + dy), ROJO if fid in self.perseguidos else TINTA,
                   centro=True)
+        y_clic = 322
+        borde_clic = 2
+        y_rating = (recuadro_elenco.bottom + y_clic - borde_clic - ALTO_BARRA_RATING) // 2
         # el tigre de ayer: lo que tu chisme exagerado le hizo al famoso
         if self.tigre:
             y = 224
-            caja(s, (int(cx - ancho / 2 - 6), y, ancho + 12, 62), TINTA, ROJO, 6, 2)
+            recuadro_tigre = pygame.Rect(recuadro_elenco.x, y, recuadro_elenco.width, 62)
+            caja(s, recuadro_tigre, TINTA, ROJO, 6, 2)
+            y_rating = recuadro_tigre.bottom + 5
             quien = " y ".join(FAMOSOS[f].corto for f in self.tigre.famosos)
             texto(s, self.f.titulo(14), f"EL TIGRE: {quien.upper()}", (int(cx - ancho / 2 + 2), y + 4), ROJO)
             parrafo(s, self.f.chica(), self.tigre.consecuencia + " Hoy la calle le grita en la cara.",
@@ -250,11 +272,15 @@ class InicioDia(Escena):
             dibujar_portada(s, self.f, 372, 14, self.portada, self.foto, escala=1)
         else:
             caja(s, (372, 30, 240, 280), BLANCO, TINTA, 4, 2)
-            texto(s, self.f.titulo(30), "UJÚ!", (492, 50), ROJO, borde=TINTA, centro=True)
+            texto(s, self.f.titulo(30), DIARIO_CERO.upper(), (492, 50), ROJO, borde=TINTA, centro=True)
             parrafo(s, self.f.media(), "Hoy no hay portada... ¡porque todavía no tomaste ninguna foto! Sal a la calle "
                     "y consigue el primer chisme.", 388, 110, 210, TINTA)
+        avance = min(1.0, self.t / 0.55)
+        valor = self.rating_antes + (p.rating - self.rating_antes) * avance
+        barra_rating(s, self.f, recuadro_elenco.x, y_rating, recuadro_elenco.width, p.rating, valor)
         if self.t > 0.6 and int(self.t * 2) % 2 == 0:
-            texto(s, self.f.titulo(18), "CLIC: ¡A LA CALLE!", (cx, 322), ROSA, borde=TINTA, centro=True, ancho_borde=2)
+            texto(s, self.f.titulo(18), "CLIC: ¡A LA CALLE!", (cx, y_clic), ROSA, borde=TINTA, centro=True,
+                  ancho_borde=borde_clic)
 
 
 def dibujar_portada(s, f, x, y, portada, foto_surf, escala=1):
@@ -596,7 +622,9 @@ class Edicion(Escena):
     def dibujar(self, s):
         fondo_chicha(s, self.t, (40, 20, 60), (50, 28, 72))
         texto(s, self.f.titulo(22), "SALA DE EDICIÓN", (24, 6), AMARILLO, borde=TINTA, ancho_borde=2)
-        texto(s, self.f.media(), "Elige la foto y el titular. ¡Magoly espera!", (230, 14), BLANCO)
+        texto(s, self.f.media(), "Elige una foto y un titular", (218, 14), BLANCO)
+        rating = self.app.partida.rating
+        barra_rating(s, self.f, 380, 5, 236, rating, rating)
         raton = self.app.raton
         if not self.fotos:
             caja(s, (24, 40, 592, 132), (60, 40, 80), GRIS)
@@ -694,7 +722,7 @@ class AlAire(Escena):
                 self.app.cambiar(Final(self.app))
             else:
                 p.nuevo_dia()
-                self.app.cambiar(InicioDia(self.app))
+                self.app.cambiar(InicioDia(self.app, rating_antes=self.antes))
 
     def actualizar(self, dt):
         super().actualizar(dt)
@@ -776,6 +804,11 @@ class AlAire(Escena):
 
 
 # ======================================================================= final
+CARTA_CARCELETA_Y = 20
+CARTA_CARCELETA_VELOCIDAD = 260
+INTERVALO_PANELES_FINAL = 0.8
+
+
 class Final(Escena):
     """Tres finales: contratado (rumbo al Congreso), sin chamba (imagen en 3 partes) y carceleta (carta del canal)."""
 
@@ -787,6 +820,8 @@ class Final(Escena):
         self.part = Particulas()
         self.flash = 0.0
         self.fase = 0
+        self.video = VideoCarceleta.cargar(bool(app.son.sonidos)) if self.estado == "derrota_denuncias" else None
+        self.video_tv = VideoCarceleta.cargar(con_audio=False) if self.estado == "derrota_rating" else None
         if self.estado == "victoria":
             app.son.tocar("caja")
         else:
@@ -794,9 +829,10 @@ class Final(Escena):
 
     OTRA = pygame.Rect(196, 326, 120, 22)
     SALIR = pygame.Rect(324, 326, 120, 22)
+    INICIO_VIDEO = (config.ALTO - CARTA_CARCELETA_Y) / CARTA_CARCELETA_VELOCIDAD + 3.0
 
     def evento(self, e):
-        if self.fase == 1 and self.t > 2.0 and self.clic(e):
+        if self.fase == 1 and self.video is None and self.t > 2.0 and self.clic(e):
             if self.OTRA.collidepoint(self.app.raton):
                 self.app.nueva_partida()
             elif self.SALIR.collidepoint(self.app.raton):
@@ -810,10 +846,19 @@ class Final(Escena):
         super().actualizar(dt)
         self.part.actualizar(dt)
         self.flash = max(0.0, self.flash - dt)
+        if self.fase == 1 and self.video is not None and self.t >= self.INICIO_VIDEO:
+            if not self.video.actualizar(self.app.son.mudo):
+                self.video = None
+        if self.fase == 1 and self.video_tv is not None and self.t >= 2 * INTERVALO_PANELES_FINAL:
+            if not self.video_tv.actualizar(mudo=True, bucle=True):
+                self.video_tv = None
         if self.estado == "victoria" and self.fase == 0 and random.random() < dt * 4:
             self.part.agregar(random.uniform(0, 640), -5, "confeti", 3)
 
     def dibujar(self, s):
+        if self.video is not None and self.video.imagen is not None:
+            s.blit(self.video.imagen, (0, 0))
+            return
         if self.fase == 0:
             self.dibujar_veredicto(s)
         elif self.estado == "victoria":
@@ -821,8 +866,9 @@ class Final(Escena):
         elif self.estado == "derrota_denuncias":
             final_carceleta(s, self.f, self.t)
         else:
-            final_sin_chamba(s, self.f, self.t)
-        if self.fase == 1 and self.t > 2.0:
+            imagen_tv = self.video_tv.imagen if self.video_tv is not None else None
+            final_sin_chamba(s, self.f, self.t, imagen_tv)
+        if self.fase == 1 and self.video is None and self.t > 2.0:
             p = self.app.partida
             texto(s, self.f.chica(), f"Rating {p.rating:.1f}/{config.META_RATING:.0f}  ·  denuncias {p.denuncias}  ·  "
                   f"famosos perjudicados: {self.tigres}", (320, 314), BLANCO, borde=TINTA, centro=True)
@@ -936,19 +982,23 @@ def final_contratado(s, f, t):
     texto(s, f.titulo(22), "EL URRACO OFICIAL DE AMPAY TV", (320, 8), BLANCO, borde=TINTA, centro=True, ancho_borde=2)
 
 
-def final_sin_chamba(s, f, t):
+def final_sin_chamba(s, f, t, imagen_tv=None):
     """No llenó la barra: imagen partida en 3 (sale del canal / vende periódicos / mira a Magoly desde el Tambito)."""
     s.fill(TINTA)
     texto(s, f.titulo(24), "NO CONSEGUISTE LA CHAMBA", (320, 6), ROJO, borde=BLANCO, centro=True, ancho_borde=1)
-    paneles = [pygame.Rect(10 + i * 210, 40, 200, 270) for i in range(3)]
-    pies = ["Sales del canal con tu cajita...", "Ahora vendes el Ujú! en la esquina", "Y ves a Magoly desde el Tambito"]
+    # Reserva espacio para los pies de foto por encima del resumen del final.
+    paneles = [pygame.Rect(10 + i * 210, 36, 200, 258) for i in range(3)]
+    pies = ["Sales del canal con tu cajita...", f"Vendes el {DIARIO_CERO} en la esquina", "Y ves a Magoly desde el Tambito"]
     for i, r in enumerate(paneles):
-        if t < i * 0.8:                                           # aparecen de a uno
+        if t < i * INTERVALO_PANELES_FINAL:                        # aparecen de a uno
             continue
         sub = s.subsurface(r)
-        [_panel_canal, _panel_periodicos, _panel_tambito][i](sub, f, t)
+        if i == 2:
+            _panel_tambito(sub, f, t, imagen_tv)
+        else:
+            (_panel_canal, _panel_periodicos)[i](sub, f, t)
         pygame.draw.rect(s, BLANCO, r, 3)
-        texto(s, f.chica(), pies[i], (r.centerx, r.bottom + 6), BLANCO, centro=True)
+        texto(s, f.chica(), pies[i], (r.centerx, r.bottom + 4), BLANCO, centro=True)
 
 
 def _panel_canal(s, f, t):
@@ -960,9 +1010,10 @@ def _panel_canal(s, f, t):
         s.fill((140, 170, 200), (vx, 84, 14, 12))
     s.fill((30, 30, 40), (80, 130, 40, 50))                      # puerta
     s.fill((150, 145, 140), (0, 180, 200, 90))
-    urraco_espalda(s, 100, 262, 3, False)
-    s.fill((180, 140, 90), (118, 222, 26, 18))                   # la cajita con sus cosas, bajo el brazo
-    s.fill((150, 110, 70), (118, 222, 26, 3))
+    y_pies = s.get_height() - 8
+    urraco_espalda(s, 100, y_pies, 3, False)
+    s.fill((180, 140, 90), (118, y_pies - 40, 26, 18))           # la cajita bajo el brazo
+    s.fill((150, 110, 70), (118, y_pies - 40, 26, 3))
 
 
 def _panel_periodicos(s, f, t):
@@ -970,21 +1021,22 @@ def _panel_periodicos(s, f, t):
     s.fill((190, 185, 175), (0, 120, 200, 150))
     s.fill((30, 110, 60), (20, 120, 160, 90))                    # puesto de diarios
     s.fill(AMARILLO, (14, 112, 172, 14))
-    for i, nombre in enumerate(("UJÚ!", "TROMBA", "POPU")):
+    for i, nombre in enumerate((DIARIO_CERO.upper().split(), ["TROMBA"], ["POPU"])):
         s.fill(BLANCO, (28 + i * 52, 140, 44, 54))
-        s.fill(ROJO, (28 + i * 52, 140, 44, 12))
-        texto(s, f.chica(), nombre, (50 + i * 52, 141), AMARILLO, centro=True)
-        s.fill((120, 120, 120), (32 + i * 52, 158, 36, 26))
+        s.fill(ROJO, (28 + i * 52, 140, 44, 18))
+        for j, linea in enumerate(nombre):
+            texto(s, f.chica(), linea, (50 + i * 52, 140 + (2 - len(nombre)) * 4 + j * 8), AMARILLO, centro=True)
+        s.fill((120, 120, 120), (32 + i * 52, 162, 36, 26))
     c = pygame.Surface((30, 40), pygame.SRCALPHA)                # el ex aspirante, de frente, con un diario en alto
     dibujar_persona(c, 15, 38, PIELES[1], (20, 20, 20), (60, 90, 60), (40, 40, 60), (0, 1), "gorra")
     c.fill(BLANCO, (19, 12, 9, 10))
     c.fill(ROJO, (19, 12, 9, 3))
-    s.blit(pygame.transform.scale(c, (90, 120)), (56, 140))
+    s.blit(pygame.transform.scale(c, (90, 120)), (56, 134))
     if int(t * 2) % 2:
-        burbuja(s, f, 140, 150, "¡Ujú! ¡Ujú! ¡A sol!")
+        burbuja(s, f, 140, 150, f"¡{DIARIO_CERO} a un sol!")
 
 
-def _panel_tambito(s, f, t):
+def _panel_tambito(s, f, t, imagen_tv=None):
     s.fill((235, 235, 225))                                      # tienda de barrio por dentro
     s.fill((200, 40, 40), (0, 0, 200, 22))
     texto(s, f.titulo(16), "EL TAMBITO", (100, 2), BLANCO, centro=True)
@@ -993,8 +1045,14 @@ def _panel_tambito(s, f, t):
         for i in range(5):
             s.fill([ROSA, AMARILLO, VERDE, CIAN, NARANJA][(i + y) % 5], (8 + i * 11, y + 4, 9, 14))
     s.fill((40, 40, 40), (90, 34, 100, 66))                      # la tele en la pared
-    s.fill((120, 170, 230), (95, 39, 90, 56))
-    conductora(s, 120, 44, t, True, 1)
+    pantalla_tv = pygame.Rect(95, 39, 90, 45)
+    if imagen_tv is None:
+        s.fill((120, 170, 230), pantalla_tv)
+        conductora(s, 120, 44, t, True, 1)
+    else:
+        s.fill(TINTA, pantalla_tv)
+        encuadre = imagen_tv.get_rect().fit(pantalla_tv)
+        s.blit(pygame.transform.smoothscale(imagen_tv, encuadre.size), encuadre)
     s.fill(ROSA, (95, 84, 90, 11))
     texto(s, f.chica(), "AMPAY TV ¡EN VIVO!", (140, 84), AMARILLO, centro=True)
     s.fill((170, 120, 80), (0, 200, 200, 70))                    # mostrador
@@ -1018,7 +1076,7 @@ def final_carceleta(s, f, t):
     s.fill((40, 40, 46), (0, 120, 300, 6))
     texto(s, f.titulo(22), "CARCELETA", (150, 20), AMARILLO, borde=TINTA, centro=True, ancho_borde=2)
     # la carta del canal (sube despacio)
-    y = max(20, 360 - int(t * 260))
+    y = max(CARTA_CARCELETA_Y, config.ALTO - int(t * CARTA_CARCELETA_VELOCIDAD))
     caja(s, (316, y, 312, 300), (250, 246, 230), TINTA, 3, 2)
     s.fill(ROSA, (318, y + 2, 308, 30))
     texto(s, f.titulo(18), "AMPAY TV", (472, y + 6), AMARILLO, borde=TINTA, centro=True)

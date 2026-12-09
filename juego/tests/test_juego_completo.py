@@ -3,6 +3,7 @@ import os
 import sys
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 os.environ["SDL_VIDEODRIVER"] = "dummy"
 os.environ["SDL_AUDIODRIVER"] = "dummy"
@@ -139,6 +140,25 @@ class TestJuegoCompleto(unittest.TestCase):
         for _ in range(80):
             app.paso([], bot.DT)
         self.assertFalse(app.paso([bot.ev_clic(Final.SALIR.center)], bot.DT))
+
+    def test_pies_del_final_sin_chamba_no_tapan_el_resumen(self):
+        from ampay import escenas
+
+        app = App(semilla=6, sonido=False)
+        app.nueva_partida()
+        app.partida.estado = "derrota_rating"
+        final = Final(app)
+        final.fase, final.t = 1, 3.0
+        with patch.object(escenas, "texto", wraps=escenas.texto) as dibujar_texto:
+            final.dibujar(app.pantalla)
+
+        textos = [llamada.args for llamada in dibujar_texto.call_args_list if llamada.args[0] is app.pantalla]
+        _, *pies, resumen, _, _ = textos
+        self.assertEqual(len(pies), 3)
+        self.assertIn("famosos perjudicados", resumen[2])
+        y_resumen = resumen[3][1]
+        for _, fuente, mensaje, (_, y), _ in pies:
+            self.assertLessEqual(y + fuente.size(mensaje)[1], y_resumen - 1, mensaje)
 
 
 if __name__ == "__main__":
