@@ -19,7 +19,7 @@ Nochebuena en el centro): tienes que llenar la barra de **rating** con chismes.
 | Final | Cuándo | Qué se ve |
 |---|---|---|
 | **Contratado** | Llenas o superas la barra de rating | De espaldas, con el chaleco del canal y la urraca en la espalda, caminando hacia el Congreso. «CONTINUARÁ...» |
-| **Sin chamba** | No llenas la barra | Imagen partida en 3: sales del canal con tu cajita, vendes el Ujú! en la esquina y miras a Magoly en la tele de El Tambito |
+| **Sin chamba** | No llenas la barra | Imagen partida en 3: sales del canal con tu cajita, vendes el Diario Cero en la esquina y miras a Magoly en la tele de El Tambito |
 | **Carceleta** | Dos denuncias por difamación (tres titulares INVENTADOS seguidos) | Tras las rejas te llega una carta del canal: te felicitan por tu trabajo... pero no contratan a alguien que está en cana |
 
 ## Relación con "Tres personas hacen un tigre"
@@ -86,7 +86,7 @@ para no saturar). Definidos en `juego/ampay/mapas.py`.
 
 | Día | Mapa | Lugares | Cruza | Carritos |
 |---|---|---|---|---|
-| 1 | **El barrio** | Hotel Pasión, Disco La Cumbia, Estadio, Quiosco Ujú, Plaza, Cevichería El Pulpo Loco | la combi | emoliente, anticuchos |
+| 1 | **El barrio** | Hotel Pasión, Disco La Cumbia, Estadio, Quiosco Diario Cero, Plaza, Cevichería El Pulpo Loco | la combi | emoliente, anticuchos |
 | 2 | **La playa** | Club de Playa Los Pitucos, Disco Sunset, Condominio Las Brisas, Canillita, Sombrillas, La orilla | el salvavidas en cuatrimoto | helados, emoliente |
 | 3 | **Nochebuena en el centro** | Hostal Noche Buena, Chifa Dragón Feliz, Galería Gamarrita, Quiosco navideño, Árbol de Navidad, Feria de panetones | la combi navideña | emoliente, salchipapas |
 
