@@ -40,7 +40,12 @@ cd juego
 python main.py              # ventana de 1280x720
 python main.py --completa   # pantalla completa
 python main.py --mudo --semilla 3
+python main.py --codigo     # arte dibujado por código (sin los packs descargados)
 ```
+
+Por defecto el juego usa los assets descargados sin modificar: mapas con piezas del RPG Urban Pack de Kenney y
+personajes de Szadi art. (`juego/assets/packs/`, créditos en `CREDITOS.md`). El estado de cada asset (código, pack
+o Aseprite) está en `docs/06_assets_estado.md`.
 
 Requisitos: Python 3 con `pygame-ce` (o `pygame`) y `numpy`.
 
@@ -118,7 +123,7 @@ En esta rama ya no se usan la ecualización (retoque), la similitud de histogram
 
 | Archivo | Qué hace |
 |---|---|
-| `main.py` | Punto de entrada (opciones `--completa`, `--mudo`, `--semilla`) |
+| `main.py` | Punto de entrada (opciones `--completa`, `--mudo`, `--semilla`, `--codigo`) |
 | `ampay/config.py` | Todos los números de balance |
 | `ampay/datos.py` | Lugares de los 3 mapas, famosos, el programa rival, frases criollas y gritos del tigre |
 | `ampay/mapas.py` | Los 3 mapas: lugares, a dónde va la gente de tarde y de noche, vehículo y carritos |
@@ -128,11 +133,13 @@ En esta rama ya no se usan la ecualización (retoque), la similitud de histogram
 | `ampay/mundo.py` | Simulación del mapa del día: famosos, grupitos, carritos, Firulais, vehículo, Peluchón y Yiyí, la calle que persigue al famoso |
 | `ampay/filtros.py` | Procesamiento de imágenes con numpy: look de tele (grano, barrido, viñeta), tramado de diario, gris |
 | `ampay/sonido.py` | Síntesis de sonido con numpy |
-| `ampay/sprites.py` | Dibujo procedural del barrio y los personajes (placeholder del arte final) |
+| `ampay/sprites.py` | Dibujo procedural del barrio y los personajes (con `--codigo`), carritos, vehículos, perro y luces |
+| `ampay/packs.py` | Arte con los packs descargados: mapas armados con piezas de Kenney y personajes de Szadi (sin modificar) |
+| `ampay/decorados.py` | Decorados por código que no vienen en ningún pack (quiosco, pantalla gigante, sombrillas, árbol...) |
 | `ampay/escenas.py` | Portada, tutorial, inicio del día (portada del diario y el tigre), calle, sala de edición con 3 titulares, al aire, final |
 | `ampay/app.py` | Bucle principal (superficie de 640×360 escalada ×2) |
 | `herramientas/bot.py` | Bot que juega solo: capturas (`capturas`, `especiales`) y balance (`balance N`) |
-| `herramientas/capturas_mapas.py` | Captura cada mapa de tarde y de noche en `previa/mapas/` |
+| `herramientas/capturas_mapas.py` | Captura cada mapa de tarde y de noche en `previa/mapas_packs/` (o `previa/mapas/` con `AMPAY_ARTE=codigo`) |
 | `tests/` | 60 tests con `unittest` (lógica, simulación, filtros, sonido y partidas completas sin ventana) |
 
 ```powershell

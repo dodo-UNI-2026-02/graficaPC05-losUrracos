@@ -1,4 +1,11 @@
 """Constantes del juego: pantalla, tiempos y balance. Todo lo ajustable está aquí."""
+import os
+
+# Arte: "packs" = assets descargados sin modificar (assets/packs/), "codigo" = todo dibujado por código.
+# Se elige con `python main.py --codigo` o con la variable de entorno AMPAY_ARTE.
+ARTE = os.environ.get("AMPAY_ARTE", "packs")
+# Tamaño del cuerpo de una persona (lo que cuenta para la foto y para poner globos y nombres encima)
+CUERPO_W, CUERPO_H = (14, 34) if ARTE == "packs" else (12, 24)
 
 # Pantalla: se dibuja en una superficie pequeña y se escala (pixel art)
 ANCHO, ALTO = 640, 360

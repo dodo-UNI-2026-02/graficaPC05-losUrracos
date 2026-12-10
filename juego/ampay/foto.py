@@ -13,7 +13,7 @@ import math
 from . import config
 from .datos import LUGARES, FAMOSOS, CORTOS
 
-CUERPO_W, CUERPO_H = 12, 24
+CUERPO_W, CUERPO_H = config.CUERPO_W, config.CUERPO_H   # 12×24 con el arte por código, 14×34 con los packs
 
 
 @dataclass

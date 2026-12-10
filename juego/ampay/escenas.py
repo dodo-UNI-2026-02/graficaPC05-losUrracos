@@ -4,7 +4,7 @@ import random
 
 import pygame
 
-from . import config, filtros, noticias
+from . import config, filtros, noticias, packs
 from .datos import (CORTOS, DIARIO_CERO, FAMOSOS, PERSONAJES, LUGARES, ROSA, AMARILLO, VERDE, NARANJA, CIAN,
                     MORADO, ROJO, TINTA, BLANCO, PIELES)
 from .foto import evaluar
@@ -246,11 +246,18 @@ class InicioDia(Escena):
         recuadro_elenco = pygame.Rect(int(cx - ancho / 2 - 6), 112 + dy, ancho + 12, 104)
         caja(s, recuadro_elenco, (255, 240, 200), TINTA, 6, 2)
         texto(s, self.f.chica(), "HOY SALEN", (cx, 115 + dy), TINTA, centro=True)
+        if packs.activo():
+            packs.fijar_dia(list(self.elenco) + ["peluchon", "yiyi"])   # mismos sprites que tendrán en la calle
         for k, fid in enumerate(self.elenco):
             x = int(x0 + k * sep)
-            mini = pygame.Surface((36, 44), pygame.SRCALPHA)          # muñequito al doble de tamaño
-            dibujar_famoso(mini, FAMOSOS[fid], 15, 41, (0, 1), 0, False)
-            s.blit(pygame.transform.scale(mini, (72, 88)), (x - 32, 112 + dy))
+            if packs.activo():                                        # sprite de 32×48 a 1,6x
+                mini = pygame.Surface((32, 48), pygame.SRCALPHA)
+                dibujar_famoso(mini, FAMOSOS[fid], 16, 43, (0, 1), 0, False)
+                s.blit(pygame.transform.scale(mini, (51, 77)), (x - 25, 124 + dy))
+            else:
+                mini = pygame.Surface((36, 44), pygame.SRCALPHA)      # muñequito al doble de tamaño
+                dibujar_famoso(mini, FAMOSOS[fid], 15, 41, (0, 1), 0, False)
+                s.blit(pygame.transform.scale(mini, (72, 88)), (x - 32, 112 + dy))
             texto(s, self.f.chica(), CORTOS[fid], (x, 202 + dy), ROJO if fid in self.perseguidos else TINTA,
                   centro=True)
         y_clic = 322
@@ -393,7 +400,7 @@ class Calle(Escena):
             elif tipo == "rival":
                 self.app.son.tocar("trombon", 0.4)
                 pe = m.especiales["peluchon"]
-                self.part.agregar(pe.x, pe.y - 50, "texto", texto="¡PELUCHÓN LO ESTÁ GRABANDO!", color=CIAN)
+                self.part.agregar(pe.x, pe.y - 26 - config.CUERPO_H, "texto", texto="¡PELUCHÓN LO ESTÁ GRABANDO!", color=CIAN)
         m.eventos.clear()
         self.part.actualizar(dt)
         self.flash = max(0.0, self.flash - dt)
@@ -433,7 +440,7 @@ class Calle(Escena):
             img = self.f.chica().render(nombre, True, color)
             w = img.get_width()
             x = int(p.x + (5 if p.id == "peluchon" else 0))
-            r = pygame.Rect(int(x - w / 2 - 2), int(p.y - (44 if p.datos.get("tigre") else 37)), w + 4, 10)
+            r = pygame.Rect(int(x - w / 2 - 2), int(p.y - (44 if p.datos.get("tigre") else 37) - (config.CUERPO_H - 24)), w + 4, 10)
             r.x = max(0, min(config.ANCHO - r.w, r.x))
             while r.collidelist(puestos) >= 0:
                 r.y -= 11
@@ -445,7 +452,8 @@ class Calle(Escena):
         for e in m.entidades:
             if e.burbuja and e.visible:
                 col = ROJO if e.tipo == "extra" else TINTA            # la calle gritándole al famoso del tigre
-                alto = 40 if e.tipo in ("famoso", "especial") else (36 if e.tipo == "carrito" else 28)
+                extra_alto = config.CUERPO_H - 24                    # 0 con el arte por código, 10 con los packs
+                alto = (40 if e.tipo in ("famoso", "especial") else (36 if e.tipo == "carrito" else 28)) + extra_alto
                 burbuja(s, self.f, int(e.x), int(e.y) - alto, e.burbuja[0], col)
         if m.combi:
             c = m.combi
@@ -564,7 +572,7 @@ SITUACION_CORTA = {"pareja": "PAREJA", "carrito": "CARRITO", "perro": "PERRITO",
 
 def _dentro(e, rect):
     x, y, w, h = rect
-    return x <= e.x <= x + w and y <= e.y - 10 <= y + h
+    return x <= e.x <= x + w and y <= e.y - config.CUERPO_H * 0.4 <= y + h
 
 
 # ======================================================================= sala de edición

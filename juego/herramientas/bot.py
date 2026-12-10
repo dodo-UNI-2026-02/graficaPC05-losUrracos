@@ -1,7 +1,7 @@
 """Bot que juega Ampay TV sin ventana: sirve para los tests, para balancear y para sacar capturas.
 
 Uso:
-  python herramientas/bot.py capturas         # guarda capturas de cada escena en ../previa/juego/
+  python herramientas/bot.py capturas         # guarda capturas de cada escena en ../previa/juego/ (o juego_packs/ con los packs)
   python herramientas/bot.py balance [N]      # juega N partidas y resume rating, denuncias y finales
 """
 import math
@@ -167,12 +167,12 @@ def jugar(semilla, habilidad=0.8, tono="picante", capturas=None, max_seg=900):
 def main():
     modo = sys.argv[1] if len(sys.argv) > 1 else "balance"
     if modo == "especiales":
-        destino = Path(__file__).resolve().parents[2] / "previa" / "juego"
+        destino = Path(__file__).resolve().parents[2] / "previa" / ("juego" if config.ARTE == "codigo" else "juego_packs")
         destino.mkdir(parents=True, exist_ok=True)
         capturas_especiales(destino)
         print("Capturas especiales en", destino)
     elif modo == "capturas":
-        carpeta = Path(__file__).resolve().parents[2] / "previa" / "juego"
+        carpeta = Path(__file__).resolve().parents[2] / "previa" / ("juego" if config.ARTE == "codigo" else "juego_packs")
         carpeta.mkdir(parents=True, exist_ok=True)
         for f in carpeta.glob("[0-9]*.png"):
             f.unlink()

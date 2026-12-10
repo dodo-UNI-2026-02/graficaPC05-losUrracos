@@ -1,0 +1,131 @@
+{
+  "_nota": "Cuatro direcciones de arte para Ampay TV. Cada estilo nace de una gráfica popular peruana concreta (no de 'pixel art' genérico). SD genera a partir de un prompt, el posproceso fija la paleta y Aseprite deja el archivo editable.",
+  "estilos": {
+    "A_cartel_chicha": {
+      "nombre": "Cartel chicha",
+      "idea": "Los afiches fosforescentes de conciertos de cumbia pegados en los postes de Lima: tinta flúor sobre negro, letras de molde pintadas a mano, colores planos.",
+      "prompt": "hand screen-printed chicha concert poster art, fluorescent neon ink on black, rough ink bleed, slightly misaligned print layers, grainy cheap paper texture, brush-painted shapes, thick black outlines, high contrast",
+      "negativo": "photo, realistic, 3d render, gradient, soft shading, blurry, watermark, text, signature, pastel, vector art, flat design, corporate illustration, clean digital art, smooth gradient, stock image",
+      "paleta": [
+        "#000000",
+        "#1a1023",
+        "#ffffff",
+        "#ff2e88",
+        "#ff7ab8",
+        "#ffe600",
+        "#fff59a",
+        "#00e676",
+        "#00b85c",
+        "#ff7a00",
+        "#00d0ff",
+        "#b026ff",
+        "#e8b48a",
+        "#a8714a",
+        "#6b3e26",
+        "#ff3030"
+      ],
+      "post": {
+        "pixel": 3,
+        "contorno": "#000000",
+        "grosor": 2,
+        "tramado": false
+      },
+      "fondo_sprite": "plain solid black background"
+    },
+    "B_retablo": {
+      "nombre": "Retablo ayacuchano",
+      "idea": "Los retablos de Ayacucho: cajas de madera con figuritas de pasta pintadas, de frente, cabezonas, con flores en el marco. El barrio se ve como un retablo.",
+      "prompt": "Ayacucho retablo folk art figurine, carved and hand-painted plaster, visible brush strokes, slightly chipped paint, naive folk art proportions, bright tempera colors, little painted flowers, handmade craft",
+      "negativo": "photo, realistic, 3d render, anime, glossy, dark, blurry, watermark, text, signature, vector art, flat design, corporate illustration, clean digital art, smooth gradient, stock image",
+      "paleta": [
+        "#2e1f1a",
+        "#6b3e26",
+        "#a0623a",
+        "#f4ebd9",
+        "#ffffff",
+        "#d7263d",
+        "#f46036",
+        "#f2a541",
+        "#f7d002",
+        "#3e8914",
+        "#8cc63f",
+        "#1b998b",
+        "#2e86ab",
+        "#7b2d8e",
+        "#f2b5c4",
+        "#e0b48c"
+      ],
+      "post": {
+        "pixel": 3,
+        "contorno": "#2e1f1a",
+        "grosor": 1,
+        "tramado": false
+      },
+      "fondo_sprite": "plain solid white background"
+    },
+    "C_diario_chicha": {
+      "nombre": "Portada de diario chicha",
+      "idea": "La portada de los diarios de quiosco: impresión barata en papel periódico, trama de puntos, colores corridos (misregistro), rojo y amarillo gritones. Encaja con el tema: todo el juego es un chisme impreso.",
+      "prompt": "cheap tabloid newspaper caricature print, coarse halftone dots, CMYK misregistration, smudged ink, thick ink outlines, bold red and yellow, retro offset printing on newsprint",
+      "negativo": "photo, realistic, 3d render, clean digital, gradient, blurry, watermark, text, letters, signature, vector art, flat design, corporate illustration, clean digital art, smooth gradient, stock image",
+      "paleta": [
+        "#1a1a1a",
+        "#4a4a4a",
+        "#8a8a8a",
+        "#ede6d6",
+        "#ffffff",
+        "#e10600",
+        "#ff6f61",
+        "#ffd400",
+        "#fff1a8",
+        "#00a3e0",
+        "#e5007e",
+        "#f2c7a5",
+        "#c48a63",
+        "#7a4b2e"
+      ],
+      "post": {
+        "pixel": 2,
+        "contorno": "#1a1a1a",
+        "grosor": 1,
+        "tramado": true,
+        "misregistro": 1
+      },
+      "fondo_sprite": "isolated cutout figure on a plain empty light grey background, no newspaper behind"
+    },
+    "D_pixel_cumbia": {
+      "nombre": "Pixel cumbia",
+      "idea": "La evolución del estilo actual del juego: pixel art de verdad, a la escala del juego, con una paleta propia que mezcla los colores chicha con pieles y cemento limeño (gris de neblina).",
+      "prompt": "pixel art, retro game sprite, crisp pixels, limited palette, saturated tropical colors, dithering, clean outlines",
+      "negativo": "photo, realistic, 3d render, blurry, smooth, anti-aliasing, watermark, text, signature, vector art, flat design, corporate illustration, clean digital art, smooth gradient, stock image",
+      "lora": "pixel-art-xl",
+      "paleta": [
+        "#14101c",
+        "#3b3346",
+        "#6e6878",
+        "#a9a4ae",
+        "#e3dfe0",
+        "#ff2e88",
+        "#ffe600",
+        "#00e676",
+        "#ff7a00",
+        "#00d0ff",
+        "#8a2be2",
+        "#e61e28",
+        "#f0c8a0",
+        "#cd966e",
+        "#a06946",
+        "#784f37",
+        "#2f6b3a",
+        "#c9a25e"
+      ],
+      "post": {
+        "pixel": 4,
+        "contorno": "#14101c",
+        "grosor": 1,
+        "tramado": false
+      },
+      "fondo_sprite": "plain solid white background"
+    }
+  }
+}

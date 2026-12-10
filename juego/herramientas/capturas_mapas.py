@@ -17,7 +17,7 @@ from ampay.app import App  # noqa: E402
 from ampay.escenas import Calle, InicioDia  # noqa: E402
 
 DT = 1 / 30
-SALIDA = Path(__file__).resolve().parent.parent.parent / "previa" / "mapas"
+SALIDA = Path(__file__).resolve().parent.parent.parent / "previa" / ("mapas" if config.ARTE == "codigo" else "mapas_packs")
 
 
 def main():
