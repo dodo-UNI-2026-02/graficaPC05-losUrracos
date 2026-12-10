@@ -921,8 +921,27 @@ class Final(Escena):
 
 
 # ----------------------------------------------------------------------- ilustraciones de los finales
+URRACO = ("Male4", 3)          # el urraco con los packs: el personaje de Szadi con chaleco
+
+
+def urraco_szadi(s, x, y, escala, mira="U", paso=0.0):
+    """El urraco de Szadi escalado, con los pies en (x, y). Devuelve la esquina de arriba a la izquierda."""
+    hoja, v = packs.hoja_propia("urraco") or URRACO           # con gorra y cámara si está su hoja retocada
+    fila = v * 3 + {"D": 1, "U": 2}[mira]
+    col = 4 + int(paso * 1.3) % 4 if paso > 0 else 0
+    img = pygame.transform.scale_by(packs._cuadro(hoja, fila, col, False), escala)
+    ox, oy = int(x - 16 * escala), int(y - 41 * escala)
+    s.blit(img, (ox, oy))
+    return ox, oy
+
+
 def urraco_espalda(s, x, y, escala=4, chaleco=True, paso=0.0):
     """El urraco visto de espaldas (x, y = pies). Con chaleco del canal y el logo de la urraca en la espalda."""
+    if packs.activo():
+        ox, oy = urraco_szadi(s, x, y, escala, "U", paso)
+        if chaleco:
+            _logo_urraca(s, ox + 16 * escala, oy + 27 * escala, escala * 0.8)
+        return
     c = pygame.Surface((30, 40), pygame.SRCALPHA)
     dibujar_persona(c, 15, 38, PIELES[1], (20, 20, 20), (60, 90, 60), (40, 40, 60), (0, -1), "gorra", paso, paso > 0)
     if chaleco:
@@ -931,16 +950,20 @@ def urraco_espalda(s, x, y, escala=4, chaleco=True, paso=0.0):
     c = pygame.transform.scale(c, (30 * escala, 40 * escala))
     ox, oy = int(x - 15 * escala), int(y - 38 * escala)
     s.blit(c, (ox, oy))
-    if chaleco:                                                  # logo grande: urraca blanca y negra
-        cx, cy = ox + 15 * escala, oy + 28 * escala
-        k = escala / 4
-        pygame.draw.ellipse(s, BLANCO, (cx - 13 * k, cy - 9 * k, 26 * k, 17 * k))
-        pygame.draw.ellipse(s, TINTA, (cx - 10 * k, cy - 6 * k, 14 * k, 9 * k))      # cuerpo
-        pygame.draw.circle(s, TINTA, (int(cx + 5 * k), int(cy - 6 * k)), int(4 * k))  # cabeza
-        pygame.draw.polygon(s, AMARILLO, [(cx + 8 * k, cy - 7 * k), (cx + 12 * k, cy - 6 * k), (cx + 8 * k, cy - 5 * k)])
-        pygame.draw.polygon(s, TINTA, [(cx - 9 * k, cy - 2 * k), (cx - 13 * k, cy + 6 * k), (cx - 6 * k, cy)])  # cola
-        pygame.draw.ellipse(s, BLANCO, (cx - 5 * k, cy - 4 * k, 6 * k, 4 * k))        # ala blanca
-        texto(s, pygame.font.Font(None, max(10, int(11 * k))), "AMPAY TV", (cx, cy + 9 * k), AMARILLO, centro=True)
+    if chaleco:
+        _logo_urraca(s, ox + 15 * escala, oy + 28 * escala, escala)
+
+
+def _logo_urraca(s, cx, cy, escala):
+    """Logo grande del chaleco: urraca blanca y negra con AMPAY TV."""
+    k = escala / 4
+    pygame.draw.ellipse(s, BLANCO, (cx - 13 * k, cy - 9 * k, 26 * k, 17 * k))
+    pygame.draw.ellipse(s, TINTA, (cx - 10 * k, cy - 6 * k, 14 * k, 9 * k))      # cuerpo
+    pygame.draw.circle(s, TINTA, (int(cx + 5 * k), int(cy - 6 * k)), int(4 * k))  # cabeza
+    pygame.draw.polygon(s, AMARILLO, [(cx + 8 * k, cy - 7 * k), (cx + 12 * k, cy - 6 * k), (cx + 8 * k, cy - 5 * k)])
+    pygame.draw.polygon(s, TINTA, [(cx - 9 * k, cy - 2 * k), (cx - 13 * k, cy + 6 * k), (cx - 6 * k, cy)])  # cola
+    pygame.draw.ellipse(s, BLANCO, (cx - 5 * k, cy - 4 * k, 6 * k, 4 * k))        # ala blanca
+    texto(s, pygame.font.Font(None, max(10, int(11 * k))), "AMPAY TV", (cx, cy + 9 * k), AMARILLO, centro=True)
 
 
 def _cielo(s, rect, arriba, abajo):
@@ -948,6 +971,69 @@ def _cielo(s, rect, arriba, abajo):
     for i in range(h):
         k = i / max(1, h - 1)
         s.fill(tuple(int(arriba[j] + (abajo[j] - arriba[j]) * k) for j in range(3)), (x, y + i, w, 1))
+
+
+# ---- piezas de los packs para los finales (RPG Urban y Roguelike Indoors de Kenney, prisión de Adarsh S)
+ARBOL, POSTE = (232, 259), (164, 191)        # piezas del RPG Urban de 1×2: arriba y abajo
+
+
+def _kenney_1x2(s, piezas, x, y, esc):
+    """Objeto de 1×2 piezas del RPG Urban escalado, con la base en (x, y)."""
+    lado = 16 * esc
+    s.blit(packs.pieza_grande(piezas[0], esc), (x - lado // 2, y - 2 * lado))
+    s.blit(packs.pieza_grande(piezas[1], esc), (x - lado // 2, y - lado))
+
+
+def _avenida_kenney(s):
+    """Árboles y postes a los lados de la avenida, más chicos cuanto más lejos."""
+    for y, esc, dx, cosa in ((212, 1, 92, ARBOL), (236, 1, 120, POSTE), (262, 2, 150, ARBOL), (300, 2, 205, POSTE),
+                             (330, 3, 250, ARBOL)):
+        for x in (320 - dx, 320 + dx):
+            _kenney_1x2(s, cosa, x, y, esc)
+
+
+def _reja(celda):
+    """Una sola reja de barrotes finos a lo ancho de la celda: la puerta del pack angostada (sin redibujarla).
+
+    Los tramos de la izquierda son la parte de la puerta sin cerradura; la puerta entera va a la derecha, así
+    hay una sola cerradura y no tapa al urraco."""
+    w, h = 120, celda.get_height() + 8
+    puerta = packs.prision_estirada("celldoor2", w, h)
+    sin_cerradura = puerta.subsurface((0, 0, w * 3 // 4, h))
+    x = celda.get_width() - w
+    celda.blit(puerta, (x, -4))
+    while x > 0:
+        x -= sin_cerradura.get_width()
+        celda.blit(sin_cerradura, (x, -4))
+
+
+def _escena_kenney(ancho, alto, dibujo, escala=2):
+    """Arma una escena pequeña con piezas de 16 px y la agranda sin suavizar."""
+    c = pygame.Surface((ancho // escala, alto // escala), pygame.SRCALPHA)
+    dibujo(c)
+    return pygame.transform.scale_by(c, escala)
+
+
+def _fachada_canal(c):
+    packs.muro(c, 0, 8, 100, 92, "naranja")
+    for y in (22, 44):
+        for x in range(10, 90, 22):
+            c.blit(packs.pieza(390), (x, y))
+    c.blit(packs.pieza(285), (42, 76))                           # puerta doble
+    packs.caja(c, -16, 92, 116, 130, packs.PISO["gris"])          # vereda
+    c.blit(packs.pieza(252), (84, 80))                           # tacho
+
+
+def _esquina_diarios(c):
+    packs.muro(c, 0, -4, 100, 60, "rojo")
+    for x in range(8, 92, 24):
+        c.blit(packs.pieza(363), (x, 14))
+    packs.caja(c, -16, 58, 116, 130, packs.PISO["gris"])
+    for y in range(100, 130, 16):                                # pista con cruce peatonal
+        for x in range(0, 100, 16):
+            c.blit(packs.pieza(460), (x, y))
+    _kenney_1x2(c, POSTE, 10, 96, 1)
+    _kenney_1x2(c, (167, 194), 92, 96, 1)                        # señal de calle
 
 
 def final_contratado(s, f, t):
@@ -980,6 +1066,8 @@ def final_contratado(s, f, t):
         y = 194 + k * k * 170
         w = 2 + k * 10
         s.fill((240, 220, 120), (int(cx - w / 2), int(y), int(w), int(2 + k * 6)))
+    if packs.activo():
+        _avenida_kenney(s)
     # el urraco caminando hacia allá (se aleja de a pocos)
     escala = max(3.0, 5.0 - t * 0.12)
     urraco_espalda(s, cx - 70, 340 - min(40, t * 3), int(escala), True, t * 6)
@@ -1011,13 +1099,18 @@ def final_sin_chamba(s, f, t, imagen_tv=None):
 
 def _panel_canal(s, f, t):
     _cielo(s, (0, 0, 200, 150), (120, 160, 210), (180, 210, 235))
-    s.fill((60, 60, 75), (20, 30, 160, 150))                     # el canal
-    s.fill(ROSA, (40, 44, 120, 26))
-    texto(s, f.titulo(18), "AMPAY TV", (100, 46), AMARILLO, borde=TINTA, centro=True)
-    for vx in range(32, 170, 26):
-        s.fill((140, 170, 200), (vx, 84, 14, 12))
-    s.fill((30, 30, 40), (80, 130, 40, 50))                      # puerta
-    s.fill((150, 145, 140), (0, 180, 200, 90))
+    if packs.activo():                                           # fachada del canal con piezas del RPG Urban
+        s.blit(_escena_kenney(200, 258, _fachada_canal), (0, 0))
+        s.fill(ROSA, (40, 18, 120, 24))
+        texto(s, f.titulo(18), "AMPAY TV", (100, 20), AMARILLO, borde=TINTA, centro=True)
+    else:
+        s.fill((60, 60, 75), (20, 30, 160, 150))                 # el canal
+        s.fill(ROSA, (40, 44, 120, 26))
+        texto(s, f.titulo(18), "AMPAY TV", (100, 46), AMARILLO, borde=TINTA, centro=True)
+        for vx in range(32, 170, 26):
+            s.fill((140, 170, 200), (vx, 84, 14, 12))
+        s.fill((30, 30, 40), (80, 130, 40, 50))                  # puerta
+        s.fill((150, 145, 140), (0, 180, 200, 90))
     y_pies = s.get_height() - 8
     urraco_espalda(s, 100, y_pies, 3, False)
     s.fill((180, 140, 90), (118, y_pies - 40, 26, 18))           # la cajita bajo el brazo
@@ -1026,7 +1119,10 @@ def _panel_canal(s, f, t):
 
 def _panel_periodicos(s, f, t):
     _cielo(s, (0, 0, 200, 120), (150, 190, 230), (200, 220, 240))
-    s.fill((190, 185, 175), (0, 120, 200, 150))
+    if packs.activo():                                           # esquina con piezas del RPG Urban
+        s.blit(_escena_kenney(200, 258, _esquina_diarios), (0, 0))
+    else:
+        s.fill((190, 185, 175), (0, 120, 200, 150))
     s.fill((30, 110, 60), (20, 120, 160, 90))                    # puesto de diarios
     s.fill(AMARILLO, (14, 112, 172, 14))
     for i, nombre in enumerate((DIARIO_CERO.upper().split(), ["TROMBA"], ["POPU"])):
@@ -1035,11 +1131,16 @@ def _panel_periodicos(s, f, t):
         for j, linea in enumerate(nombre):
             texto(s, f.chica(), linea, (50 + i * 52, 140 + (2 - len(nombre)) * 4 + j * 8), AMARILLO, centro=True)
         s.fill((120, 120, 120), (32 + i * 52, 162, 36, 26))
-    c = pygame.Surface((30, 40), pygame.SRCALPHA)                # el ex aspirante, de frente, con un diario en alto
-    dibujar_persona(c, 15, 38, PIELES[1], (20, 20, 20), (60, 90, 60), (40, 40, 60), (0, 1), "gorra")
-    c.fill(BLANCO, (19, 12, 9, 10))
-    c.fill(ROJO, (19, 12, 9, 3))
-    s.blit(pygame.transform.scale(c, (90, 120)), (56, 134))
+    if packs.activo():                                           # el ex aspirante de frente, con un diario en alto
+        ox, oy = urraco_szadi(s, 101, 254, 3, "D")
+        s.fill(BLANCO, (ox + 66, oy + 36, 24, 28))
+        s.fill(ROJO, (ox + 66, oy + 36, 24, 8))
+    else:
+        c = pygame.Surface((30, 40), pygame.SRCALPHA)
+        dibujar_persona(c, 15, 38, PIELES[1], (20, 20, 20), (60, 90, 60), (40, 40, 60), (0, 1), "gorra")
+        c.fill(BLANCO, (19, 12, 9, 10))
+        c.fill(ROJO, (19, 12, 9, 3))
+        s.blit(pygame.transform.scale(c, (90, 120)), (56, 134))
     if int(t * 2) % 2:
         burbuja(s, f, 140, 150, f"¡{DIARIO_CERO} a un sol!")
 
@@ -1048,10 +1149,15 @@ def _panel_tambito(s, f, t, imagen_tv=None):
     s.fill((235, 235, 225))                                      # tienda de barrio por dentro
     s.fill((200, 40, 40), (0, 0, 200, 22))
     texto(s, f.titulo(16), "EL TAMBITO", (100, 2), BLANCO, centro=True)
-    for y in (40, 70, 100):                                      # anaqueles
-        s.fill((150, 110, 70), (6, y + 18, 60, 3))
-        for i in range(5):
-            s.fill([ROSA, AMARILLO, VERDE, CIAN, NARANJA][(i + y) % 5], (8 + i * 11, y + 4, 9, 14))
+    if packs.activo() and packs.hay(packs.INTERIOR):           # anaqueles con piezas del Roguelike Indoors
+        for fila, piezas in enumerate(((329, 330), (356, 357), (383, 384))):
+            for col, i in enumerate(piezas):
+                s.blit(packs.pieza_interior(i, 2), (4 + col * 32, 34 + fila * 34))
+    else:
+        for y in (40, 70, 100):                                  # anaqueles
+            s.fill((150, 110, 70), (6, y + 18, 60, 3))
+            for i in range(5):
+                s.fill([ROSA, AMARILLO, VERDE, CIAN, NARANJA][(i + y) % 5], (8 + i * 11, y + 4, 9, 14))
     s.fill((40, 40, 40), (90, 34, 100, 66))                      # la tele en la pared
     pantalla_tv = pygame.Rect(95, 39, 90, 45)
     if imagen_tv is None:
@@ -1066,7 +1172,12 @@ def _panel_tambito(s, f, t, imagen_tv=None):
     s.fill((170, 120, 80), (0, 200, 200, 70))                    # mostrador
     s.fill((140, 95, 60), (0, 200, 200, 5))
     urraco_espalda(s, 120, 236, 3, False)                        # de espaldas, mirando la tele
-    s.fill((170, 120, 80), (0, 206, 200, 64))
+    if packs.activo() and packs.hay(packs.INTERIOR):           # mostrador de madera (Roguelike Indoors)
+        for fila in range(2):
+            for col, x in enumerate(range(0, 200, 32)):
+                s.blit(packs.pieza_interior((432, 433, 434)[col % 3] - 27 * (1 - fila), 2), (x, 206 + fila * 32))
+    else:
+        s.fill((170, 120, 80), (0, 206, 200, 64))
     s.fill((200, 40, 40), (100, 206, 44, 18))                    # polo del uniforme asomando
     texto(s, f.chica(), "suspiro...", (40, 180), (110, 110, 110))
 
@@ -1074,14 +1185,25 @@ def _panel_tambito(s, f, t, imagen_tv=None):
 def final_carceleta(s, f, t):
     """Final muy malo: en la carceleta llega una carta del canal: lo felicitan... pero no lo contratan."""
     s.fill((70, 70, 80))
-    s.fill((95, 95, 105), (0, 0, 300, 360))                      # la celda
-    s.fill((60, 60, 66), (0, 290, 300, 70))
-    s.fill((150, 130, 100), (20, 250, 90, 14))                   # banca
-    urraco_espalda(s, 150, 300, 4, False)
-    for x in range(10, 300, 26):                                 # rejas
-        s.fill((40, 40, 46), (x, 0, 6, 360))
-        s.fill((120, 120, 130), (x + 1, 0, 1, 360))
-    s.fill((40, 40, 46), (0, 120, 300, 6))
+    if packs.activo() and packs.hay(packs.PRISION / "celldoor2.png"):   # celda con piezas del pack de prisión
+        celda = s.subsurface((0, 0, 300, 360))
+        ladrillo, piso = packs.prision("wallgrey", 50), packs.prision("ground", 50)
+        for y in range(0, 290, ladrillo.get_height()):
+            for x in range(0, 300, 50):
+                celda.blit(ladrillo, (x, y))
+        for x in range(0, 300, 50):
+            celda.blit(piso, (x, 290))
+        urraco_espalda(celda, 150, 300, 4, False)
+        _reja(celda)
+    else:
+        s.fill((95, 95, 105), (0, 0, 300, 360))                  # la celda
+        s.fill((60, 60, 66), (0, 290, 300, 70))
+        s.fill((150, 130, 100), (20, 250, 90, 14))               # banca
+        urraco_espalda(s, 150, 300, 4, False)
+        for x in range(10, 300, 26):                             # rejas
+            s.fill((40, 40, 46), (x, 0, 6, 360))
+            s.fill((120, 120, 130), (x + 1, 0, 1, 360))
+        s.fill((40, 40, 46), (0, 120, 300, 6))
     texto(s, f.titulo(22), "CARCELETA", (150, 20), AMARILLO, borde=TINTA, centro=True, ancho_borde=2)
     # la carta del canal (sube despacio)
     y = max(CARTA_CARCELETA_Y, config.ALTO - int(t * CARTA_CARCELETA_VELOCIDAD))

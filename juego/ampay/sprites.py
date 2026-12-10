@@ -454,6 +454,11 @@ def dibujar_entidad(s, e, t):
         dibujar_chica(s, e, t)
     elif tipo == "musculoso":
         dibujar_musculoso(s, e, t)
+    elif tipo == "perro" and packs.hay(packs.PERRO / "perro_camina.png"):    # Firulais de Shepardskin
+        derecha = e.mira[0] >= 0
+        img = (packs.perro("camina", int(e.paso * 2), derecha) if e.moviendo
+               else packs.perro("mira", int(t * 3), derecha))
+        s.blit(img, (int(e.x) - img.get_width() // 2, int(e.y) - img.get_height()))
     elif tipo == "perro":
         x, y = int(e.x), int(e.y)
         pata = int(math.sin(e.paso * 2)) if e.moviendo else 0
@@ -511,10 +516,51 @@ CARRITOS = {   # color del carrito, color del toldo/letrero, texto
 }
 
 
+CARRITO_PACK = {"anticuchos": "vendor", "salchipapas": "hotdog"}   # camioncitos de comida del Pixel Vehicle Pack
+
+
+def _carrito_pack(s, e, t, nombre):
+    x, y = int(e.x), int(e.y)
+    lado = 1 if e.mira[0] >= 0 else -1
+    img = packs.vehiculo(nombre, 1, lado < 0)
+    w, h = img.get_size()
+    if e.datos["tipo"] == "anticuchos":                        # el humo de la parrilla sale del techo
+        for i in range(2):
+            vy = (t * 8 + i * 7) % 16
+            s.fill((150, 150, 150), (x - 3 + i * 5 + int(math.sin(t * 2 + i) * 2), y - h - 2 - int(vy), 3, 2))
+    s.blit(img, (x - w // 2, y - h))
+    packs.dibujar(s, packs.VENDEDOR, x - (w // 2 + 7) * lado, y, (lado, 0.2), e.paso, e.moviendo, 1)
+
+
+def _carretilla_propia(s, e, t, img):
+    """Carretilla retocada (assets/aseprite/carritos/<tipo>.png, mira a la derecha) con el vendedor detrás."""
+    x, y = int(e.x), int(e.y)
+    lado = 1 if e.mira[0] >= 0 else -1
+    if lado < 0:
+        img = pygame.transform.flip(img, True, False)
+    w, h = img.get_size()
+    tipo = e.datos["tipo"]
+    if tipo in ("anticuchos", "emoliente"):                    # humo de la parrilla o vapor de las ollas
+        gris = (150, 150, 150) if tipo == "anticuchos" else (235, 235, 235)
+        for i in range(3):
+            vy = (t * 9 + i * 6) % 15
+            s.fill(gris, (x - 6 + i * 5 + int(math.sin(t * 2.5 + i) * 2), y - h + 3 - int(vy), 2, 2))
+    packs.dibujar(s, packs.VENDEDOR, x - (w // 2 + 4) * lado, y, (lado, 0.2), e.paso, e.moviendo, 1)
+    s.blit(img, (x - w // 2, y - h))
+
+
 def dibujar_carrito(s, e, t):
     """Carrito ambulante con su vendedor (empuja desde atrás)."""
     x, y = int(e.x), int(e.y)
     tipo = e.datos["tipo"]
+    propia = packs.propio("carritos", tipo) if packs.activo() else None
+    if propia is not None:
+        _carretilla_propia(s, e, t, propia)
+        return
+    nombre = CARRITO_PACK.get(tipo)
+    if nombre and packs.activo() and packs.hay(packs.VEHICULOS / f"{nombre}.png"):
+        _carrito_pack(s, e, t, nombre)
+        return
     cuerpo, detalle, _ = CARRITOS[tipo]
     lado = 1 if e.mira[0] >= 0 else -1
     s.fill(cuerpo, (x - 11, y - 14, 22, 10))
@@ -551,8 +597,47 @@ def dibujar_carrito(s, e, t):
                     (lado, 0.2), None, e.paso, e.moviendo)
 
 
+VEHICULO_PACK = {"combi": "van_large", "combi_navidad": "van", "cuatrimoto": "buggy"}   # Pixel Vehicle Pack, ×2
+# variante de Szadi para el salvavidas de la cuatrimoto
+SALVAVIDAS = ("Male3", 1)
+
+
+def _luces_navidad(s, x0, x1, y, t):
+    for i, lx in enumerate(range(x0, x1, 6)):
+        if (i + int(t * 4)) % 3:
+            s.fill((ROJO, VERDE, AMARILLO)[i % 3], (lx, y, 2, 2))
+
+
+def _combi_pack(s, c, t, nombre):
+    """Vehículo del pack con los pies (las ruedas) al borde de abajo del rectángulo que tapa la foto."""
+    _, _, rw, rh = c["rect"]
+    x, y = int(c["x"]), int(c["y"])
+    d = c["dir"]
+    img = packs.vehiculo(nombre, 2, d < 0)
+    propia = packs.propio("vehiculos", c.get("tipo", "combi"), 2)   # combi retocada, si existe
+    if propia is not None:
+        img = pygame.transform.flip(propia, True, False) if d < 0 else propia
+    w, h = img.get_size()
+    ox, oy = x + rw // 2 - w // 2, y + rh - h
+    if c.get("tipo") == "cuatrimoto":                           # el salvavidas sentado: se tapa con la cuatrimoto
+        packs.dibujar(s, SALVAVIDAS, ox + w // 2 - 2 * d, oy + 22, (d, 0), 0, False, 2)
+        s.blit(img, (ox, oy))
+        return
+    s.blit(img, (ox, oy))
+    if c.get("tipo") == "combi_navidad":                       # luces y gorro de Papá Noel en el techo
+        _luces_navidad(s, ox + 4, ox + w - 4, oy + 1, t)
+        gx = ox + w // 2 - 7
+        s.fill(ROJO, (gx, oy - 5, 14, 5))
+        s.fill(BLANCO, (gx - 2, oy - 1, 18, 2))
+        s.fill(BLANCO, (gx + 13, oy - 7, 3, 3))
+
+
 def dibujar_combi(s, c, t):
     x, y = int(c["x"]), int(c["y"])
+    nombre = VEHICULO_PACK.get(c.get("tipo", "combi"))
+    if nombre and packs.activo() and packs.hay(packs.VEHICULOS / f"{nombre}.png"):
+        _combi_pack(s, c, t, nombre)
+        return
     if c.get("tipo") == "cuatrimoto":                          # el salvavidas en cuatrimoto
         s.fill((230, 40, 40), (x + 4, y + 6, 32, 9))
         s.fill(TINTA, (x + 8, y + 2, 10, 4))
@@ -571,9 +656,6 @@ def dibujar_combi(s, c, t):
     for rx in (x + 12, x + 52):
         pygame.draw.circle(s, TINTA, (rx, y + 22), 4)
         pygame.draw.circle(s, (120, 120, 120), (rx, y + 22), 2)
-    cob = x - 3 if c["dir"] > 0 else x + 66                      # el cobrador colgado de la puerta
-    s.fill(PIELES[2], (cob, y + 2, 4, 4))
-    s.fill(NARANJA, (cob, y + 6, 4, 7))
     s.fill((60, 60, 60), (x + 8, y + 18, 50, 1))
     if c.get("tipo") == "combi_navidad":                       # combi con luces y gorro de Papá Noel
         for i, lx in enumerate(range(x + 2, x + 64, 6)):
@@ -673,7 +755,7 @@ def logo(s, f, x, y, tam=22, t=0.0):
     texto(s, f.media(), "TV", (x + w - 14, y + int(tam * 1.1)), BLANCO, borde=TINTA)
 
 
-@lru_cache(maxsize=2)
+@lru_cache(maxsize=8)
 def _cargar_retrato_magoly(nombre):
     ruta = ARTE_MAGOLY / nombre
     try:
@@ -710,14 +792,33 @@ def _magoly_original(boca_abierta):
     return c
 
 
+# Bocas por sílaba: la abierta sale más, y cada tanto una pausa corta (fin de palabra) cierra la boca.
+_BOCAS_SILABA = ("hablando.png", "hablando.png", "hablando.png", "entreabierta.png", "entreabierta.png",
+                 "entreabierta.png", "o.png", "o.png", "normal.png", "hablando.png")
+
+
+def boca_magoly(t, hablando):
+    """Qué cara toca en el instante t: ~8 sílabas por segundo con un patrón que no se repite a simple vista."""
+    if not hablando:
+        return "normal.png"
+    silaba = int(t * 8)
+    h = (silaba * 0x9E3779B1) & 0xFFFFFFFF
+    h = ((h ^ (h >> 16)) * 0x85EBCA6B) & 0xFFFFFFFF          # mezcla para que no se note el patrón
+    h ^= h >> 13
+    if (h >> 7) % 6 == 0:                                   # pausa entre palabras
+        return "normal.png"
+    return _BOCAS_SILABA[(h >> 13) % len(_BOCAS_SILABA)]
+
+
 def conductora(s, x, y, t, hablando=False, escala=1):
     """Dibuja el retrato de Magoly con su animación de boca."""
-    boca_abierta = hablando and math.sin(t * 18) > 0
     retrato = _cargar_retrato_magoly("normal.png")
     if retrato is None:
-        retrato = _magoly_original(boca_abierta)
-    elif boca_abierta:
-        retrato = _cargar_retrato_magoly("hablando.png") or retrato
+        retrato = _magoly_original(hablando and math.sin(t * 18) > 0)
+    else:
+        cara = boca_magoly(t, hablando)
+        if cara != "normal.png":
+            retrato = (_cargar_retrato_magoly(cara) or _cargar_retrato_magoly("hablando.png") or retrato)
     if escala != 1:
         ancho, alto = TAM_MAGOLY
         retrato = pygame.transform.scale(retrato, (ancho * escala, alto * escala))

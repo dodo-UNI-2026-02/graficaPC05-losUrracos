@@ -17,14 +17,14 @@ Cada pack, con su licencia, está en `juego/assets/packs/CREDITOS.md`. Lo que tr
 
 | Grupo | Assets | Código | Pack | Aseprite | Usa hoy |
 |---|---|---|---|---|---|
-| Personajes de la calle | 39 | 39 | 32 (Szadi) | 0 | Pack, salvo Firulais |
-| Carritos y vehículos | 7 | 7 | 0 | 0 | Código |
+| Personajes de la calle | 39 | 39 | 33 (Szadi + perro de Shepardskin) | 8 famosos (5 Aseprite + 3 de Jorly en Piskel) | Pack; esos 8 con su hoja propia |
+| Carritos y vehículos | 7 | 7 | 5 (Pixel Vehicle de Kenney) | 6 (4 carretillas, combi y combi navideña) | Aseprite, salvo la cuatrimoto (pack) |
 | Fondos de los mapas | 6 | 6 | 3 en parte (Kenney) | 0 | Pack + decorados por código |
 | Efectos en la calle | 6 | 6 | 0 | 0 | Código |
-| Magoly | 2 | 2 | 0 | 0 | Código (falta la prueba de Jorly en `assets/magoly/`) |
+| Magoly | 4 | 2 | 0 | 4 (base de Jorly en Piskel + lentes y bocas) | Aseprite |
 | Interfaz | 23 | 23 | 0 | 0 | Código |
-| Finales | 9 | 9 | 0 | 0 | Código, más el video de Jorly en la carceleta |
-| **Imágenes** | **92** | **92** | **35** | **0** | |
+| Finales | 9 | 9 | 5 en parte (Kenney y prisión) | urraco con cámara | Pack + código (urraco, Congreso, carta, textos), más el video de Jorly |
+| **Imágenes** | **94** | **92** | **46** | **19** | |
 | Sonido | 9 | 8 | 0 | 0 | Sintetizado por código, más el audio del zip de Jorly |
 | Fuentes | 3 | | | | Las del sistema (Impact, Arial Bold, Consolas Bold) |
 
@@ -38,7 +38,7 @@ Cada pack, con su licencia, está en `juego/assets/packs/CREDITOS.md`. Lo que tr
 | Chicas | 6 | ✔ | ✔ Szadi (3 de calle; en la playa usan las mismas) | | Pack | Las 3 en bikini. |
 | Musculosos | 6 | ✔ | ✔ Szadi (3 de calle; en la playa usan los mismos) | | Pack | Brazos grandes, bividí, short y el cuadro de «sacar músculo». |
 | Vendedor de carrito | 1 | ✔ | ✔ Szadi (Male3 v2, señor calvo de bigote) | | Pack | Pose de empujar. |
-| Firulais | 1 | ✔ | — | | Código | No viene en ningún pack. |
+| Firulais | 1 | ✔ | ✔ Dog Sprites (Shepardskin) | | Pack | Camina y mira; el pack trae también sentado y ladrando. |
 
 **Sprites de Szadi asignados** (hoja, versión de color 0–3), definidos en `PREFERIDO` de `juego/ampay/packs.py`:
 
@@ -63,10 +63,10 @@ parecerse a una famosa. Esto se arregla cuando cada famoso tenga su rasgo dibuja
 
 | Asset | Cant. | Código | Pack descargado | Aseprite | Usa hoy | Nota |
 |---|---|---|---|---|---|---|
-| Carritos (emoliente, anticuchos, helados, salchipapas) | 4 | ✔ | — | | Código | El RPG Urban no trae carritos. Los del Roguelike Modern City (con sombrilla) sirven de modelo, pero se ven desde arriba. |
-| Combi con cobrador | 1 | ✔ | — | | Código | El taxi y la van de Kenney miden 32 px y se ven de frente; la combi cruza de lado y mide 66 px. |
-| Cuatrimoto | 1 | ✔ | — | | Código | |
-| Combi navideña | 1 | ✔ | — | | Código | |
+| Carritos (emoliente, anticuchos, helados, salchipapas) | 4 | ✔ | ✔ 2 de 4: anticuchos = `vendor`, salchipapas = `hotdog` (Pixel Vehicle, ×1) | ✔ 4 carretillas (`carritos/carritos.aseprite`, un cuadro por tipo) | Aseprite | Carretilla de 34×30 con ruedas de madera; el humo y el vapor siguen por código. |
+| Combi | 1 | ✔ | ✔ `van_large` (Pixel Vehicle, ×2 = 70 px), ya no se usa | ✔ dibujada desde cero: alta, ventanas corridas, puerta corrediza, parrilla en el techo, franjas roja y amarilla | Aseprite | Sin cobrador. |
+| Cuatrimoto | 1 | ✔ | ✔ `buggy` (Pixel Vehicle, ×2) | | Pack | El salvavidas es un Szadi sentado detrás. |
+| Combi navideña | 1 | ✔ | ✔ `van` (Pixel Vehicle, ×2) | ✔ la misma combi con franjas verde y roja | Aseprite + código | Las luces y el gorro de Papá Noel siguen por código. |
 
 ## 3. Fondos de los mapas (6)
 
@@ -100,7 +100,7 @@ Solo hay 2 colores de ladrillo (rojo y naranja). Por eso los locales se parecen 
 
 | Asset | Cant. | Código | Pack descargado | Aseprite | Usa hoy |
 |---|---|---|---|---|---|
-| Retrato normal y hablando | 2 | ✔ | — | | Código. El juego carga `assets/magoly/normal.png` y `hablando.png` si existen; hoy esa carpeta solo tiene el README |
+| Retrato: normal, entreabierta, hablando y «o» | 4 | ✔ (2) | — | ✔ base de Jorly (Piskel) + lentes de sol de diva y 4 bocas (`magoly/magoly.aseprite`, un cuadro por boca) | Aseprite. La boca cambia por sílabas con pausas (`sprites.boca_magoly`) |
 
 ## 6. Interfaz (23)
 
@@ -122,12 +122,16 @@ rehacen muchas veces pierden calidad. Si se pule, se hace en Aseprite o en el mi
 
 | Asset | Cant. | Código | Pack descargado | Aseprite | Usa hoy |
 |---|---|---|---|---|---|
-| Contratado (fondo + urraco caminando) | 2 | ✔ | — | | Código |
-| Sin chamba (3 paneles + tele del Tambito) | 4 | ✔ | — | | Código (la tele usa el video de Jorly) |
-| Carceleta (celda, carta, animación) | 3 | ✔ | — | | Código + video de Jorly (`assets/carceleta.zip`) |
+| Contratado (fondo + urraco caminando) | 2 | ✔ | ✔ en parte: árboles y postes del RPG Urban | | Pack + código (el Congreso y el urraco) |
+| Sin chamba (3 paneles + tele del Tambito) | 4 | ✔ | ✔ en parte: fachada del canal y esquina (RPG Urban), anaqueles y mostrador (Roguelike Indoors) | | Pack + código (la tele usa el video de Jorly) |
+| Carceleta (celda, carta, animación) | 3 | ✔ | ✔ la celda: muro, piso y reja (prisión de Adarsh S) | | Pack + código (carta) + video de Jorly (`assets/carceleta.zip`) |
 
-El urraco de los finales sigue por código (gorra, chaleco con la urraca y cámara). Si se pasa a Szadi, conviene una
-hoja propia hecha en Aseprite.
+El urraco de los finales sale del **Male4 v3** de Szadi (chaleco sobre polo a rayas) con su hoja propia en Aseprite
+(`famosos/urraco.aseprite`): sin gorra y con la cámara al pecho. En el final «contratado» se le pinta encima, por código,
+el logo de la urraca en la espalda. Los extras de la calle pueden tomar el Male4 v3 original, que no tiene cámara.
+
+En la carceleta no hay cama: hay una sola reja hecha con la puerta `celldoor2` angostada (barrotes finos) y una
+sola cerradura a la derecha.
 
 ## 8. Sonido (9) y 9. Fuentes (3)
 
@@ -137,6 +141,30 @@ hoja propia hecha en Aseprite.
 | Música de fondo | 1 | ✔ | — | (no aplica) | Código |
 | Audio de la carceleta | 1 | — | Zip de Jorly | (no aplica) | Zip de Jorly |
 | Fuentes | 3 | — | Las del sistema | (no aplica) | `C:/Windows/Fonts` (pendiente: fuentes libres en `assets/fuentes/`) |
+
+## Retoques hechos (10/12)
+
+| Personaje u objeto | Herramienta | Qué cambió | Archivo |
+|---|---|---|---|
+| Cheila Riojas | Piskel (Jorly) | Rubia, falda corta | `assets_fuente/piskel/jorly/` |
+| La Focacha Farfulla | Piskel (Jorly) + Aseprite | Camiseta de la selección; luego sin la túnica de lado ni el punto rojo en la nuca | `famosos/focacha.aseprite` |
+| Cristian Domingo | Piskel (Jorly) + Aseprite | Sin barba; luego lentes oscuros con brillo y todo de negro | `famosos/cristian.aseprite` |
+| Cuerwen el Cachudo | Aseprite | Cachos con lucecitas, sin la pluma | `famosos/cuerwen.aseprite` |
+| Paulin Warrior | Aseprite | Gorra azul, polo blanco, pantalón azul | `famosos/paulin.aseprite` |
+| Mario Heart | Aseprite | Casco rojo con franja y corazón en el pecho | `famosos/heart.aseprite` |
+| Brenda Brillo | Aseprite | Corona de reina en lugar del lazo | `famosos/brenda.aseprite` |
+| Susy Diez | Aseprite | Banda cruzada | `famosos/susy.aseprite` |
+| Urraco | Aseprite | Cámara al pecho | `famosos/urraco.aseprite` |
+| Magoly | Piskel (Jorly) + Aseprite | Lentes de sol de diva y 4 bocas | `magoly/magoly.aseprite` |
+| Combi y combi navideña | Aseprite | Dibujadas desde cero, sin cobrador | `vehiculos/` |
+| Carretillas (4) | Aseprite | Dibujadas desde cero | `carritos/carritos.aseprite` |
+
+Cada `.aseprite` tiene la capa «1 base» (Szadi, Jorly o Kenney) y la capa «2 retoque» con solo los píxeles que cambiaron.
+Las láminas `assets_fuente/aseprite/evidencias/lamina_*.png` muestran las dos capas, el resultado y la paleta. Los
+retoques se hicieron con scripts (`assets_fuente/aseprite/scripts/`) y Aseprite por línea de comandos, con ayuda de IA.
+
+Las hojas de los famosos van en `juego/assets/aseprite/famosos/<id>.png` (256×144: lado, frente y espalda). El famoso
+que tiene hoja propia la usa siempre y deja libre su variante de Szadi para los extras (`packs.hoja_propia`).
 
 ## Cómo se cambia un asset por su versión de Aseprite
 

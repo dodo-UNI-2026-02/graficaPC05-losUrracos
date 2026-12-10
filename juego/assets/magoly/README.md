@@ -7,4 +7,4 @@ Dibuja tu retrato de frente en un lienzo de **40 × 48 píxeles** con fondo tran
 3. Para animar la boca, termina una segunda versión del retrato con la misma posición y guárdala como `hablando.png`.
 4. Reinicia el juego y abre el tutorial para ver tu diseño.
 
-`normal.png` basta para mostrar tu retrato. Si agregas `hablando.png`, el juego alterna entre los dos mientras Magoly habla. Hasta que agregues el retrato, el juego usa el dibujo original.
+`normal.png` basta para mostrar tu retrato. Mientras Magoly habla, el juego elige una boca por sílaba (unas 8 por segundo, con pausas de boca cerrada) entre `hablando.png` (abierta), `entreabierta.png` y `o.png`; si falta alguna usa `hablando.png`. Las 4 caras actuales salen de `assets_fuente/aseprite/magoly/magoly.aseprite`. Hasta que agregues el retrato, el juego usa el dibujo original.

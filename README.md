@@ -43,9 +43,11 @@ python main.py --mudo --semilla 3
 python main.py --codigo     # arte dibujado por código (sin los packs descargados)
 ```
 
-Por defecto el juego usa los assets descargados sin modificar: mapas con piezas del RPG Urban Pack de Kenney y
-personajes de Szadi art. (`juego/assets/packs/`, créditos en `CREDITOS.md`). El estado de cada asset (código, pack
-o Aseprite) está en `docs/06_assets_estado.md`.
+Por defecto el juego usa los assets descargados sin modificar: mapas con piezas del RPG Urban Pack de Kenney,
+personajes de Szadi art., combi, cuatrimoto y 2 carritos del Pixel Vehicle Pack de Kenney, Firulais de Shepardskin
+y, en los finales, piezas del RPG Urban, del Roguelike Indoors de Kenney y del pack de prisión de Adarsh S
+(`juego/assets/packs/`, créditos en `CREDITOS.md`). Los packs completos, con su licencia y su origen, están en
+`assets_fuente/`. El estado de cada asset (código, pack o Aseprite) está en `docs/06_assets_estado.md`.
 
 Requisitos: Python 3 con `pygame-ce` (o `pygame`) y `numpy`.
 

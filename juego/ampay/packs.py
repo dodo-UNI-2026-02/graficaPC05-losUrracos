@@ -3,7 +3,8 @@
 - Mapas: piezas de 16×16 del RPG Urban Pack de Kenney (CC0), colocadas sobre la plantilla del juego (3 locales
   arriba con su puerta donde la simulación la espera, pista al medio y 3 espacios abiertos abajo).
 - Personajes: 3 Direction NPC Characters de Szadi art. (6 cuerpos × 4 versiones de color, cuadros de 32×48).
-- Lo que no viene en ningún pack (pantalla gigante, quiosco, sombrillas, árbol de Navidad, carritos, combi, perro,
+- Vehículos (Pixel Vehicle de Kenney), Firulais (Shepardskin) y piezas de los finales (Roguelike Indoors y prisión).
+- Lo que no viene en ningún pack (pantalla gigante, quiosco, sombrillas, árbol de Navidad, 2 carritos,
   letreros...) sigue dibujado por código (decorados.py y sprites.py).
 
 Las versiones retocadas en Aseprite reemplazarán estos archivos más adelante (ver docs/06_assets_estado.md).
@@ -231,13 +232,37 @@ def _es_mujer(fid):
     return bool(f and f.mujer)
 
 
+PROPIAS = ASEPRITE / "famosos"                           # hojas retocadas de cada famoso (<id>.png, 256×144)
+
+
+@lru_cache(maxsize=None)
+def hoja_propia(fid):
+    """("@<id>", 0) si el famoso tiene su hoja propia en assets/aseprite/famosos/, si no None."""
+    return ("@" + fid, 0) if (PROPIAS / f"{fid}.png").exists() else None
+
+
+@lru_cache(maxsize=None)
+def propio(categoria, nombre, escala=1):
+    """Imagen retocada assets/aseprite/<categoria>/<nombre>.png (escalada), o None si no hay."""
+    ruta = ASEPRITE / categoria / f"{nombre}.png"
+    if not ruta.exists():
+        return None
+    img = pygame.image.load(str(ruta))
+    img = img.convert_alpha() if pygame.display.get_surface() else img
+    return pygame.transform.scale_by(img, escala) if escala != 1 else img
+
+
 def fijar_dia(ids):
-    """Reparte las variantes entre los personajes del día sin repetir (mientras alcancen)."""
+    """Reparte las variantes entre los personajes del día sin repetir (mientras alcancen).
+    Los que tienen hoja propia no gastan una variante de Szadi: esa queda para los extras."""
     clave = tuple(sorted(set(ids), key=ORDEN.index))
     if clave == _dia["ids"]:
         return
     usadas, asig = set(), {}
     for fid in clave:
+        if hoja_propia(fid):
+            asig[fid] = hoja_propia(fid)
+            continue
         pref = PREFERIDO[fid]
         pool = MUJERES if _es_mujer(fid) else HOMBRES
         var = pref if pref not in usadas else next((v for v in pool if v not in usadas), pref)
@@ -249,7 +274,7 @@ def fijar_dia(ids):
 
 
 def variante_de(fid):
-    return _dia["asig"].get(fid) or PREFERIDO[fid]
+    return _dia["asig"].get(fid) or hoja_propia(fid) or PREFERIDO[fid]
 
 
 def variante_extra(e):
@@ -267,6 +292,9 @@ def variante_extra(e):
 
 @lru_cache(maxsize=None)
 def _hoja_szadi(nombre):
+    if nombre.startswith("@"):                             # hoja propia: 3 filas, versión 0
+        img = pygame.image.load(str(PROPIAS / f"{nombre[1:]}.png"))
+        return img.convert_alpha() if pygame.display.get_surface() else img
     return _cargar(SZADI / f"{nombre}.png")
 
 
@@ -299,5 +327,74 @@ def fase_de(ident):
     return sum(map(ord, str(ident))) % 4
 
 
-__all__ = ["activo", "crear_fondo", "ventanas", "fijar_dia", "variante_de", "variante_extra", "dibujar", "VENDEDOR",
-           "fase_de", "pieza"]
+# ====================================================================== otros packs (vehículos, perro, finales)
+VEHICULOS = RAIZ / "kenney_pixel_vehicle"                 # Kenney, CC0: vehículos de lado, miran a la derecha
+PERRO = RAIZ / "shepardskin_perro"                        # Shepardskin, CC0: tiras PNG, el perro mira a la izquierda
+INTERIOR = RAIZ / "kenney_roguelike_indoors" / "roguelikeIndoor_transparent.png"   # Kenney, CC0: 16×16 + 1 px
+PRISION = RAIZ / "adarshs_prision"                        # Adarsh S: piezas sueltas en alta resolución
+
+
+def hay(ruta):
+    return config.ARTE == "packs" and _ruta(ruta).exists()
+
+
+@lru_cache(maxsize=None)
+def vehiculo(nombre, escala=2, espejo=False):
+    """Vehículo del Pixel Vehicle Pack escalado (sin suavizar). Por defecto mira a la derecha."""
+    img = _cargar(VEHICULOS / f"{nombre}.png")
+    img = pygame.transform.scale_by(img, escala)
+    return pygame.transform.flip(img, True, False) if espejo else img
+
+
+@lru_cache(maxsize=None)
+def _tira_perro(anim):
+    return _cargar(PERRO / f"perro_{anim}.png")
+
+
+@lru_cache(maxsize=None)
+def perro(anim, i, a_la_derecha):
+    """Cuadro i de la animación del perro (camina, mira, sentado)."""
+    tira = _tira_perro(anim)
+    h = tira.get_height()
+    n = {"camina": 6, "mira": 4, "sentado": 2}[anim]
+    w = tira.get_width() // n
+    img = tira.subsurface((i % n * w, 0, w, h))
+    return pygame.transform.flip(img, True, False) if a_la_derecha else img
+
+
+@lru_cache(maxsize=None)
+def _hoja_interior():
+    return _cargar(INTERIOR)
+
+
+@lru_cache(maxsize=None)
+def pieza_interior(i, escala=1):
+    """Pieza de 16×16 del Roguelike Indoors (27 columnas, 1 px de separación)."""
+    r, c = divmod(i, 27)
+    img = _hoja_interior().subsurface((c * 17, r * 17, 16, 16))
+    return pygame.transform.scale_by(img, escala) if escala != 1 else img
+
+
+@lru_cache(maxsize=None)
+def prision(nombre, ancho):
+    """Pieza del pack de prisión reducida a `ancho` px (son imágenes grandes)."""
+    img = _cargar(PRISION / f"{nombre}.png")
+    alto = round(img.get_height() * ancho / img.get_width())
+    return pygame.transform.smoothscale(img, (ancho, alto))
+
+
+@lru_cache(maxsize=None)
+def prision_estirada(nombre, ancho, alto):
+    """Pieza del pack de prisión llevada a ancho × alto (para angostar los barrotes de la reja)."""
+    return pygame.transform.smoothscale(_cargar(PRISION / f"{nombre}.png"), (ancho, alto))
+
+
+@lru_cache(maxsize=None)
+def pieza_grande(i, escala):
+    """Pieza del RPG Urban escalada (para los finales)."""
+    return pygame.transform.scale_by(pieza(i), escala)
+
+
+__all__ = ["propio", "hoja_propia", "PROPIAS", "activo", "crear_fondo", "ventanas", "fijar_dia", "variante_de", "variante_extra", "dibujar", "VENDEDOR",
+           "fase_de", "pieza", "hay", "vehiculo", "perro", "pieza_interior", "prision", "pieza_grande", "VEHICULOS",
+           "PERRO", "INTERIOR", "PRISION"]
