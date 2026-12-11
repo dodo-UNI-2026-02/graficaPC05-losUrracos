@@ -4,6 +4,8 @@ Juego en PyGame para la PC5 (GameJam) de Computación Gráfica, UNI 2026-2.
 
 **Integrantes:** Hector Espinoza Benavente · Jorly Inga Chavez
 
+**Jugar:** [dodoslime.itch.io/ampay-tv](https://dodoslime.itch.io/ampay-tv) (Windows)
+
 **Videos:** [demo jugada](https://drive.google.com/file/d/14wvoFkKBf5GSy_v3enqFSHWiuTZSb772/view?usp=sharing) · [tráiler](https://www.youtube.com/watch?v=4Uy2qpi1xCc)
 
 Eres un aspirante a urraco del programa *Ampay TV*. Tienes 3 días para llenar la barra de rating fotografiando a
