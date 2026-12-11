@@ -71,3 +71,54 @@ zumbido|126515|Universfield|Wrong Answer|1|film-special-effects-wrong-answer-126
 zumbido|129254|Universfield|Wrong Answer|3|film-special-effects-wrong-answer-129254|2022/12/13/audio_661aff279e.mp3
 zumbido|187758|floraphonic|Buzzer 15|1|film-special-effects-buzzer-15-187758|2024/01/23/audio_ede94c9113.mp3
 zumbido|181415|floraphonic|Buzzer 2|1|film-special-effects-buzzer-2-181415|2023/12/15/audio_69db322b79.mp3
+final_contratado|400621|NastelBom|Victory|117|main-title-victory-400621|2025/09/06/audio_92b9e08e78.mp3
+final_contratado|632474|PaulYudin|Victory - Victory Music|150|orchestral-victory-victory-music-632474|2026/11/05/audio_4fff8f5304.mp3
+final_contratado|636764|AtlasAudio|Victory Fanfare|104|orchestral-victory-fanfare-636764|2026/11/14/audio_2cba553e2c.mp3
+final_contratado|186308|The_Mountain|Victory|138|main-title-victory-186308|2024/01/15/audio_2a9142d9ae.mp3
+final_contratado|647991|AtlasAudio|Victory Fanfare|138|build-up-scenes-victory-fanfare-647991|2026/12/07/audio_53ae75bd93.mp3
+final_contratado|111206|Good_B_Music|Anthem of Victory|216|beautiful-plays-anthem-of-victory-111206|2022/05/13/audio_c490e37598.mp3
+final_contratado|137052|The_Mountain|Victory Moment|126|build-up-scenes-victory-moment-137052|2023/01/28/audio_34aded4fa7.mp3
+final_contratado|595019|331music|Spirit Of Victory|114|instrumental-spirit-of-victory-595019|2026/08/31/audio_06f48ed81b.mp3
+final_contratado|478173|Poradovskyi|Trap Victory Winner Beat|87|trap-trap-victory-winner-beat-478173|2026/02/02/audio_fc5102b83d.mp3
+final_sin_chamba|629163|AlexGrohl|Sad Story|126|solo-piano-sad-story-629163|2026/10/30/audio_e5da263f1c.mp3
+final_sin_chamba|640703|AtlasAudio|Sad|140|solo-piano-sad-640703|2026/11/22/audio_9f1c728f46.mp3
+final_sin_chamba|618650|andriig|Sad - Sad Music|120|folk-sad-sad-music-618650|2026/10/10/audio_e6172db3ea.mp3
+final_sin_chamba|631948|AtlasAudio|Sad|130|beautiful-plays-sad-631948|2026/11/04/audio_60097cdb28.mp3
+final_sin_chamba|628074|leberch|Sad|98|solo-piano-sad-628074|2026/10/28/audio_a39a733e7e.mp3
+final_sin_chamba|645984|AtlasAudio|Emotional Sad|120|modern-classical-emotional-sad-645984|2026/12/03/audio_a36e079f6d.mp3
+final_sin_chamba|628202|leberch|Sad|114|solo-piano-sad-628202|2026/10/28/audio_061eb1395c.mp3
+final_sin_chamba|627383|leberch|Sad Piano|190|solo-piano-sad-piano-627383|2026/10/27/audio_05fe2402ec.mp3
+final_sin_chamba|628076|leberch|Sad Piano|116|solo-piano-sad-piano-628076|2026/10/28/audio_640e3db4d6.mp3
+final_carceleta|606699|NastelBom|Dramatic|114|small-drama-dramatic-606699|2026/09/19/audio_4f684f7c56.mp3
+final_carceleta|590158|AtlasAudio|Dramatic|188|drama-scene-dramatic-590158|2026/08/21/audio_92b3a82dfe.mp3
+final_carceleta|645850|MFCC|Dramatic - Dramatic Music|127|dramatic-classical-dramatic-dramatic-music-645850|2026/12/03/audio_2116fe1148.mp3
+final_carceleta|631191|AtlasAudio|Dramatic|134|orchestral-dramatic-631191|2026/11/03/audio_30bdc1905e.mp3
+final_carceleta|647446|NastelBom|Dramatic|147|dramatic-classical-dramatic-647446|2026/12/06/audio_97d1fb6878.mp3
+final_carceleta|645581|AtlasAudio|Dramatic Action|121|action-dramatic-action-645581|2026/12/02/audio_965a282425.mp3
+final_carceleta|436882|NastelBom|Dramatic|94|main-title-dramatic-436882|2025/11/14/audio_083c40a0a5.mp3
+final_carceleta|635587|AtlasAudio|Dramatic|138|orchestral-dramatic-635587|2026/11/11/audio_bfd59ea24b.mp3
+final_carceleta|631199|AtlasAudio|Epic Dramatic|103|orchestral-epic-dramatic-631199|2026/11/03/audio_e3bc219733.mp3
+victoria|464016|EAGLAXLE|Gaming victory|3|gaming-victory-464016|2026/01/10/audio_8675b56de9.mp3
+victoria|82807|freesound_community|GoodResult|3|film-special-effects-goodresult-82807|2022/03/15/audio_e8b2fa25cf.mp3
+victoria|476370|u_o8xh7gwsrj|correct_answer_toy_bi-bling|2|technology-correct-answer-toy-bi-bling-476370|2026/01/30/audio_3172ebc2df.mp3
+victoria|464017|EAGLAXLE|Gaming victory 2|4|gaming-victory-2-464017|2026/01/10/audio_84d9611dd3.mp3
+victoria|85546|freesound_community|Badass Victory|1|film-special-effects-badass-victory-85546|2022/03/15/audio_d563210fcd.mp3
+victoria|404167|PuyoPuyoMegaFan1234|Winner game sound.|8|film-special-effects-winner-game-sound-404167|2025/09/13/audio_fc02fd4274.mp3
+victoria|152480|Universfield|Victory Fanfare|3|musical-victory-fanfare-152480|2023/06/04/audio_3700fd07a3.mp3
+victoria|96688|freesound_community|victory|7|musical-victory-96688|2022/03/19/audio_31107aa119.mp3
+previa_no_quedas|417465|Alphix|Game Over|3|musical-game-over-417465|2025/10/08/audio_836ffccdef.mp3
+previa_no_quedas|352695|Universfield|Game Over Deep Male Voice Clip|2|film-special-effects-game-over-deep-male-voice-clip-352695|2025/06/02/audio_829fcaa169.mp3
+previa_no_quedas|6435|freesound_community|Game Over Arcade|1|film-special-effects-game-over-arcade-6435|2021/08/04/audio_382b1ec1f7.mp3
+previa_no_quedas|352738|Universfield|Game Over Kid Voice Clip|1|film-special-effects-game-over-kid-voice-clip-352738|2025/06/01/audio_2160b193f5.mp3
+previa_no_quedas|499656|DRAGON-STUDIO|Game Over — Retro 8Bit SFX|2|technology-game-over-retro-8bit-sfx-499656|2026/03/10/audio_49bb2e0092.mp3
+previa_no_quedas|38511|freesound_community|Game Over|4|film-special-effects-game-over-38511|2022/03/10/audio_890251fc8d.mp3
+previa_no_quedas|199830|Tuomas_Data|Game Over 39|2|musical-game-over-39-199830|2024/04/02/audio_ec940707d1.mp3
+previa_no_quedas|160612|Ivan_Luzan|Game Over|2|film-special-effects-game-over-160612|2023/08/02/audio_2a97c00a1e.mp3
+previa_carceleta|240674|11325622|Police Siren Sound Effect|18|film-special-effects-police-siren-sound-effect-240674|2024/09/14/audio_715f3073df.mp3
+previa_carceleta|397963|DRAGON-STUDIO|Police Siren|5|city-police-siren-397963|2025/09/01/audio_1b51f0cb48.mp3
+previa_carceleta|144229|SoundReality|Police Operation Siren|16|film-special-effects-police-operation-siren-144229|2023/03/28/audio_9723613051.mp3
+previa_carceleta|298078|AudioPapkin|Police car|16|city-police-car-298078|2025/02/07/audio_1b27a31446.mp3
+previa_carceleta|99029|freesound_community|police siren|3|film-special-effects-police-siren-99029|2022/03/21/audio_a8987592a8.mp3
+previa_carceleta|6007|freesound_community|police|27|city-police-6007|2021/08/04/audio_de8a3ad9c6.mp3
+previa_carceleta|6441|freesound_community|Police siren|13|city-police-siren-6441|2021/08/04/audio_7726dcbb07.mp3
+previa_carceleta|14655|freesound_community|Police Car Siren in Traffic|14|city-police-car-siren-in-traffic-14655|2022/01/18/audio_df31a0d8eb.mp3

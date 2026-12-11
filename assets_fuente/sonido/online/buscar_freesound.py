@@ -6,8 +6,14 @@ Q = {"musica_calle": ["cumbia loop", "latin loop", "reggaeton loop", "salsa loop
      "musica_edicion": ["lofi loop", "jazz loop", "bossa loop"],
      "obturador": ["camera shutter"], "pop": ["button click", "pop"], "zumbido": ["error buzzer", "wrong buzzer"],
      "caja": ["cash register", "cha ching"], "trombon": ["sad trombone", "fail trumpet"],
-     "bocina": ["car horn", "bus horn"], "jingle": ["news jingle", "tv jingle", "success jingle"]}
-MALOS = re.compile(r"gunshot|crackle|static|audience|drum jam|scary|ominous|ambience", re.I)
+     "bocina": ["car horn", "bus horn"], "jingle": ["news jingle", "tv jingle", "success jingle"],
+     "final_contratado": ["victory fanfare", "triumph music", "win music"],
+     "final_sin_chamba": ["sad music", "sad piano", "melancholic"],
+     "final_carceleta": ["dramatic music", "suspense music", "prison"],
+     "victoria": ["level complete", "win jingle", "victory sound"],
+     "previa_no_quedas": ["game over", "fail jingle", "sad loop"],
+     "previa_carceleta": ["police siren", "jail door", "handcuffs"]}
+MALOS = re.compile(r"gunshot|crackle|static|audience|drum jam|scary|ominous|ambience|fabric|leaves|hover|menu selection", re.I)
 filas, vistos = [], set()
 for k, qs in Q.items():
     n = 0
@@ -20,7 +26,9 @@ for k, qs in Q.items():
             if "sound-id" not in a or "mp3" not in a:
                 continue
             d, t = float(a["duration"]), html.unescape(a["title"])
-            if (k.startswith("musica") and not 6 <= d <= 200) or (not k.startswith("musica") and d > 6) or MALOS.search(t):
+            if (k.startswith("musica") and not 6 <= d <= 200) or (k.startswith("final") and not 3 <= d <= 150) \
+                    or (k.startswith("previa") and d > 60) \
+                    or (k[:5] not in ("music", "final", "previ") and d > 6) or MALOS.search(t):
                 continue
             if (k, a["sound-id"]) in vistos or n >= 10:
                 continue

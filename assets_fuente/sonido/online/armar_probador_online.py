@@ -13,7 +13,13 @@ MOMENTOS = [("musica_calle", "Música de la portada y la calle (bucle)"),
             ("obturador", "Obturador: al tomar la foto"), ("pop", "Botones y elegir foto o titular"),
             ("zumbido", "Rollo lleno (error)"), ("caja", "Sube el rating"),
             ("trombon", "Sale mal o Peluchón te gana la foto"), ("bocina", "Pasa la combi"),
-            ("jingle", "Empieza el día / al aire")]
+            ("jingle", "Empieza el día / al aire"),
+            ("victoria", "Pantalla «¡Estás contratado!»"),
+            ("final_contratado", "Final bueno: contratado (rumbo al Congreso)"),
+            ("previa_no_quedas", "Pantalla «No te quedas»"),
+            ("final_sin_chamba", "Final malo: sin chamba"),
+            ("previa_carceleta", "Pantalla «A la carceleta»"),
+            ("final_carceleta", "Final peor: carceleta")]
 
 
 def leer():
@@ -25,7 +31,7 @@ def leer():
                           arch=f"candidatos/freesound/{k}_{sid}.mp3", clave=f"freesound/{k}_{sid}"))
     for linea in (AQUI / "pixabay_lista.txt").read_text(encoding="utf-8").splitlines():
         k, pid, u, t, d, slug, _ = linea.split("|")
-        tipo = "music" if k.startswith("musica") else "sound-effects"
+        tipo = "music" if k.startswith(("musica", "final")) or "/music/" in slug else "sound-effects"
         items.append(dict(k=k, sitio="Pixabay", id=pid, u=u, t=t, d=float(d),
                           pag=f"https://pixabay.com/{tipo}/{slug}/", lic="Licencia de Pixabay",
                           arch=f"candidatos/pixabay/{k}_{pid}.mp3", clave=f"pixabay/{k}_{pid}"))

@@ -14,7 +14,13 @@ DESCRIP = {"musica_calle": "Suena en la portada y mientras caminas por la calle 
            "obturador": "Al tomar una foto.", "pop": "Al hacer clic en un botón o elegir foto o titular.",
            "zumbido": "Cuando el rollo está lleno y quieres tomar otra foto.", "caja": "Cuando sube el rating.",
            "trombon": "Cuando algo sale mal o Peluchón te gana la foto.", "bocina": "Cuando pasa la combi.",
-           "jingle": "Al empezar el día y al salir al aire."}
+           "jingle": "Al empezar el día y al salir al aire.",
+           "victoria": "Pantalla de veredicto ¡ESTÁS CONTRATADO!: efecto o bucle de triunfo.",
+           "previa_no_quedas": "Pantalla de veredicto NO TE QUEDAS: efecto o bucle de derrota.",
+           "previa_carceleta": "Pantalla de veredicto cuando te mandan a la carceleta: sirena, rejas o bucle tenso.",
+           "final_contratado": "Pantalla final cuando el canal te contrata: triunfal y un poco ridícula.",
+           "final_sin_chamba": "Pantalla final cuando no llegas a la meta: triste, de derrota.",
+           "final_carceleta": "Pantalla final cuando terminas preso por las denuncias: dramática."}
 
 if WEB.exists():
     shutil.rmtree(WEB)
@@ -22,7 +28,7 @@ if WEB.exists():
 datos = []
 for i in leer():
     nombre = i["clave"].replace("/", "_") + ".mp3"
-    musica = i["k"].startswith("musica")
+    musica = i["k"].startswith(("musica", "final"))
     args = [FFMPEG, "-v", "error", "-y", "-i", str(AQUI / i["arch"])]
     args += (["-t", "75", "-af", "afade=t=out:st=72:d=3", "-b:a", "80k"] if musica else ["-b:a", "96k"])
     subprocess.run(args + ["-ac", "1", "-ar", "44100", str(WEB / "a" / nombre)], check=True)
