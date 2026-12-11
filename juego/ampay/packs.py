@@ -4,7 +4,7 @@
   arriba con su puerta donde la simulación la espera, pista al medio y 3 espacios abiertos abajo).
 - Personajes: 3 Direction NPC Characters de Szadi art. (6 cuerpos × 4 versiones de color, cuadros de 32×48).
 - Vehículos (Pixel Vehicle de Kenney), Firulais (Shepardskin) y piezas de los finales (Roguelike Indoors y prisión).
-- Lo que no viene en ningún pack (pantalla gigante, quiosco, sombrillas, árbol de Navidad, 2 carritos,
+- Lo que no viene en ningún pack (pantalla gigante, quiosco, sombrillas, 2 carritos,
   letreros...) sigue dibujado por código (decorados.py y sprites.py).
 
 Las versiones retocadas en Aseprite reemplazarán estos archivos más adelante (ver docs/06_assets_estado.md).
@@ -252,6 +252,36 @@ def propio(categoria, nombre, escala=1):
     return pygame.transform.scale_by(img, escala) if escala != 1 else img
 
 
+GIMP = ASEPRITE.parent / "gimp"                          # interfaz hecha en GIMP (assets/gimp/<nombre>.png)
+
+
+@lru_cache(maxsize=None)
+def gimp(nombre):
+    """Pieza de interfaz hecha en GIMP, o None si no está (entonces se dibuja por código)."""
+    if config.ARTE != "packs":
+        return None
+    ruta = GIMP / f"{nombre}.png"
+    if not ruta.exists():
+        return None
+    img = pygame.image.load(str(ruta))
+    return img.convert_alpha() if pygame.display.get_surface() else img
+
+
+def nueve(img, ancho, alto, borde):
+    """Estira una imagen por 9 partes (las esquinas de `borde` px no se deforman)."""
+    w, h = img.get_size()
+    b = borde
+    out = pygame.Surface((ancho, alto), pygame.SRCALPHA)
+    xs = [(0, b, 0, b), (b, w - 2 * b, b, ancho - 2 * b), (w - b, b, ancho - b, b)]
+    ys = [(0, b, 0, b), (b, h - 2 * b, b, alto - 2 * b), (h - b, b, alto - b, b)]
+    for sx, sw, dx, dw in xs:
+        for sy, sh, dy, dh in ys:
+            if dw > 0 and dh > 0:
+                trozo = img.subsurface((sx, sy, sw, sh))
+                out.blit(pygame.transform.scale(trozo, (dw, dh)), (dx, dy))
+    return out
+
+
 def fijar_dia(ids):
     """Reparte las variantes entre los personajes del día sin repetir (mientras alcancen).
     Los que tienen hoja propia no gastan una variante de Szadi: esa queda para los extras."""
@@ -330,6 +360,25 @@ def fase_de(ident):
 # ====================================================================== otros packs (vehículos, perro, finales)
 VEHICULOS = RAIZ / "kenney_pixel_vehicle"                 # Kenney, CC0: vehículos de lado, miran a la derecha
 PERRO = RAIZ / "shepardskin_perro"                        # Shepardskin, CC0: tiras PNG, el perro mira a la izquierda
+ARBOL_NAVIDAD = RAIZ / "karsiori_arbol_navidad" / "arbol_verde.png"   # Karsiori, CC0: tira de 51×85 con luces animadas
+
+
+@lru_cache(maxsize=1)
+def _cuadros_arbol():
+    if not activo() or not ARBOL_NAVIDAD.exists():
+        return ()
+    tira = pygame.image.load(str(ARBOL_NAVIDAD)).convert_alpha()
+    h = tira.get_height()
+    w = 51
+    return tuple(tira.subsurface((i * w, 0, w, h)) for i in range(tira.get_width() // w))
+
+
+def arbol_navidad(t):
+    """Cuadro del árbol de Navidad animado (luces) para el tiempo t, o None si no está el pack."""
+    cuadros = _cuadros_arbol()
+    return cuadros[int(t * 8) % len(cuadros)] if cuadros else None
+
+
 INTERIOR = RAIZ / "kenney_roguelike_indoors" / "roguelikeIndoor_transparent.png"   # Kenney, CC0: 16×16 + 1 px
 PRISION = RAIZ / "adarshs_prision"                        # Adarsh S: piezas sueltas en alta resolución
 
@@ -395,6 +444,6 @@ def pieza_grande(i, escala):
     return pygame.transform.scale_by(pieza(i), escala)
 
 
-__all__ = ["propio", "hoja_propia", "PROPIAS", "activo", "crear_fondo", "ventanas", "fijar_dia", "variante_de", "variante_extra", "dibujar", "VENDEDOR",
+__all__ = ["gimp", "nueve", "propio", "hoja_propia", "PROPIAS", "activo", "crear_fondo", "ventanas", "fijar_dia", "variante_de", "variante_extra", "dibujar", "VENDEDOR",
            "fase_de", "pieza", "hay", "vehiculo", "perro", "pieza_interior", "prision", "pieza_grande", "VEHICULOS",
            "PERRO", "INTERIOR", "PRISION"]

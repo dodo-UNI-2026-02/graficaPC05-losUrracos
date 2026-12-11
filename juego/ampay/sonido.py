@@ -1,4 +1,6 @@
-"""Sonidos generados con numpy (sin archivos): obturador, cumbia de fondo, bocina de combi, etc."""
+"""Sonidos del juego: archivos CC0 de assets/sonidos (ver assets_fuente/sonido/) y, de respaldo, los generados con numpy."""
+from pathlib import Path
+
 import numpy as np
 
 SR = 22050
@@ -118,24 +120,38 @@ def cumbia(compases=4, bpm=100):
     return mezcla
 
 
+ARCHIVOS = Path(__file__).resolve().parents[1] / "assets" / "sonidos"   # sonidos CC0 (ver assets_fuente/sonido/)
+
+
+def _archivo(nombre):
+    for ext in (".ogg", ".wav", ".mp3"):
+        f = ARCHIVOS / (nombre + ext)
+        if f.exists():
+            return f
+    return None
+
+
 class Sonidos:
-    """Carga los sonidos si hay audio; si no, todo es silencio (sirve para los tests)."""
+    """Sonidos reales (CC0) de assets/sonidos; si falta uno, el sintetizado. Sin audio, todo es silencio (tests)."""
 
     def __init__(self, activo=True):
         self.sonidos = {}
         self.mudo = False
-        self.musica = None
+        self.musica = None             # canal de la cumbia sintetizada (respaldo)
+        self.pista = None              # "calle" o "edicion" cuando suena un archivo de música
+        self.volumen_musica = 0.35
         if not activo:
             return
         try:
             import pygame
             if not pygame.mixer.get_init():
-                pygame.mixer.init(SR, -16, 2, 512)
+                pygame.mixer.init(44100, -16, 2, 512)
             canales = pygame.mixer.get_init()[2]
             for nombre, f in [("obturador", obturador), ("pop", pop), ("caja", caja_registradora),
                               ("trombon", trombon_triste), ("bocina", bocina), ("estrellas", estrellitas),
                               ("zumbido", zumbido), ("jingle", jingle), ("cumbia", cumbia)]:
-                self.sonidos[nombre] = self._a_sonido(f(), canales)
+                archivo = _archivo(nombre)
+                self.sonidos[nombre] = pygame.mixer.Sound(str(archivo)) if archivo else self._a_sonido(f(), canales)
         except Exception:                                  # sin tarjeta de sonido: seguimos en silencio
             self.sonidos = {}
 
@@ -143,6 +159,10 @@ class Sonidos:
     def _a_sonido(onda, canales):
         import pygame
         datos = (np.clip(onda, -1, 1) * 32000).astype(np.int16)
+        frec = pygame.mixer.get_init()[0]
+        if frec != SR:                                     # la onda se generó a 22050 Hz
+            idx = np.minimum((np.arange(int(len(datos) * frec / SR)) * SR / frec).astype(int), len(datos) - 1)
+            datos = datos[idx]
         if canales == 2:
             datos = np.column_stack([datos, datos])
         return pygame.sndarray.make_sound(np.ascontiguousarray(datos))
@@ -153,18 +173,44 @@ class Sonidos:
             s.set_volume(volumen)
             s.play()
 
-    def musica_on(self, volumen=0.35):
-        s = self.sonidos.get("cumbia")
-        if s and self.musica is None:
-            s.set_volume(0 if self.mudo else volumen)
-            self.musica = s.play(loops=-1)
+    def musica_on(self, volumen=0.35, pista="calle"):
+        """Música en bucle. Cambia de pista si ya sonaba otra (calle -> edición)."""
+        if not self.sonidos:
+            return
+        self.volumen_musica = volumen
+        archivo = _archivo("musica_" + pista)
+        if archivo is None:                                # respaldo: la cumbia sintetizada
+            s = self.sonidos.get("cumbia")
+            if s and self.musica is None:
+                s.set_volume(0 if self.mudo else volumen)
+                self.musica = s.play(loops=-1)
+            return
+        if self.pista == pista:
+            return
+        import pygame
+        self.musica_off()
+        try:
+            pygame.mixer.music.load(str(archivo))
+            pygame.mixer.music.set_volume(0 if self.mudo else volumen)
+            pygame.mixer.music.play(loops=-1, fade_ms=400)
+            self.pista = pista
+        except Exception:
+            self.pista = None
 
     def musica_off(self):
         if self.musica is not None:
             self.musica.stop()
             self.musica = None
+        if self.pista is not None:
+            import pygame
+            pygame.mixer.music.stop()
+            self.pista = None
 
     def alternar_mudo(self):
         self.mudo = not self.mudo
+        vol = 0 if self.mudo else self.volumen_musica
         if self.musica is not None:
-            self.musica.set_volume(0 if self.mudo else 0.35)
+            self.musica.set_volume(vol)
+        if self.pista is not None:
+            import pygame
+            pygame.mixer.music.set_volume(vol)

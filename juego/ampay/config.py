@@ -53,4 +53,4 @@ UMBRAL_ABURRIDO = 12            # jugosidad por debajo de esto aburre
 MULT_ROBADA = 0.5               # Peluchón y Yiyí ya lo grabaron
 
 # Temas del curso dentro del juego (solo visuales)
-CALIDAD_WHATSAPP = 25           # Sem05: calidad JPEG del primer reenvío (baja en cada reenvío)
+CALIDAD_WHATSAPP = 70           # Sem05: calidad JPEG del primer reenvío (baja 4 en cada reenvío)

@@ -108,7 +108,7 @@ La Señito Valcalcetín, Mario Heart y Susy Diez.
 
 En el mapa también andan **Peluchón y Yiyí** (el programa rival), los **carritos ambulantes**, **Firulais**, un
 **grupito de chicas** (en bikini en la playa) y uno de **musculosos**, y la gente del barrio. Sonidos y música
-generados con numpy.
+CC0 descargados (Kenney, OpenGameArt y BigSoundBank), con los de numpy de respaldo.
 
 ## Temas del curso que usa el juego
 
@@ -134,7 +134,7 @@ En esta rama ya no se usan la ecualización (retoque), la similitud de histogram
 | `ampay/noticias.py` | Titulares por chisme y tono, portadas del diario y la consecuencia del tigre |
 | `ampay/mundo.py` | Simulación del mapa del día: famosos, grupitos, carritos, Firulais, vehículo, Peluchón y Yiyí, la calle que persigue al famoso |
 | `ampay/filtros.py` | Procesamiento de imágenes con numpy: look de tele (grano, barrido, viñeta), tramado de diario, gris |
-| `ampay/sonido.py` | Síntesis de sonido con numpy |
+| `ampay/sonido.py` | Carga los sonidos CC0 de `assets/sonidos/` (los sintetizados con numpy quedan de respaldo) y las dos músicas en bucle |
 | `ampay/sprites.py` | Dibujo procedural del barrio y los personajes (con `--codigo`), carritos, vehículos, perro y luces |
 | `ampay/packs.py` | Arte con los packs descargados: mapas armados con piezas de Kenney y personajes de Szadi (sin modificar) |
 | `ampay/decorados.py` | Decorados por código que no vienen en ningún pack (quiosco, pantalla gigante, sombrillas, árbol...) |

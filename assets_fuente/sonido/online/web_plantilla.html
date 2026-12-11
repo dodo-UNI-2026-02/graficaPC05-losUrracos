@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Elige los sonidos de Ampay TV</title>
+<meta name="description" content="Probador de sonidos y música para un videojuego de chismes en pixel art. Se escucha cada candidato, sacado de Freesound o Pixabay, y se marca un top 3 por cada momento del juego. Al final un botón copia el top elegido como texto. Parece una botonera de efectos de un programa de televisión.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: juguetón, de programa de chismes, pero ordenado: es una herramienta para elegir.
+   IDEA: la botonera de efectos de un programa de TV: botones grandes de play y fichas con medalla 1-2-3.
+   PICTURE: la propia botonera; arriba, el "en vivo" que muestra lo que suena.
+   COLOUR and TYPE: morado de estudio, rosa Ampay y amarillo de medalla; Bungee para títulos, Rubik para el resto.
+   LAYOUT: una columna; chips de momentos arriba; grilla de fichas; barra fija abajo con el top y Copiar. */
+:root{color-scheme:light dark;--bg:light-dark(#fbf4fa,#1a1124);--panel:light-dark(#ffffff,#271a36);--ink:light-dark(#241430,#f3ecf7);
+ --mute:light-dark(#6b5a78,#b9a8c8);--rosa:#ff2e88;--amar:#ffd400;--fs:#ff8a1a;--px:#1fbf7e;--borde:light-dark(#ecdcea,#3a2a4c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;padding-bottom:96px}
+.band{padding:clamp(20px,3.5vw,44px) max(5vw,16px);max-width:1240px;margin:0 auto}
+header{background:linear-gradient(160deg,#2b0f3f,#4a1250 60%,#ff2e88 160%);color:#fff}
+header .band{display:grid;gap:14px}
+.logo{font:400 15px Bungee,sans-serif;display:inline-block;background:var(--rosa);color:var(--amar);padding:4px 10px;border-radius:6px;
+ border:2px solid var(--amar);width:max-content}
+h1{font:400 clamp(30px,5vw,48px)/1.05 Bungee,sans-serif;margin:0;text-wrap:balance}
+header p{margin:0;max-width:68ch;color:#f1dcf4}
+.fila{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+label.nom{display:flex;gap:8px;align-items:center;font-weight:500}
+input{font:16px Rubik,sans-serif;padding:10px 12px;border-radius:8px;border:2px solid #ffffff55;background:#ffffff14;color:#fff;min-height:44px}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--amar);outline-offset:2px}
+.vivo{display:flex;gap:10px;align-items:center;background:#0006;border-radius:10px;padding:10px 12px;min-height:44px}
+.vivo b{color:var(--amar)}.punto{width:10px;height:10px;border-radius:50%;background:#777;flex:none}
+.vivo.on .punto{background:#ff3b3b;box-shadow:0 0 0 4px #ff3b3b44;animation:lat 1s infinite}
+@keyframes lat{50%{opacity:.4}}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--borde)}
+nav .scroll{display:flex;gap:8px;padding:10px max(5vw,16px);max-width:1240px;margin:0 auto}
+nav a{flex:none;text-decoration:none;color:var(--ink);border:2px solid var(--borde);border-radius:999px;padding:7px 12px;font-size:14px;font-weight:500}
+nav a .n{color:var(--rosa);font-weight:700;margin-left:4px}
+.scroll{overflow-x:auto}
+section{scroll-margin-top:64px}
+h2{font:400 clamp(20px,3vw,26px)/1.1 Bungee,sans-serif;margin:8px 0 4px;color:var(--rosa)}
+.cuando{color:var(--mute);margin:0 0 12px}
+h3{font-size:14px;font-weight:700;margin:16px 0 8px;display:flex;gap:8px;align-items:center}
+.sello{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;color:#fff}
+.sello.Freesound{background:var(--fs)}.sello.Pixabay{background:var(--px)}
+.grilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:10px}
+.ficha{background:var(--panel);border:2px solid var(--borde);border-radius:12px;padding:10px;display:grid;grid-template-columns:52px minmax(0,1fr);gap:4px 10px;align-items:center}
+.ficha.sonando{border-color:var(--rosa)}
+.ficha.r1,.ficha.r2,.ficha.r3{border-color:var(--amar);box-shadow:0 0 0 2px var(--amar) inset}
+.play{grid-row:span 2;width:52px;height:52px;border-radius:50%;border:0;background:var(--rosa);color:#fff;cursor:pointer;display:grid;place-items:center}
+.play svg{width:22px;height:22px;fill:currentColor}
+.tit{font-weight:700;overflow-wrap:anywhere;line-height:1.25}
+.meta{font-size:13px;color:var(--mute)}
+.meta a{color:inherit}
+.barra{grid-column:1/-1;height:4px;background:var(--borde);border-radius:2px;overflow:hidden;margin-top:4px}
+.barra i{display:block;height:100%;width:0;background:var(--rosa)}
+.rank{grid-column:1/-1;display:flex;gap:6px;align-items:center;margin-top:4px;font-size:13px;color:var(--mute)}
+.rank button{width:44px;height:36px;border-radius:8px;border:2px solid var(--borde);background:transparent;color:var(--ink);font:700 14px Rubik,sans-serif;cursor:pointer}
+.rank button.on{background:var(--amar);border-color:var(--amar);color:#241430}
+.pie{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#2b0f3f;color:#fff;border-top:3px solid var(--rosa)}
+.pie .band{padding-block:12px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.pie button{font:700 16px Rubik,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:0;cursor:pointer}
+.copiar{background:var(--amar);color:#241430}.ver{background:#ffffff1f;color:#fff}
+dialog{border:0;border-radius:14px;max-width:min(640px,92vw);width:100%;background:var(--panel);color:var(--ink);padding:18px}
+dialog::backdrop{background:#000a}
+textarea{width:100%;min-height:260px;font:14px/1.45 ui-monospace,Consolas,monospace;border-radius:8px;border:2px solid var(--borde);background:var(--bg);color:var(--ink);padding:10px}
+.nota{font-size:13px;color:var(--mute)}
+footer .band{font-size:13px;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){.vivo.on .punto{animation:none}}
+@media(max-width:600px){.pie .band{justify-content:stretch}.pie button{flex:1}}
+</style>
+</head>
+<body>
+<header><div class="band">
+  <span class="logo">AMPAY TV</span>
+  <h1>Elige los sonidos del juego</h1>
+  <p>Escucha los candidatos de cada momento y marca tu top: <b>1</b>, <b>2</b> y <b>3</b>. Todos salen de Freesound (licencia CC0) o de Pixabay (uso libre, sin dar crédito; sin los hechos con IA). Las músicas son vistas previas de 75 segundos.</p>
+  <div class="fila">
+    <label class="nom">Tu nombre <input id="nombre" autocomplete="name" placeholder="Jorly"></label>
+    <div class="vivo" id="vivo"><span class="punto"></span><span id="vivoTxt">Nada sonando</span></div>
+  </div>
+</div></header>
+<nav><div class="scroll" id="chips"></div></nav>
+<main id="lista"></main>
+<footer><div class="band">Cada ficha enlaza a la página original del sonido (autor y licencia). Tus marcas se guardan en este navegador.</div></footer>
+<div class="pie"><div class="band">
+  <span id="cuenta">Elegidos: 0 de 27</span>
+  <span class="fila"><button class="ver" id="ver">Ver mi top</button><button class="copiar" id="copiar">Copiar mi top</button></span>
+</div></div>
+<dialog id="dlg">
+  <h2 style="margin-top:0">Tu top</h2>
+  <p class="nota" id="dlgNota">Copia este texto y mándalo por WhatsApp.</p>
+  <textarea id="txt" readonly></textarea>
+  <div class="fila" style="justify-content:flex-end;margin-top:10px"><button class="copiar" id="copiar2" style="font:700 16px Rubik;min-height:44px;padding:0 18px;border-radius:10px;border:0">Copiar</button><button id="cerrar" style="font:500 16px Rubik;min-height:44px;padding:0 18px;border-radius:10px;border:2px solid var(--borde);background:transparent;color:var(--ink)">Cerrar</button></div>
+</dialog>
+<audio id="aud" preload="none"></audio>
+<script>
+/*DATOS*/
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PLAY='<svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>', PAUSA='<svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
+let top={}; try{top=JSON.parse(localStorage.getItem('ampay_top')||'{}')}catch(e){}
+try{$('#nombre').value=localStorage.getItem('ampay_nombre')||''}catch(e){}
+const guardar=()=>{try{localStorage.setItem('ampay_top',JSON.stringify(top));localStorage.setItem('ampay_nombre',$('#nombre').value)}catch(e){}};
+const porC=Object.fromEntries(SONIDOS.map(s=>[s.c,s]));
+const ficha=s=>`<div class="ficha" data-c="${esc(s.c)}"><button class="play" aria-label="Escuchar ${esc(s.t)}">${PLAY}</button>
+ <span class="tit">${esc(s.t)}</span><span class="meta">${esc(s.u)} · ${s.d} s · <a href="${esc(s.p)}" target="_blank" rel="noopener">ver en ${esc(s.s)}</a></span>
+ <span class="barra"><i></i></span>
+ <span class="rank">Mi top:${[1,2,3].map(n=>`<button data-r="${n}" aria-label="Puesto ${n}">${n}º</button>`).join('')}</span></div>`;
+$('#lista').innerHTML=MOMENTOS.map((m,i)=>{const g=st=>SONIDOS.filter(s=>s.k===m.k&&s.s===st);
+ return `<section class="band" id="${m.k.replace('_','-')}"><h2>${i+1}. ${esc(m.t)}</h2><p class="cuando">${esc(m.d)}</p>
+ ${['Freesound','Pixabay'].map(st=>g(st).length?`<h3><span class="sello ${st}">${st}</span>${st==='Freesound'?'CC0':'licencia de Pixabay'} · ${g(st).length}</h3><div class="grilla">${g(st).map(ficha).join('')}</div>`:'').join('')}</section>`}).join('');
+function pintar(){
+ document.querySelectorAll('.ficha').forEach(f=>{const s=porC[f.dataset.c],r=(top[s.k]||[]).indexOf(s.c)+1;
+  f.classList.remove('r1','r2','r3'); if(r) f.classList.add('r'+r);
+  f.querySelectorAll('.rank button').forEach(b=>b.classList.toggle('on',+b.dataset.r===r))});
+ const n=Object.values(top).reduce((a,v)=>a+v.filter(Boolean).length,0);
+ $('#cuenta').textContent=`Elegidos: ${n} de ${MOMENTOS.length*3}`;
+ $('#chips').innerHTML=MOMENTOS.map((m,i)=>`<a href="#${m.k.replace('_','-')}">${i+1}. ${esc(m.t.split(/[:(]/)[0].trim())}<span class="n">${(top[m.k]||[]).filter(Boolean).length}/3</span></a>`).join('');
+}
+const aud=$('#aud'); let actual=null;
+function parar(){ if(actual){const f=document.querySelector(`.ficha[data-c="${CSS.escape(actual)}"]`); if(f){f.classList.remove('sonando');f.querySelector('.play').innerHTML=PLAY;f.querySelector('.barra i').style.width='0'}} actual=null; $('#vivo').classList.remove('on'); $('#vivoTxt').textContent='Nada sonando'}
+function tocar(c){ const s=porC[c]; if(actual===c){aud.pause();parar();return} aud.pause(); parar(); actual=c; aud.src=s.f;
+ aud.play().then(()=>{const f=document.querySelector(`.ficha[data-c="${CSS.escape(c)}"]`); f.classList.add('sonando'); f.querySelector('.play').innerHTML=PAUSA;
+  $('#vivo').classList.add('on'); $('#vivoTxt').innerHTML='En vivo: <b></b>'; $('#vivoTxt b').textContent=s.t}).catch(()=>{parar(); $('#vivoTxt').textContent='No se pudo reproducir'})}
+aud.addEventListener('ended',parar);
+aud.addEventListener('timeupdate',()=>{if(!actual||!aud.duration)return; const f=document.querySelector(`.ficha[data-c="${CSS.escape(actual)}"] .barra i`); if(f) f.style.width=(100*aud.currentTime/aud.duration)+'%'});
+$('#lista').addEventListener('click',e=>{const f=e.target.closest('.ficha'); if(!f)return; const c=f.dataset.c, s=porC[c];
+ if(e.target.closest('.play')) return tocar(c);
+ const b=e.target.closest('.rank button'); if(!b) return; const r=+b.dataset.r, L=(top[s.k]||[null,null,null]).slice(0,3);
+ while(L.length<3)L.push(null); const ya=L.indexOf(c); if(ya>=0)L[ya]=null; if(ya!==r-1)L[r-1]=c; top[s.k]=L; guardar(); pintar()});
+$('#nombre').addEventListener('input',guardar);
+function texto(){ const nom=$('#nombre').value.trim()||'(sin nombre)'; let t=`Top de sonidos Ampay TV · ${nom}\n`;
+ MOMENTOS.forEach((m,j)=>{const L=(top[m.k]||[]); t+=`\n${j+1}. ${m.t}\n`; [0,1,2].forEach(i=>{const c=L[i]; t+=`  ${i+1}º ${c?`${porC[c].t} (${porC[c].s}, ${porC[c].u}) · ${c}`:'—'}\n`})}); return t}
+function abrir(nota){ $('#txt').value=texto(); $('#dlgNota').textContent=nota; try{$('#dlg').showModal()}catch(e){$('#dlg').setAttribute('open','')} }
+async function copiar(){ try{await navigator.clipboard.writeText(texto()); abrir('¡Copiado! Pégalo en WhatsApp. Si no se copió, selecciona el texto y cópialo a mano.')}catch(e){abrir('Selecciona el texto y cópialo a mano.'); $('#txt').select()} }
+$('#copiar').addEventListener('click',copiar); $('#copiar2').addEventListener('click',copiar);
+$('#ver').addEventListener('click',()=>abrir('Copia este texto y mándalo por WhatsApp.'));
+$('#cerrar').addEventListener('click',()=>{try{$('#dlg').close()}catch(e){$('#dlg').removeAttribute('open')}});
+pintar();
+}
+</script>
+</body>
+</html>

@@ -8,3 +8,7 @@ assets_fuente/terceros/*/extraido/
 # Originales que su licencia no deja redistribuir: solo en local (ver su FUENTE.md)
 assets_fuente/terceros/szadi_npc/*.zip
 assets_fuente/terceros/adarshs_prision/*.rar
+
+# candidatos de sonido bajados para probar (solo los elegidos van a assets_fuente/terceros/)
+assets_fuente/sonido/online/candidatos/
+assets_fuente/sonido/online/web/

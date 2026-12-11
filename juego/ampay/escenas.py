@@ -41,7 +41,19 @@ class Escena:
         return self.clic(e)
 
 
+FONDOS_GIMP = {ROSA: "fondo_rosa", (40, 20, 60): "fondo_morado", (255, 200, 0): "fondo_amarillo",
+               (60, 60, 70): "fondo_gris"}                     # color de base → baldosa hecha en GIMP
+
+
 def fondo_chicha(s, t, c1=ROSA, c2=(255, 90, 160), paso=40):
+    baldosa = packs.gimp(FONDOS_GIMP.get(tuple(c1), ""))
+    if baldosa is not None:                                    # baldosa de GIMP que se desliza igual que las franjas
+        bw, bh = baldosa.get_size()
+        off = int(t * 30) % bw
+        for y in range(0, config.ALTO, bh):
+            for x in range(-bw, config.ANCHO, bw):
+                s.blit(baldosa, (x + off, y))
+        return
     s.fill(c1)
     off = int(t * 30) % paso
     for i in range(-config.ALTO - paso, config.ANCHO + paso, paso):
@@ -95,6 +107,17 @@ class Boton:
     def dibujar(self, s, f, raton, activo=False):
         sobre = self.rect.collidepoint(raton)
         r = self.rect.move(0, -1 if sobre else 0)
+        base = packs.gimp("boton")
+        if base is not None:                                   # botón de GIMP teñido del color del botón
+            pygame.draw.rect(s, TINTA, self.rect.move(2, 2), border_radius=6)
+            img = packs.nueve(base, r.w, r.h, 8)
+            color = self.color if (sobre or activo) else tuple(int(c * 0.7) for c in self.color)
+            img.fill((*color, 255), special_flags=pygame.BLEND_RGBA_MULT)
+            s.blit(img, r)
+            if activo:
+                pygame.draw.rect(s, BLANCO, r, 2, border_radius=6)
+            texto(s, f.media(), self.txt, (r.centerx, r.centery - 7), self.color_txt, centro=True)
+            return
         pygame.draw.rect(s, TINTA, self.rect.move(2, 2), border_radius=6)
         pygame.draw.rect(s, self.color if (sobre or activo) else tuple(int(c * 0.7) for c in self.color), r,
                          border_radius=6)
@@ -187,7 +210,9 @@ class Tutorial(Escena):
         texto(s, self.f.media(), "clic: seguir", (380, 300), BLANCO, centro=True)
         encima = self.SALTAR.collidepoint(self.app.raton)
         caja(s, self.SALTAR, AMARILLO if encima else GRIS, BLANCO, 5, 1)
-        texto(s, self.f.media(), "SALTAR »", self.SALTAR.center, TINTA, centro=True)
+        fuente = self.f.media()
+        texto(s, fuente, "SALTAR »", (self.SALTAR.centerx, self.SALTAR.centery - fuente.get_height() // 2), TINTA,
+              centro=True)
 
 
 # ======================================================================= inicio de cada día
@@ -205,8 +230,8 @@ class InicioDia(Escena):
         if em is not None and self.foto is not None and em.foto is not None and em.foto.tipo == "chisme":
             self.reenvios = {"suave": 2, "picante": 6, "bomba": 10}[em.tono]     # lo exagerado se reenvía más
             img = filtros.reenviar(self.foto, self.reenvios, config.CALIDAD_WHATSAPP)
-            k = 84 / img.get_width()
-            self.wsp = pygame.transform.scale(img, (84, int(img.get_height() * k)))
+            k = config.ZOOMS[0][0] / img.get_width()           # a tamaño real (124 px), como la tomó el urraco
+            self.wsp = pygame.transform.scale(img, (config.ZOOMS[0][0], round(img.get_height() * k)))
         self.elenco = list(p.elenco)
         self.perseguidos = p.perseguidos
         app.son.tocar("jingle", 0.6)
@@ -216,26 +241,26 @@ class InicioDia(Escena):
             self.app.cambiar(Calle(self.app))
 
     def dibujar_whatsapp(self, s, x, y):
-        """Celular con el grupo de las tías: la foto reenviada N veces (artefactos de bloque 8x8 del JPEG)."""
-        caja(s, (x, y, 100, 200), (30, 30, 34), (90, 90, 96), 10, 2)
-        s.fill((230, 222, 210), (x + 6, y + 14, 88, 172))
-        s.fill((30, 110, 90), (x + 6, y + 14, 88, 22))
-        texto(s, self.f.chica(), "Tías del barrio", (x + 10, y + 15), BLANCO)
-        texto(s, self.f.chica(), "37 participantes", (x + 10, y + 25), (190, 230, 210))
-        texto(s, self.f.chica(), "Reenviado", (x + 10, y + 40), (110, 110, 110))
-        texto(s, self.f.chica(), "muchas veces", (x + 10, y + 49), (110, 110, 110))
-        s.fill(BLANCO, (x + 6, y + 60, 88, self.wsp.get_height() + 30))
-        s.blit(self.wsp, (x + 8, y + 62))
-        yy = y + 64 + self.wsp.get_height()
-        texto(s, self.f.chica(), "¡¡pásalo!!", (x + 10, yy), TINTA)
-        texto(s, self.f.chica(), f"x{self.reenvios} reenvíos", (x + 10, yy + 10), ROJO)
+        """Celular con el grupo de las tías: la foto reenviada N veces (cada reenvío la vuelve a comprimir en JPEG)."""
+        w, h = self.wsp.get_width() + 10, self.wsp.get_height() + 128
+        caja(s, (x, y, w, h), (30, 30, 34), (90, 90, 96), 10, 2)
+        s.fill((230, 222, 210), (x + 5, y + 12, w - 10, h - 24))
+        s.fill((30, 110, 90), (x + 5, y + 12, w - 10, 22))
+        texto(s, self.f.chica(), "Tías del barrio", (x + 9, y + 13), BLANCO)
+        texto(s, self.f.chica(), "37 participantes", (x + 9, y + 23), (190, 230, 210))
+        texto(s, self.f.chica(), "Reenviado muchas veces", (x + 9, y + 40), (110, 110, 110))
+        s.fill(BLANCO, (x + 5, y + 52, w - 10, self.wsp.get_height() + 30))
+        s.blit(self.wsp, (x + 5, y + 54))
+        yy = y + 58 + self.wsp.get_height()
+        texto(s, self.f.chica(), "¡¡pásalo!!", (x + 9, yy), TINTA)
+        texto(s, self.f.chica(), f"x{self.reenvios} reenvíos", (x + 9, yy + 10), ROJO)
         calidad = max(5, config.CALIDAD_WHATSAPP - 4 * (self.reenvios - 1))       # igual que filtros.reenviar_arr
-        texto(s, self.f.chica(), f"JPEG calidad {calidad}", (x + 10, y + 172), (90, 90, 90))
+        texto(s, self.f.chica(), f"JPEG calidad {calidad}", (x + 9, y + h - 24), (90, 90, 90))
 
     def dibujar(self, s):
         fondo_chicha(s, self.t, (255, 200, 0), (255, 220, 60))
         p = self.app.partida
-        cx = 130 if self.wsp is not None else 180                    # centro de la columna izquierda
+        cx = 124 if self.wsp is not None else 180                    # centro de la columna izquierda
         dy = 0 if self.tigre else 24                                 # sin tigre hay menos texto: baja un poco
         texto(s, self.f.titulo(46), f"DÍA {p.dia}", (cx, 14 + dy), ROSA, borde=TINTA, centro=True, ancho_borde=3)
         texto(s, self.f.titulo(20), p.mapa.nombre.upper(), (cx, 66 + dy), TINTA, centro=True)
@@ -273,8 +298,6 @@ class InicioDia(Escena):
             texto(s, self.f.titulo(14), f"EL TIGRE: {quien.upper()}", (int(cx - ancho / 2 + 2), y + 4), ROJO)
             parrafo(s, self.f.chica(), self.tigre.consecuencia + " Hoy la calle le grita en la cara.",
                     int(cx - ancho / 2 + 2), y + 24, ancho - 4, BLANCO)
-        if self.wsp is not None:
-            self.dibujar_whatsapp(s, 262, 104)
         if self.portada:
             dibujar_portada(s, self.f, 372, 14, self.portada, self.foto, escala=1)
         else:
@@ -282,6 +305,8 @@ class InicioDia(Escena):
             texto(s, self.f.titulo(30), DIARIO_CERO.upper(), (492, 50), ROJO, borde=TINTA, centro=True)
             parrafo(s, self.f.media(), "Hoy no hay portada... ¡porque todavía no tomaste ninguna foto! Sal a la calle "
                     "y consigue el primer chisme.", 388, 110, 210, TINTA)
+        if self.wsp is not None:                                     # el celular encima del borde del diario
+            self.dibujar_whatsapp(s, 244, (config.ALTO - self.wsp.get_height() - 128) // 2)
         avance = min(1.0, self.t / 0.55)
         valor = self.rating_antes + (p.rating - self.rating_antes) * avance
         barra_rating(s, self.f, recuadro_elenco.x, y_rating, recuadro_elenco.width, p.rating, valor)
@@ -355,6 +380,8 @@ class Calle(Escena):
             self.zoom = (self.zoom + 1) % len(config.ZOOMS)
 
     def boton_canal(self):
+        if packs.gimp("hud_franja") is not None:              # HUD de GIMP: a la derecha de los rollos, centrado
+            return pygame.Rect(356, config.ALTO_CALLE + 22, 62, 24)
         return pygame.Rect(286, config.ALTO_CALLE + 34, 60, 24)
 
     def disparar(self):
@@ -503,8 +530,12 @@ class Calle(Escena):
         p = self.app.partida
         m = self.mundo
         y0 = config.ALTO_CALLE
-        s.fill(TINTA, (0, y0, config.ANCHO, config.ALTO - y0))
-        pygame.draw.line(s, ROSA, (0, y0), (config.ANCHO, y0), 2)
+        franja = packs.gimp("hud_franja")
+        if franja is not None:                                 # franja del HUD hecha en GIMP
+            s.blit(franja, (0, y0))
+        else:
+            s.fill(TINTA, (0, y0, config.ANCHO, config.ALTO - y0))
+            pygame.draw.line(s, ROSA, (0, y0), (config.ANCHO, y0), 2)
         # día y hora
         minutos = int(16 * 60 + m.hora * 540) % (24 * 60)
         texto(s, self.f.media(), f"DÍA {p.dia}/{config.DIAS}", (8, y0 + 6), BLANCO)
@@ -528,6 +559,10 @@ class Calle(Escena):
         texto(s, self.f.chica(), "ROLLO", (x, y0 + 4), BLANCO)
         for i in range(config.FOTOS_POR_DIA):
             libre = i >= len(self.fotos)
+            icono = packs.gimp("rollo_libre" if libre else "rollo_usado")
+            if icono is not None:                              # rollos de GIMP, centrados en la franja
+                s.blit(icono, (x + i * 21, y0 + (config.ALTO - y0 - icono.get_height()) // 2 + 4))
+                continue
             s.fill(AMARILLO if libre else (70, 60, 80), (x + i * 14, y0 + 16, 11, 15))
             pygame.draw.rect(s, BLANCO, (x + i * 14, y0 + 16, 11, 15), 1)
         if self.fotos:
@@ -540,11 +575,15 @@ class Calle(Escena):
             caja(s, r, col, BLANCO, 4, 2)
             texto(s, self.f.chica(), "¡AL CANAL!", (r.centerx, r.y + 6), TINTA, centro=True)
         # denuncias
-        x = 372
+        x = 432 if packs.gimp("hud_franja") is not None else 372
         texto(s, self.f.chica(), "DENUNCIAS", (x, y0 + 4), BLANCO)
         for i in range(config.MAX_DENUNCIAS):
             c = ROJO if i < p.denuncias else (70, 60, 80)
             xx = x + i * 30
+            icono = packs.gimp("carta_on" if i < p.denuncias else "carta_off")
+            if icono is not None:                              # carta notarial hecha en GIMP
+                s.blit(icono, (xx, y0 + 16))
+                continue
             s.fill(c, (xx, y0 + 16, 22, 28))                      # cartas notariales
             pygame.draw.rect(s, BLANCO, (xx, y0 + 16, 22, 28), 1)
             for k in range(4):
@@ -588,7 +627,7 @@ class Edicion(Escena):
         self.botones_tono = {t: pygame.Rect(24, 258 + i * 32, 404, 28) for i, t in enumerate(config.TONOS)}
         self.boton_aire = Boton((440, 300, 176, 40), "¡AL AIRE!", ROJO, BLANCO)
         self.miniaturas = [self._mini(img) for _, img in fotos]
-        self.app.son.musica_off()
+        self.app.son.musica_on(0.3, "edicion")                  # música propia de la sala de edición
 
     def _mini(self, img):
         w, h = img.get_size()
@@ -712,6 +751,7 @@ class AlAire(Escena):
         self.i_reaccion = 0
         self.sono_rating = False
         self.sono_denuncia = False
+        app.son.musica_off()                                     # al aire: se calla la música de la edición
         app.son.tocar("jingle")
         g = emision.ganancia
         if g >= 6:

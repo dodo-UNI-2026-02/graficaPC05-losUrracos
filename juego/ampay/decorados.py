@@ -74,10 +74,18 @@ def olas(s, y=276):
 
 
 def arbol_navidad(s):
+    from . import packs                                         # aquí para no crear un ciclo de imports
+    if packs.activo() and packs.ARBOL_NAVIDAD.exists():         # el árbol animado de Karsiori va en dibujar_luces
+        _regalos(s)
+        return
     for i, (w, y) in enumerate(((60, 236), (46, 220), (32, 204), (18, 190))):
         pygame.draw.polygon(s, (30, 110 + i * 10, 50), [(300 - w // 2, y + 18), (300 + w // 2, y + 18), (300, y - 4)])
     s.fill((100, 60, 30), (296, 254, 8, 8))
     pygame.draw.polygon(s, AMARILLO, [(300, 178), (303, 185), (297, 185)])
+    _regalos(s)
+
+
+def _regalos(s):
     for gx, gy, col in ((280, 250, ROSA), (318, 248, CIAN), (290, 268, AMARILLO), (312, 270, ROJO)):  # regalos
         s.fill(col, (gx, gy + 6, 10, 8))
         s.fill(BLANCO, (gx + 4, gy + 6, 2, 8))

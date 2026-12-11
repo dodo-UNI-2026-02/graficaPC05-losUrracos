@@ -1,0 +1,83 @@
+musica_calle|255782|xlizarraga|244429__milton__army-band-1_mono.wav|8.5|https://cdn.freesound.org/previews/255/255782_1749294-hq.mp3
+musica_calle|76136|memz|guitar.mp3|6.4|https://cdn.freesound.org/previews/76/76136_819355-hq.mp3
+musica_calle|177422|c0mp0s3r|Reggaeton groove (105 bpm - 4 bars).wav|9.1|https://cdn.freesound.org/previews/177/177422_2326737-hq.mp3
+musica_calle|241942|deleted_user_2906614|Rhumba House|7.5|https://cdn.freesound.org/previews/241/241942_2906614-hq.mp3
+musica_calle|472469|brunoboselli|Guiro|15.5|https://cdn.freesound.org/previews/472/472469_300738-hq.mp3
+musica_calle|95081|daatg|90S.wav|8.1|https://cdn.freesound.org/previews/95/95081_984769-hq.mp3
+musica_calle|139980|Mxsmanic|Passing crowd in Latin Quarter of Paris|61.7|https://cdn.freesound.org/previews/139/139980_630368-hq.mp3
+musica_calle|164023|.Andre_Onate|Perc loop 01 Latined.wav|9.1|https://cdn.freesound.org/previews/164/164023_2448533-hq.mp3
+musica_calle|443454|Pax11|Dminor (90bpm).mp3|107.5|https://cdn.freesound.org/previews/443/443454_907272-hq.mp3
+musica_calle|660574|Dpath|Latin Soul Acid Guitar - 96bpm.mp3|45.1|https://cdn.freesound.org/previews/660/660574_11698492-hq.mp3
+musica_edicion|395037|Kodack|simple relaxing guitar loop|48.5|https://cdn.freesound.org/previews/395/395037_2276808-hq.mp3
+musica_edicion|372069|SwagMasterLord|80's Old School Rap Drum Loop|10.7|https://cdn.freesound.org/previews/372/372069_6824002-hq.mp3
+musica_edicion|203932|aptbr|lofi guitar|12.0|https://cdn.freesound.org/previews/203/203932_3783190-hq.mp3
+musica_edicion|587897|Seth_Makes_Sounds|lofi.wav|24.0|https://cdn.freesound.org/previews/587/587897_13228046-hq.mp3
+musica_edicion|629178|holizna|Simple Lofi Vinyl E-Piano Loop 95 BPM.wav|10.1|https://cdn.freesound.org/previews/629/629178_12574855-hq.mp3
+musica_edicion|520554|deleted_user_11009121|lofi loop 9|10.7|https://cdn.freesound.org/previews/520/520554_11009121-hq.mp3
+musica_edicion|621178|holizna|80 BPM Lofi Melody Loop.wav|12.0|https://cdn.freesound.org/previews/621/621178_12574855-hq.mp3
+musica_edicion|507814|deleted_user_11009121|ambient song thing|56.0|https://cdn.freesound.org/previews/507/507814_11009121-hq.mp3
+musica_edicion|458086|Doctor_Dreamchip|2018-11-15|83.5|https://cdn.freesound.org/previews/458/458086_8462944-hq.mp3
+musica_edicion|416070|onderwish|Blade Runner Ambient|113.5|https://cdn.freesound.org/previews/416/416070_2694940-hq.mp3
+obturador|232130|Werra|Vintage Camera Flash Powder and Shutter|2.8|https://cdn.freesound.org/previews/232/232130_525427-hq.mp3
+obturador|431588|pooky1|iPhone Camera Capture.wav|0.6|https://cdn.freesound.org/previews/431/431588_2339776-hq.mp3
+obturador|353044|montclairguy|Camera shutter and flash combined|3.0|https://cdn.freesound.org/previews/353/353044_5222728-hq.mp3
+obturador|157812|akonze|DSLR Camera Click|4.2|https://cdn.freesound.org/previews/157/157812_96299-hq.mp3
+obturador|485711|applesandpears50|Camera Shutter.m4a|3.0|https://cdn.freesound.org/previews/485/485711_3462799-hq.mp3
+obturador|170229|roachpowder|Camera Shutter|0.3|https://cdn.freesound.org/previews/170/170229_3133582-hq.mp3
+obturador|61059|xef6|350d shutter.wav|0.5|https://cdn.freesound.org/previews/61/61059_607076-hq.mp3
+obturador|376205|jdaniel1999|Camera shutter.wav|2.4|https://cdn.freesound.org/previews/376/376205_3123844-hq.mp3
+obturador|455511|Rvgerxini|iOS Camera flash|0.5|https://cdn.freesound.org/previews/455/455511_9453283-hq.mp3
+obturador|238958|qubodup|DSLR Camera Shots|2.4|https://cdn.freesound.org/previews/238/238958_71257-hq.mp3
+pop|320181|dland|hint.wav|0.3|https://cdn.freesound.org/previews/320/320181_274531-hq.mp3
+pop|256116|kwahmah_02|Click.wav|0.0|https://cdn.freesound.org/previews/256/256116_4486188-hq.mp3
+pop|54405|KorgMS2000B|Button Click.wav|0.0|https://cdn.freesound.org/previews/54/54405_497386-hq.mp3
+pop|342200|Christopherderp|Videogame Menu BUTTON CLICK|0.1|https://cdn.freesound.org/previews/342/342200_3908740-hq.mp3
+pop|146721|Leszek_Szary|menu click|0.1|https://cdn.freesound.org/previews/146/146721_2437358-hq.mp3
+pop|448394|LordForklift|Fuze Switch Flick|1.3|https://cdn.freesound.org/previews/448/448394_2294740-hq.mp3
+pop|249300|suntemple|Access Denied|0.2|https://cdn.freesound.org/previews/249/249300_4404552-hq.mp3
+pop|146718|Leszek_Szary|button|0.1|https://cdn.freesound.org/previews/146/146718_2437358-hq.mp3
+pop|534104|pbimal|mouse-click-double-00.flac|0.5|https://cdn.freesound.org/previews/534/534104_11830391-hq.mp3
+pop|253168|suntemple|SFX UI Button Click|0.2|https://cdn.freesound.org/previews/253/253168_4404552-hq.mp3
+zumbido|493163|Breviceps|Buzzer sounds (Wrong answer / Error)|2.8|https://cdn.freesound.org/previews/493/493163_9159316-hq.mp3
+zumbido|419023|Jacco18|acess denied buzz|0.3|https://cdn.freesound.org/previews/419/419023_215268-hq.mp3
+zumbido|700641|Producing_RayLite|Incorrect Buzzer|0.6|https://cdn.freesound.org/previews/700/700641_12713722-hq.mp3
+zumbido|325113|fisch12345|error|3.5|https://cdn.freesound.org/previews/325/325113_3246658-hq.mp3
+zumbido|844147|Mihacappy|sfx_wrong_generic.wav|0.8|https://cdn.freesound.org/previews/844/844147_10594370-hq.mp3
+zumbido|530480|Rickplayer|Notification Sound|0.2|https://cdn.freesound.org/previews/530/530480_2532248-hq.mp3
+zumbido|407466|Loyalty_Freak_Music|buzzer.mp3|0.5|https://cdn.freesound.org/previews/407/407466_7947620-hq.mp3
+zumbido|531701|Rickplayer|Buzzer|1.0|https://cdn.freesound.org/previews/531/531701_2532248-hq.mp3
+zumbido|817703|chungus43A|[200th sound] Lenovo desktop RAM error beep|3.5|https://cdn.freesound.org/previews/817/817703_12024110-hq.mp3
+zumbido|530482|Rickplayer|Notification sound 2|0.3|https://cdn.freesound.org/previews/530/530482_2532248-hq.mp3
+caja|209578|Zott820|Cash Register Purchase|2.8|https://cdn.freesound.org/previews/209/209578_2558531-hq.mp3
+caja|184438|CapsLok|Cash Register Fake.wav|2.2|https://cdn.freesound.org/previews/184/184438_850742-hq.mp3
+caja|351304|deleted_user_96253|Cha Ching.wav|3.5|https://cdn.freesound.org/previews/351/351304_96253-hq.mp3
+caja|144418|zerolagtime|Store Scanner Beep|1.2|https://cdn.freesound.org/previews/144/144418_62484-hq.mp3
+caja|250104|phatcorns|Computer Beep|0.2|https://cdn.freesound.org/previews/250/250104_2772007-hq.mp3
+caja|94120|BMacZero|Mechanical1.wav|0.9|https://cdn.freesound.org/previews/94/94120_1554918-hq.mp3
+caja|202531|kalisemorrison|cash drawer and receipt.wav|2.3|https://cdn.freesound.org/previews/202/202531_3770352-hq.mp3
+caja|132169|angelak_m|cha ching 1.wav|3.3|https://cdn.freesound.org/previews/132/132169_2165647-hq.mp3
+trombon|175409|kirbydx|wah wah sad trombone.wav|5.2|https://cdn.freesound.org/previews/175/175409_1326576-hq.mp3
+trombon|362206|TaranP|horn_fail_wahwah_1.wav|4.3|https://cdn.freesound.org/previews/362/362206_6629901-hq.mp3
+trombon|335906|LittleRainySeasons|Fail.mp3|2.2|https://cdn.freesound.org/previews/335/335906_5865517-hq.mp3
+trombon|242208|Wagna|failfare.mp3|3.1|https://cdn.freesound.org/previews/242/242208_3271346-hq.mp3
+trombon|835112|YoshikaMiyafuji|Fail Sound (Wa-Wa-Wah, with Staccato)|2.0|https://cdn.freesound.org/previews/835/835112_10919444-hq.mp3
+trombon|449070|ricniclas|Sad Trumpet.wav|2.0|https://cdn.freesound.org/previews/449/449070_9215381-hq.mp3
+bocina|182474|keweldog|car horn.wav|4.3|https://cdn.freesound.org/previews/182/182474_3153523-hq.mp3
+bocina|434878|MicktheMicGuy|Car Honking|0.9|https://cdn.freesound.org/previews/434/434878_3388578-hq.mp3
+bocina|461679|15HPanska_Ruttner_Jan|05 Horn.wav|3.5|https://cdn.freesound.org/previews/461/461679_9679617-hq.mp3
+bocina|170243|BeatsbyCasper|Car Horn.wav|0.4|https://cdn.freesound.org/previews/170/170243_3147538-hq.mp3
+bocina|423990|AmishRob|Car horn beep beep two beeps honk honk|0.7|https://cdn.freesound.org/previews/423/423990_4023430-hq.mp3
+bocina|32417|KRAFTWERK2K1|car_horn.wav|0.9|https://cdn.freesound.org/previews/32/32417_276701-hq.mp3
+bocina|349922|DeVern|Car Horn Honk.wav|3.2|https://cdn.freesound.org/previews/349/349922_2866779-hq.mp3
+bocina|54086|guitarguy1985|horn.wav|4.6|https://cdn.freesound.org/previews/54/54086_533680-hq.mp3
+bocina|635681|LaurenPonder|BusHorn_LAURENPOND.wav|4.5|https://cdn.freesound.org/previews/635/635681_5685306-hq.mp3
+jingle|156060|Thejack288|jingle breaking news radio.wav|3.4|https://cdn.freesound.org/previews/156/156060_2583807-hq.mp3
+jingle|273159|plasterbrain|Podcast Jingle|6.0|https://cdn.freesound.org/previews/273/273159_4284968-hq.mp3
+jingle|162482|Kastenfrosch|achievement.mp3|5.8|https://cdn.freesound.org/previews/162/162482_311243-hq.mp3
+jingle|670625|code_box|Mini News Jingle|5.3|https://cdn.freesound.org/previews/670/670625_10962806-hq.mp3
+jingle|827121|xkeril|Minimalist news transition|4.6|https://cdn.freesound.org/previews/827/827121_13504080-hq.mp3
+jingle|682482|avreference|Logo tg|5.7|https://cdn.freesound.org/previews/682/682482_9243191-hq.mp3
+jingle|453392|Breviceps|Mystery Jingle|2.9|https://cdn.freesound.org/previews/453/453392_9159316-hq.mp3
+jingle|607207|Fupicat|Congrats|2.3|https://cdn.freesound.org/previews/607/607207_7724198-hq.mp3
+jingle|521645|Fupicat|WinFantasia.wav|3.8|https://cdn.freesound.org/previews/521/521645_7724198-hq.mp3
+jingle|527650|Fupicat|WinSquare.wav|3.8|https://cdn.freesound.org/previews/527/527650_7724198-hq.mp3

@@ -11,6 +11,10 @@ assets_fuente/
 │   ├── FUENTE.md                enlace, fecha, huella SHA-256, qué trae y para qué nos sirve
 │   └── extraido/                el pack descomprimido para mirarlo (fuera de git)
 ├── piskel/jorly/                lo que hizo Jorly en Piskel (zips originales y PNG: Magoly, Focacha, Cristian, Cheila)
+├── gimp/
+│   ├── interfaz/                .xcf con capas y PNG de la interfaz (logo, fondos, HUD, botón, letreros del mapa)
+│   ├── evidencias/              láminas con cada capa exportada por GIMP
+│   └── scripts/                 interfaz.py (corre dentro de GIMP), hacer_interfaz.py, laminas_gimp.py, capturas_gimp.ps1
 └── aseprite/
     ├── famosos/ magoly/ vehiculos/ carritos/   .aseprite (capa «1 base» + capa «2 retoque») y PNG base/resultado
     ├── evidencias/              láminas con las capas, el resultado y la paleta de cada .aseprite
@@ -26,6 +30,9 @@ python assets_fuente/aseprite/scripts/objetos.py        # combis, carretillas y 
 python assets_fuente/aseprite/scripts/armar_aseprite.py # .aseprite con capas (usa Aseprite por línea de comandos)
 python assets_fuente/aseprite/scripts/laminas.py        # láminas de evidencia
 powershell -File assets_fuente/aseprite/scripts/capturas_aseprite.ps1   # capturas de la ventana de Aseprite
+python assets_fuente/gimp/scripts/hacer_interfaz.py     # interfaz en GIMP 3 (D:\GIMP) y copia al juego
+python assets_fuente/gimp/scripts/laminas_gimp.py       # láminas de evidencia de la interfaz
+powershell -File assets_fuente/gimp/scripts/capturas_gimp.ps1           # capturas de la ventana de GIMP
 ```
 
 Cada script copia su resultado a `juego/assets/aseprite/`.
@@ -41,6 +48,17 @@ Cada script copia su resultado a `juego/assets/aseprite/`.
 | `kenney_roguelike_indoors/` | Roguelike Indoors | CC0 | Sí | No |
 | `adarshs_prision/` | 2D Pixel Prison Game Assets | Gratis, sin redistribuir | **No** | No |
 | `shepardskin_perro/` | Dog Sprites | CC0 | Sí | No |
+| `karsiori_arboles_navidad/` | FREE Pixel Art Christmas Trees Pack – Animated | CC0 | Sí | Sí (árbol de la plaza en Nochebuena) |
+| `kenney_interface_sounds/` | Interface Sounds | CC0 | Sí | Sí (clic y error) |
+| `kenney_music_jingles/` | Music Jingles | CC0 | Sí | Sí (jingle del día y el «sale mal») |
+| `oga_retro_synth_sfx/` | 50 CC0 retro / synth SFX | CC0 | Sí | No (candidatos) |
+| `oga_camara/` | Camera y CameraShudder | CC0 | Sí | Sí (obturador) |
+| `oga_compra/` | Purchasing Sound Effect | CC0 | Sí | Sí (sube el rating) |
+| `oga_musica/` | Tropical Loop, Funky House y 028 | CC0 | Sí | Sí (música de la calle y de la edición) |
+| `bigsoundbank_bocina/` | Horn #3 | CC0 | Sí | Sí (bocina de la combi) |
+
+**Sonidos:** `sonido/armar_sonidos.py` copia al juego los elegidos (diccionario `ELEGIDOS`) y
+`sonido/armar_probador.py` arma `sonido/probador.html` para escuchar todos los candidatos y comparar.
 
 Pendiente para el final, solo si hace falta: **Pocket Beach** (sebbyspoons, 2,24 USD) para la playa.
 

@@ -22,10 +22,10 @@ Cada pack, con su licencia, está en `juego/assets/packs/CREDITOS.md`. Lo que tr
 | Fondos de los mapas | 6 | 6 | 3 en parte (Kenney) | 0 | Pack + decorados por código |
 | Efectos en la calle | 6 | 6 | 0 | 0 | Código |
 | Magoly | 4 | 2 | 0 | 4 (base de Jorly en Piskel + lentes y bocas) | Aseprite |
-| Interfaz | 23 | 23 | 0 | 0 | Código |
+| Interfaz | 37 | 37 | 0 | 25 piezas en GIMP (logo, 4 fondos, HUD, botón, 14 letreros) | GIMP + código (textos y barras) |
 | Finales | 9 | 9 | 5 en parte (Kenney y prisión) | urraco con cámara y urraco contratado | Pack + Aseprite + código (discoteca, Tambito, carta, textos), más el video de Jorly |
 | **Imágenes** | **94** | **92** | **46** | **19** | |
-| Sonido | 9 | 8 | 0 | 0 | Sintetizado por código, más el audio del zip de Jorly |
+| Sonido | 10 | 10 | 9 | 0 | Sonidos y músicas CC0 descargados (Kenney, OpenGameArt, BigSoundBank), más el audio del zip de Jorly |
 | Fuentes | 3 | | | | Las del sistema (Impact, Arial Bold, Consolas Bold) |
 
 ## 1. Personajes de la calle (39 hojas)
@@ -83,7 +83,7 @@ Qué sale del pack y qué sigue por código en cada mapa:
 |---|---|---|
 | Barrio | Techos, fachadas de ladrillo, ventanas, puerta del hotel, vitrina y toldo de la disco, veredas, pista con línea y cruce peatonal, cancha con reja, plaza de pasto, pileta, árboles, bancas y cajas de la cevichería | Letreros, torres de luz del estadio, quiosco de diarios, pantalla gigante, toldo rojo y platos de la cevichería |
 | Playa | Fachadas del club, la Sunset y el condominio, veredas, árboles (no hay palmeras), mar con borde | **Arena:** el pack no trae; se usan sus losetas beige, que parecen piso. También las olas, canillita, sombrillas, toallas, pantalla gigante y letreros |
-| Nochebuena | Fachadas del hostal y el chifa, galería con vitrinas, veredas, pista y plaza de piedra | Quiosco navideño, árbol de Navidad, feria de panetones, guirnaldas, pantalla y letreros |
+| Nochebuena | Fachadas del hostal y el chifa, galería con vitrinas, veredas, pista y plaza de piedra | Quiosco navideño, feria de panetones, guirnaldas, pantalla y regalos (el árbol de Navidad animado es de Karsiori, CC0; los letreros, de GIMP) |
 
 Solo hay 2 colores de ladrillo (rojo y naranja). Por eso los locales se parecen entre mapas.
 
@@ -102,21 +102,28 @@ Solo hay 2 colores de ladrillo (rojo y naranja). Por eso los locales se parecen 
 |---|---|---|---|---|---|
 | Retrato: normal, entreabierta, hablando y «o» | 4 | ✔ (2) | — | ✔ base de Jorly (Piskel) + lentes de sol de diva y 4 bocas (`magoly/magoly.aseprite`, un cuadro por boca) | Aseprite. La boca cambia por sílabas con pausas (`sprites.boca_magoly`) |
 
-## 6. Interfaz (23)
+## 6. Interfaz (37, con los letreros del mapa)
 
-Se queda dibujada por código (decisión del 2026-12-10): el fondo rayado y la interfaz actual funcionan bien, y si se
-rehacen muchas veces pierden calidad. Si se pule, se hace en Aseprite o en el mismo código, sin IA ni packs.
+Desde el 10/12 la interfaz se hace en **GIMP 3** (instalado en `D:\GIMP`). Cada pieza es un `.xcf` con sus capas en
+`assets_fuente/gimp/interfaz/` y su PNG en `juego/assets/gimp/`. Los textos y números que cambian (rating, hora,
+riesgo, nombres) siguen por código encima de las piezas. Si falta un PNG, esa pieza se dibuja por código como antes.
 
-| Asset | Cant. | Código | Pack descargado | Aseprite | Usa hoy |
-|---|---|---|---|---|---|
-| Logo AMPAY TV | 1 | ✔ | — | | Código |
-| Fondo rayado chicha (rosa, morado, amarillo) | 3 | ✔ | — | | Código |
-| Cabeceras de diarios | 3 | ✔ | — | | Código |
-| Celular de WhatsApp | 1 | ✔ | — | | Código |
-| Set de TV (marco, sello, cintillo) | 3 | ✔ | — | | Código |
-| HUD de la calle | 7 | ✔ | — | | Código |
-| Botones | 3 | ✔ | — | | Código |
-| Paneles | 2 | ✔ | — | | Código |
+| Asset | Cant. | Código | GIMP | Usa hoy |
+|---|---|---|---|---|
+| Logo AMPAY TV | 1 | ✔ | ✔ `logo.xcf` (sombra, placa con degradado, borde, brillo, letras Impact con contorno, TV, destello) | GIMP |
+| Fondo rayado chicha (rosa, morado, amarillo, gris) | 4 | ✔ | ✔ `fondo_*.xcf`: baldosa de 80×80 con base y franjas (sin punteado) | GIMP |
+| HUD de la calle: franja, rollo y cartas notariales | 5 | ✔ | ✔ `hud_franja.xcf` (base, separadores, línea rosa sin difuminado), `rollo_libre/usado.xcf` (16×24, centrados), `carta_on/off.xcf` | GIMP (los textos y barras, por código). Con el HUD de GIMP, «¡AL CANAL!» va a la derecha de los rollos |
+| Letreros de los negocios del mapa | 14 | ✔ | ✔ 6 de neón (`letrero_hotel`, `disco`, `club`, `sunset`, `hostal`, `chifa`: placa metálica, halo suave, contorno oscuro para que se lean y un `_luz.png` que se prende y titila de noche) y 8 pintados (`letrero_estadio`, `diarios`, `pulpo`, `brisas`, `canillita`, `gamarrita`, `navidad`, `panetones`) | GIMP |
+| Botones | 3 | ✔ | ✔ `boton.xcf`: un botón claro con relieve que el juego tiñe del color de cada botón | GIMP |
+| Cabeceras de diarios | 3 | ✔ | | Código |
+| Celular de WhatsApp | 1 | ✔ | | Código |
+| Set de TV (marco, sello, cintillo) | 3 | ✔ | | Código |
+| Paneles | 2 | ✔ | | Código |
+| Barras del HUD (rating, riesgo, avance del día) | 3 | ✔ | | Código (cambian a cada rato) |
+
+Evidencia: `assets_fuente/gimp/evidencias/lamina_*.png` (cada capa exportada por GIMP y el resultado). Para rehacer:
+`python assets_fuente/gimp/scripts/hacer_interfaz.py` y luego `laminas_gimp.py`. Las capturas de la ventana de GIMP
+salen con `powershell -File assets_fuente/gimp/scripts/capturas_gimp.ps1`.
 
 ## 7. Finales (9)
 
@@ -133,12 +140,13 @@ el logo de la urraca en la espalda. Los extras de la calle pueden tomar el Male4
 En la carceleta no hay cama: hay una sola reja hecha con la puerta `celldoor2` angostada (barrotes finos) y una
 sola cerradura a la derecha.
 
-## 8. Sonido (9) y 9. Fuentes (3)
+## 8. Sonido (10) y 9. Fuentes (3)
 
 | Asset | Cant. | Código | Descargado | Aseprite | Usa hoy |
 |---|---|---|---|---|---|
-| Efectos | 7 | ✔ (sintetizados en `sonido.py`) | — | (no aplica) | Código |
-| Música de fondo | 1 | ✔ | — | (no aplica) | Código |
+| Efectos | 7 | ✔ | obturador, clic, error, monedas, jingle de saxo, bocina y jingle de steel | (no aplica) | Descargados, CC0 (`assets_fuente/sonido/armar_sonidos.py`; los sintetizados de `sonido.py` quedan de respaldo) |
+| Música de fondo (portada y calle) | 1 | ✔ | Tropical Loop (wipics) | (no aplica) | Descargada, CC0 |
+| Música de la sala de edición | 1 | ✔ | Funky House (Of Far Different Nature) | (no aplica) | Descargada, CC0 |
 | Audio de la carceleta | 1 | — | Zip de Jorly | (no aplica) | Zip de Jorly |
 | Fuentes | 3 | — | Las del sistema | (no aplica) | `C:/Windows/Fonts` (pendiente: fuentes libres en `assets/fuentes/`) |
 

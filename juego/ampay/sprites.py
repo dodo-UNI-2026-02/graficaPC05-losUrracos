@@ -239,6 +239,43 @@ LETREROS = {
                 ("CHIFA DRAGÓN FELIZ", (320, 44), AMARILLO, (120, 10, 10))],
 }
 PANTALLAS = {"barrio": (349, 209), "playa": (349, 197), "navidad": (349, 209)}
+NEON_GIMP = {"HOTEL PASIÓN": "letrero_hotel", "DISCO LA CUMBIA": "letrero_disco", "CLUB LOS PITUCOS": "letrero_club",
+             "SUNSET": "letrero_sunset", "HOSTAL NOCHE BUENA": "letrero_hostal", "CHIFA DRAGÓN FELIZ": "letrero_chifa"}
+# carteles pintados en GIMP: (archivo, esquina de arriba a la izquierda del texto, ancho máximo)
+PLACAS_GIMP = {
+    "barrio": [("letrero_estadio", (474, 8), 130), ("letrero_diarios", (24, 223), 176), ("letrero_pulpo", (514, 286), 90)],
+    "playa": [("letrero_brisas", (506, 8), 90), ("letrero_canillita", (52, 225), 80)],
+    "navidad": [("letrero_gamarrita", (508, 12), 90), ("letrero_navidad", (36, 270), 110),
+                ("letrero_panetones", (514, 264), 90)],
+}
+
+
+Y_TECHO = 16                                                   # centro de la franja gris de los techos
+
+
+def _placa_gimp(nombre, ancho_max):
+    img = packs.gimp(nombre)
+    if img is not None and img.get_width() > ancho_max:
+        img = pygame.transform.smoothscale(img, (ancho_max, round(img.get_height() * ancho_max / img.get_width())))
+    return img
+
+
+def _letreros_gimp(surf, noche, parpadeo, mapa):
+    """Letreros hechos en GIMP; de noche se prende el resplandor de los de neón. False si no están."""
+    if packs.gimp("letrero_hotel") is None:
+        return False
+    for s, (cx, y), _, _ in LETREROS[mapa]:
+        img = packs.gimp(NEON_GIMP[s])
+        x0, y0 = cx - img.get_width() // 2, Y_TECHO - img.get_height() // 2   # en el techo, sin tapar ventanas
+        surf.blit(img, (x0, y0))
+        if noche > 0.3:
+            luz = packs.gimp(NEON_GIMP[s] + "_luz").copy()
+            luz.set_alpha(int(120 * noche * parpadeo))       # suave: que el halo no tape las letras
+            surf.blit(luz, (x0, y0))
+    for nombre, (x, y), ancho in PLACAS_GIMP[mapa]:
+        img = _placa_gimp(nombre, ancho)
+        surf.blit(img, (x - 4, y - 3))
+    return True
 
 
 def dibujar_luces(surf, noche, t, f, mapa="barrio"):
@@ -266,12 +303,18 @@ def dibujar_luces(surf, noche, t, f, mapa="barrio"):
             y = 112 + int(6 * math.sin(x / 40))
             if (x // 8 + int(t * 3)) % 4:
                 surf.fill(cols[(x // 8) % 4], (x, y, 2, 2))
+        arbol = packs.arbol_navidad(t)
+        if arbol is not None:                                     # árbol de Karsiori con sus propias luces
+            surf.blit(arbol, (300 - arbol.get_width() // 2, 262 - arbol.get_height()))
         rnd = random.Random(5)
-        for _ in range(16):
+        for _ in range(16 if arbol is None else 0):
             lx, ly = rnd.randrange(274, 326), rnd.randrange(196, 252)
             if abs(lx - 300) < (ly - 186) * 0.5 and (rnd.random() + t * 2) % 1 > 0.3:
                 surf.fill(cols[rnd.randrange(4)], (lx, ly, 2, 2))
     parpadeo = 0.75 + 0.25 * math.sin(t * 9) if noche > 0.3 else 1
+    if _letreros_gimp(surf, noche, parpadeo, mapa):
+        texto(surf, f.chica(), "AMPAY TV", (px + 2, py + 4), ROSA)
+        return
     for s, (cx, y), col, fondo in LETREROS[mapa]:
         img = f.media().render(s, True, col)
         w = img.get_width()
@@ -746,6 +789,13 @@ def burbuja(s, f, x, y, txt, color_texto=TINTA, fondo=BLANCO):
 
 def logo(s, f, x, y, tam=22, t=0.0):
     w = f.titulo(tam).size("AMPAY")[0]
+    img = packs.gimp("logo")
+    if img is not None:                                        # logo hecho en GIMP, del mismo tamaño que la placa
+        alto = int(tam * 1.75) + 8
+        img = pygame.transform.smoothscale(img, (int(img.get_width() * alto / img.get_height()), alto))
+        dy = int(math.sin(t * 3) * 2)
+        s.blit(img, (x - 8 + (w + 16 - img.get_width()) // 2, y - 6 + dy))
+        return
     pygame.draw.rect(s, ROSA, (x - 8, y - 2, w + 16, int(tam * 1.75)), border_radius=6)
     pygame.draw.rect(s, AMARILLO, (x - 8, y - 2, w + 16, int(tam * 1.75)), 2, border_radius=6)
     for i, letra in enumerate("AMPAY"):
