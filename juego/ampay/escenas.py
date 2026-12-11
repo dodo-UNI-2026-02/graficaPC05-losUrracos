@@ -1087,7 +1087,8 @@ def _discoteca(s, f, t, cx):
     for i in range(7):                                           # alfombra roja
         s.fill((200, 30, 50), (cx - 18 - i, 192 - 0 + i // 2, 36 + 2 * i, 1))
     if packs.activo():                                           # la pareja que sale (el próximo ampay)
-        packs.dibujar(s, ("Female2", 2), cx - 6, 192, (1, 0.3), t * 4, True, 0)
+        cheila = packs.hoja_propia("cheila") or packs.PREFERIDO["cheila"]     # Cheila Riojas, la más llamativa
+        packs.dibujar(s, cheila, cx - 6, 192, (1, 0.3), t * 4, True, 0)
         packs.dibujar(s, ("Male1", 1), cx + 8, 192, (-1, 0.3), t * 4, True, 1)
         s.fill((30, 30, 30), (cx + 48, 160, 1, 1))
         packs.dibujar(s, ("Male3", 3), cx + 34, 192, (0, 1), 0, False, 2)      # el portero
