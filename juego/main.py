@@ -6,7 +6,7 @@ import os
 def main():
     ap = argparse.ArgumentParser(description="Ampay TV: prototipo del GameJam (PC5)")
     ap.add_argument("--completa", action="store_true", help="pantalla completa")
-    ap.add_argument("--mudo", action="store_true", help="empieza con el volumen en 0 % (ajústalo desde el parlante)")
+    ap.add_argument("--mudo", action="store_true", help="empieza sin sonido (ajusta el volumen desde el parlante)")
     ap.add_argument("--semilla", type=int, default=None, help="semilla para repetir una partida")
     ap.add_argument("--codigo", action="store_true", help="arte dibujado por código en lugar de los packs descargados")
     args = ap.parse_args()
