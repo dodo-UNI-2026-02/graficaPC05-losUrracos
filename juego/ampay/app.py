@@ -21,7 +21,8 @@ class App:
             self.ventana = pygame.display.set_mode((config.ANCHO, config.ALTO), banderas)
             self.escala_directa = True
         else:
-            self.ventana = pygame.display.set_mode((config.ANCHO * config.ESCALA, config.ALTO * config.ESCALA))
+            # RESIZABLE: se puede maximizar y estirar desde los bordes; la imagen se ajusta sin deformarse
+            self.ventana = pygame.display.set_mode((config.ANCHO * config.ESCALA, config.ALTO * config.ESCALA), pygame.RESIZABLE)
             self.escala_directa = False
         self.pantalla = pygame.Surface((config.ANCHO, config.ALTO))
         self.reloj = pygame.time.Clock()
@@ -121,16 +122,28 @@ class App:
         self.ultimo_hist = None
         self.cambiar(InicioDia(self))
 
+    def _area(self):
+        """Rectángulo de la ventana donde se dibuja el juego: lo más grande posible sin deformar (franjas negras)."""
+        ww, wh = self.ventana.get_size()
+        k = min(ww / config.ANCHO, wh / config.ALTO)
+        w, h = max(1, round(config.ANCHO * k)), max(1, round(config.ALTO * k))
+        return pygame.Rect((ww - w) // 2, (wh - h) // 2, w, h)
+
     def _a_logico(self, pos):
         if self.escala_directa:
             return pos
-        return (pos[0] // config.ESCALA, pos[1] // config.ESCALA)
+        r = self._area()
+        x = (pos[0] - r.x) * config.ANCHO // r.w
+        y = (pos[1] - r.y) * config.ALTO // r.h
+        return (min(max(x, 0), config.ANCHO - 1), min(max(y, 0), config.ALTO - 1))
 
     def paso(self, eventos, dt):
         """Un cuadro del juego: procesa eventos, actualiza y dibuja. Devuelve False para salir."""
         for e in eventos:
             if e.type == pygame.QUIT:
                 self.corriendo = False
+            if e.type in (pygame.VIDEORESIZE, pygame.WINDOWSIZECHANGED):
+                self.ventana = pygame.display.get_surface()
             if e.type in (pygame.KEYDOWN, pygame.KEYUP, pygame.TEXTINPUT):
                 continue                           # el juego es puro mouse: el teclado no hace nada
             if hasattr(e, "pos") and e.type in (pygame.MOUSEMOTION, pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP):
@@ -144,7 +157,10 @@ class App:
         if self.escala_directa:
             self.ventana.blit(self.pantalla, (0, 0))
         else:
-            pygame.transform.scale(self.pantalla, self.ventana.get_size(), self.ventana)
+            r = self._area()
+            if r.size != self.ventana.get_size():
+                self.ventana.fill((0, 0, 0))
+            pygame.transform.scale(self.pantalla, r.size, self.ventana.subsurface(r))
         pygame.display.flip()
         return self.corriendo
 
