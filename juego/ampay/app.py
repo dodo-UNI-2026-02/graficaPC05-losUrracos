@@ -1,4 +1,6 @@
 """Bucle principal: ventana escalada, eventos y cambio de escenas."""
+from pathlib import Path
+
 import pygame
 
 from . import config
@@ -11,6 +13,9 @@ class App:
     def __init__(self, semilla=None, sonido=True, pantalla_completa=False, *, volumen=1.0):
         pygame.init()
         pygame.display.set_caption("Ampay TV · El urraco")
+        icono = Path(__file__).resolve().parents[1] / "assets" / "icono.png"   # «A» de Ampay TV
+        if icono.is_file():
+            pygame.display.set_icon(pygame.image.load(str(icono)))
         banderas = pygame.SCALED | pygame.FULLSCREEN if pantalla_completa else 0
         if pantalla_completa:
             self.ventana = pygame.display.set_mode((config.ANCHO, config.ALTO), banderas)

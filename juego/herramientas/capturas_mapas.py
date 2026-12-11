@@ -1,6 +1,6 @@
 """Captura cada mapa de tarde y de noche (para revisar que se vean distintos y que no estén saturados).
 
-Uso: python herramientas/capturas_mapas.py   ->  ../previa/mapas/
+Uso: python herramientas/capturas_mapas.py   ->  juego/capturas/mapas/ (fuera de git)
 """
 import os
 import sys
@@ -17,7 +17,7 @@ from ampay.app import App  # noqa: E402
 from ampay.escenas import Calle, InicioDia  # noqa: E402
 
 DT = 1 / 30
-SALIDA = Path(__file__).resolve().parent.parent.parent / "previa" / ("mapas" if config.ARTE == "codigo" else "mapas_packs")
+SALIDA = Path(__file__).resolve().parents[1] / "capturas" / ("mapas_codigo" if config.ARTE == "codigo" else "mapas")
 
 
 def main():

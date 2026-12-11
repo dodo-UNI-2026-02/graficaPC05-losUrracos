@@ -20,7 +20,7 @@ Vehículos de Kenney: miran a la derecha y se dibujan a ×2 (la combi y la cuatr
 comida, que hacen de carritos). El perro mira a la izquierda.
 
 
-## Selección de Jhorly para Ampay TV
+## Sonidos y música (selección de Jhorly)
 
 Los archivos de esta selección se cargan desde `juego/assets/sonidos/jhorly/`. Las pistas de los finales conservan sus nombres numerados.
 
@@ -48,18 +48,4 @@ Los archivos de esta selección se cargan desde `juego/assets/sonidos/jhorly/`. 
 | `14_pantalla_carceleta.mp3` | ¡A la carceleta! | [Police Siren Sound Effect · 11325622](https://pixabay.com/sound-effects/film-special-effects-police-siren-sound-effect-240674/) | Pixabay |
 | `15_final_carceleta.mp3` | Carta de la carceleta, en pausa durante el video | [Piano and violin dramatic/sad 30 seconds · askeseverin](https://freesound.org/people/askeseverin/sounds/376617/) | CC0 |
 
-Los cinco MP3 de [Pixabay](https://pixabay.com/service/license-summary/) se conservan en la copia local y se excluyen de Git. Para usar la misma selección en otro equipo, descarga esos archivos desde sus fichas y guárdalos con los nombres indicados. Las pistas de Freesound se publicaron bajo [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
-
-## Sonidos y música de respaldo (`juego/assets/sonidos/`, CC0)
-
-Se eligen en `assets_fuente/sonido/armar_sonidos.py` y se comparan en `assets_fuente/sonido/probador.html`.
-
-| Archivo | Original | Autor | Fuente |
-|---|---|---|---|
-| `musica_calle.ogg` | Tropical Loop | wipics | https://opengameart.org/content/tropical-loop |
-| `musica_edicion.mp3` | Funky House | Of Far Different Nature | https://opengameart.org/content/funky-house |
-| `obturador.ogg` | photo.ogg | themightyglider | https://opengameart.org/node/73696 |
-| `caja.wav` | Purchasing Sound Effect | Spring Spring | https://opengameart.org/content/purchasing-sound-effect |
-| `pop.ogg`, `zumbido.ogg` | Interface Sounds (`pluck_001`, `error_006`) | Kenney | https://kenney.nl/assets/interface-sounds |
-| `trombon.ogg`, `jingle.ogg` | Music Jingles (`jingles_SAX01`, `jingles_STEEL01`) | Kenney | https://kenney.nl/assets/music-jingles |
-| `bocina.ogg` | Horn #3 | BigSoundBank | https://bigsoundbank.com/horn-3-s3506.html |
+Los MP3 marcados como Pixabay usan la [licencia de Pixabay](https://pixabay.com/service/license-summary/) (uso libre dentro del juego, sin atribución obligatoria). Las pistas de Freesound se publicaron bajo [CC0](https://creativecommons.org/publicdomain/zero/1.0/).

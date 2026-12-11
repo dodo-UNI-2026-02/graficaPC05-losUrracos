@@ -7,7 +7,7 @@
 - Lo que no viene en ningún pack (pantalla gigante, quiosco, sombrillas, 2 carritos,
   letreros...) sigue dibujado por código (decorados.py y sprites.py).
 
-Las versiones retocadas en Aseprite reemplazarán estos archivos más adelante (ver docs/06_assets_estado.md).
+Las versiones retocadas en Aseprite (assets/aseprite/) tienen prioridad sobre las del pack.
 """
 from functools import lru_cache
 from pathlib import Path
