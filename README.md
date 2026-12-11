@@ -4,6 +4,8 @@ Juego en PyGame para la PC5 (GameJam) de Computación Gráfica, UNI 2026-2.
 
 **Integrantes:** Hector Espinoza Benavente · Jorly Inga Chavez
 
+**Videos:** [demo jugada](https://drive.google.com/file/d/14wvoFkKBf5GSy_v3enqFSHWiuTZSb772/view?usp=sharing) · [tráiler](https://drive.google.com/file/d/1Fx9XtGEpv2mUVEMUb-XZ-mO3tF5F8Gsg/view?usp=sharing)
+
 Eres un aspirante a urraco del programa *Ampay TV*. Tienes 3 días para llenar la barra de rating fotografiando a
 famosos y sacando sus chismes al aire. Mientras más exageras, más rating ganas... y más problemas causas.
 
