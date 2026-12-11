@@ -7,13 +7,13 @@ Q = {"musica_calle": ["cumbia loop", "latin loop", "reggaeton loop", "salsa loop
      "obturador": ["camera shutter"], "pop": ["button click", "pop"], "zumbido": ["error buzzer", "wrong buzzer"],
      "caja": ["cash register", "cha ching"], "trombon": ["sad trombone", "fail trumpet"],
      "bocina": ["car horn", "bus horn"], "jingle": ["news jingle", "tv jingle", "success jingle"],
-     "final_contratado": ["victory fanfare", "triumph music", "win music"],
+     "final_contratado": ["disco loop", "club music", "party music", "dance loop"],
      "final_sin_chamba": ["sad music", "sad piano", "melancholic"],
      "final_carceleta": ["dramatic music", "suspense music", "prison"],
      "victoria": ["level complete", "win jingle", "victory sound"],
      "previa_no_quedas": ["game over", "fail jingle", "sad loop"],
      "previa_carceleta": ["police siren", "jail door", "handcuffs"]}
-MALOS = re.compile(r"gunshot|crackle|static|audience|drum jam|scary|ominous|ambience|fabric|leaves|hover|menu selection", re.I)
+MALOS = re.compile(r"gunshot|crackle|static|audience|drum jam|scary|ominous|ambience|fabric|leaves|hover|menu selection|strong rock|snow\.wav", re.I)
 filas, vistos = [], set()
 for k, qs in Q.items():
     n = 0

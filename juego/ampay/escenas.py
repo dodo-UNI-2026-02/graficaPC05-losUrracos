@@ -858,7 +858,7 @@ INTERVALO_PANELES_FINAL = 0.8
 
 
 class Final(Escena):
-    """Tres finales: contratado (rumbo al Congreso), sin chamba (imagen en 3 partes) y carceleta (carta del canal)."""
+    """Tres finales: contratado (rumbo a la discoteca), sin chamba (imagen en 3 partes) y carceleta (carta del canal)."""
 
     def __init__(self, app):
         super().__init__(app)

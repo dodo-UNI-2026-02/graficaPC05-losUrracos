@@ -18,7 +18,7 @@ DESCRIP = {"musica_calle": "Suena en la portada y mientras caminas por la calle 
            "victoria": "Pantalla de veredicto ¡ESTÁS CONTRATADO!: efecto o bucle de triunfo.",
            "previa_no_quedas": "Pantalla de veredicto NO TE QUEDAS: efecto o bucle de derrota.",
            "previa_carceleta": "Pantalla de veredicto cuando te mandan a la carceleta: sirena, rejas o bucle tenso.",
-           "final_contratado": "Pantalla final cuando el canal te contrata: triunfal y un poco ridícula.",
+           "final_contratado": "Final bueno: de noche, con el chaleco del canal, rumbo a la Disco La Cumbia a cazar el próximo ampay. Música de discoteca y fiesta.",
            "final_sin_chamba": "Pantalla final cuando no llegas a la meta: triste, de derrota.",
            "final_carceleta": "Pantalla final cuando terminas preso por las denuncias: dramática."}
 

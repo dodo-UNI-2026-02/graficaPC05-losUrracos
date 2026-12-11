@@ -81,16 +81,16 @@ jingle|453392|Breviceps|Mystery Jingle|2.9|https://cdn.freesound.org/previews/45
 jingle|607207|Fupicat|Congrats|2.3|https://cdn.freesound.org/previews/607/607207_7724198-hq.mp3
 jingle|521645|Fupicat|WinFantasia.wav|3.8|https://cdn.freesound.org/previews/521/521645_7724198-hq.mp3
 jingle|527650|Fupicat|WinSquare.wav|3.8|https://cdn.freesound.org/previews/527/527650_7724198-hq.mp3
-final_contratado|456966|FunWithSound|Success Fanfare Trumpets.mp3|4.4|https://cdn.freesound.org/previews/456/456966_6456158-hq.mp3
-final_contratado|415504|Exchanger|Tadaa.wav|4.7|https://cdn.freesound.org/previews/415/415504_6894147-hq.mp3
-final_contratado|423293|DylanTheFish|FanFare.wav|20.2|https://cdn.freesound.org/previews/423/423293_7482766-hq.mp3
-final_contratado|607407|colorsCrimsonTears|Fanfare 3 - Rpg|5.6|https://cdn.freesound.org/previews/607/607407_11785387-hq.mp3
-final_contratado|677859|el_boss|Game Success Fanfare|3.4|https://cdn.freesound.org/previews/677/677859_9129912-hq.mp3
-final_contratado|812468|qubodup|Angelic Fanfare 2|6.3|https://cdn.freesound.org/previews/812/812468_71257-hq.mp3
-final_contratado|855458|qubodup|Real Trumpet Fanfare 2|8.8|https://cdn.freesound.org/previews/855/855458_71257-hq.mp3
-final_contratado|770059|Vrymaa|Solis Triumphi|54.9|https://cdn.freesound.org/previews/770/770059_13973196-hq.mp3
-final_contratado|660410|Anapwodicn|Overture and Fanfare.wav|41.0|https://cdn.freesound.org/previews/660/660410_5680729-hq.mp3
-final_contratado|812467|qubodup|Angelic Fanfare 1|6.0|https://cdn.freesound.org/previews/812/812467_71257-hq.mp3
+final_contratado|250728|FrankyBoomer|FUNK!!!!!!.wav|25.8|https://cdn.freesound.org/previews/250/250728_3794947-hq.mp3
+final_contratado|47070|suspiciononline|oldskoola.mp3|4.7|https://cdn.freesound.org/previews/47/47070_528100-hq.mp3
+final_contratado|441042|jnvrbs|disco|3.8|https://cdn.freesound.org/previews/441/441042_8822586-hq.mp3
+final_contratado|330998|peterattarian|Disco Alien - 12:13:15, 9.57 AM.mp3|17.9|https://cdn.freesound.org/previews/330/330998_4499743-hq.mp3
+final_contratado|173132|Snapper4298|128_bpm.wav|3.8|https://cdn.freesound.org/previews/173/173132_33044-hq.mp3
+final_contratado|679067|deleted_user_14795591|Show - Upbeat Piano.wav|15.0|https://cdn.freesound.org/previews/679/679067_14795591-hq.mp3
+final_contratado|235822|kickandclap|Immaculate Balearic.wav|5.2|https://cdn.freesound.org/previews/235/235822_1407404-hq.mp3
+final_contratado|483402|josefpres|01 Disco bass loop 120 bpm.wav|4.0|https://cdn.freesound.org/previews/483/483402_5674468-hq.mp3
+final_contratado|483494|josefpres|Disco guitar loop 120 bpm.wav|8.0|https://cdn.freesound.org/previews/483/483494_5674468-hq.mp3
+final_contratado|322071|edemson86|RainbowDiscoBears.ogg|15.5|https://cdn.freesound.org/previews/322/322071_4159791-hq.mp3
 final_sin_chamba|110216|cheesepuff|sad song.mp3|102.8|https://cdn.freesound.org/previews/110/110216_682033-hq.mp3
 final_sin_chamba|175409|kirbydx|wah wah sad trombone.wav|5.2|https://cdn.freesound.org/previews/175/175409_1326576-hq.mp3
 final_sin_chamba|331873|furbyguy|PNO Loop.wav|32.0|https://cdn.freesound.org/previews/331/331873_5829171-hq.mp3
@@ -127,6 +127,10 @@ previa_no_quedas|382310|Mountain_Man|Game Over Arcade|1.3|https://cdn.freesound.
 previa_no_quedas|133283|Leszek_Szary|game over|2.4|https://cdn.freesound.org/previews/133/133283_2437358-hq.mp3
 previa_no_quedas|173859|jivatma07|j1game_over_mono.wav|1.0|https://cdn.freesound.org/previews/173/173859_1074082-hq.mp3
 previa_no_quedas|178876|Rocotilos|"Game Over" Evil|1.7|https://cdn.freesound.org/previews/178/178876_1400623-hq.mp3
+previa_no_quedas|450616|Breviceps|8-Bit - Error|0.3|https://cdn.freesound.org/previews/450/450616_9159316-hq.mp3
+previa_no_quedas|533034|EVRetro|8-bit Game Over Sound/Tune|4.8|https://cdn.freesound.org/previews/533/533034_6299573-hq.mp3
+previa_no_quedas|133284|Leszek_Szary|level completed|3.0|https://cdn.freesound.org/previews/133/133284_2437358-hq.mp3
+previa_no_quedas|135831|davidbain|End Game - Fail|2.5|https://cdn.freesound.org/previews/135/135831_2207512-hq.mp3
 previa_carceleta|156869|MultiMax2121|Police siren.mp3|32.0|https://cdn.freesound.org/previews/156/156869_2538033-hq.mp3
 previa_carceleta|52906|vlammenos|police siren.wav|31.7|https://cdn.freesound.org/previews/52/52906_101023-hq.mp3
 previa_carceleta|469411|sofialomba|Police siren|13.3|https://cdn.freesound.org/previews/469/469411_9715821-hq.mp3

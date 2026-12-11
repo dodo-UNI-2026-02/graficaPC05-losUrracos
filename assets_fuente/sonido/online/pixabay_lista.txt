@@ -71,15 +71,6 @@ zumbido|126515|Universfield|Wrong Answer|1|film-special-effects-wrong-answer-126
 zumbido|129254|Universfield|Wrong Answer|3|film-special-effects-wrong-answer-129254|2022/12/13/audio_661aff279e.mp3
 zumbido|187758|floraphonic|Buzzer 15|1|film-special-effects-buzzer-15-187758|2024/01/23/audio_ede94c9113.mp3
 zumbido|181415|floraphonic|Buzzer 2|1|film-special-effects-buzzer-2-181415|2023/12/15/audio_69db322b79.mp3
-final_contratado|400621|NastelBom|Victory|117|main-title-victory-400621|2025/09/06/audio_92b9e08e78.mp3
-final_contratado|632474|PaulYudin|Victory - Victory Music|150|orchestral-victory-victory-music-632474|2026/11/05/audio_4fff8f5304.mp3
-final_contratado|636764|AtlasAudio|Victory Fanfare|104|orchestral-victory-fanfare-636764|2026/11/14/audio_2cba553e2c.mp3
-final_contratado|186308|The_Mountain|Victory|138|main-title-victory-186308|2024/01/15/audio_2a9142d9ae.mp3
-final_contratado|647991|AtlasAudio|Victory Fanfare|138|build-up-scenes-victory-fanfare-647991|2026/12/07/audio_53ae75bd93.mp3
-final_contratado|111206|Good_B_Music|Anthem of Victory|216|beautiful-plays-anthem-of-victory-111206|2022/05/13/audio_c490e37598.mp3
-final_contratado|137052|The_Mountain|Victory Moment|126|build-up-scenes-victory-moment-137052|2023/01/28/audio_34aded4fa7.mp3
-final_contratado|595019|331music|Spirit Of Victory|114|instrumental-spirit-of-victory-595019|2026/08/31/audio_06f48ed81b.mp3
-final_contratado|478173|Poradovskyi|Trap Victory Winner Beat|87|trap-trap-victory-winner-beat-478173|2026/02/02/audio_fc5102b83d.mp3
 final_sin_chamba|629163|AlexGrohl|Sad Story|126|solo-piano-sad-story-629163|2026/10/30/audio_e5da263f1c.mp3
 final_sin_chamba|640703|AtlasAudio|Sad|140|solo-piano-sad-640703|2026/11/22/audio_9f1c728f46.mp3
 final_sin_chamba|618650|andriig|Sad - Sad Music|120|folk-sad-sad-music-618650|2026/10/10/audio_e6172db3ea.mp3
@@ -122,3 +113,15 @@ previa_carceleta|99029|freesound_community|police siren|3|film-special-effects-p
 previa_carceleta|6007|freesound_community|police|27|city-police-6007|2021/08/04/audio_de8a3ad9c6.mp3
 previa_carceleta|6441|freesound_community|Police siren|13|city-police-siren-6441|2021/08/04/audio_7726dcbb07.mp3
 previa_carceleta|14655|freesound_community|Police Car Siren in Traffic|14|city-police-car-siren-in-traffic-14655|2022/01/18/audio_df31a0d8eb.mp3
+final_contratado|626295|Sub_Clair|Disco|141|disco-disco-626295|2026/10/25/audio_62c70fa755.mp3
+final_contratado|626296|Sub_Clair|Disco Instrumental|141|disco-disco-instrumental-626296|2026/10/25/audio_ce406415fb.mp3
+final_contratado|617561|AtlasAudio|Disco Party|106|disco-disco-party-617561|2026/10/08/audio_b21a1051b3.mp3
+final_contratado|625700|AtlasAudio|Disco Music|120|disco-disco-music-625700|2026/10/23/audio_de8ffe7627.mp3
+final_contratado|569466|ARPMedia|Club Party Dance Music|156|dance-club-party-dance-music-569466|2026/07/18/audio_2b40d20394.mp3
+final_contratado|589149|MondaMusic|Festival - Festival Party Dance|201|dance-festival-festival-party-dance-589149|2026/08/20/audio_35a7dd0cf4.mp3
+final_contratado|589016|SolarFLEX|Club Party Dance Music|69|dance-club-party-dance-music-589016|2026/08/20/audio_b1a604d0d9.mp3
+final_contratado|629788|Monume|Club Party Dance Music|77|edm-club-party-dance-music-629788|2026/10/31/audio_92e2eab319.mp3
+final_contratado|617593|AtlasAudio|Night Club|237|dance-night-club-617593|2026/10/09/audio_703c1f04e7.mp3
+final_contratado|624240|Sub_Clair|Club Music|137|dance-club-music-624240|2026/10/21/audio_b512f07ce8.mp3
+final_contratado|625696|AtlasAudio|Club Music|126|dance-club-music-625696|2026/10/23/audio_27b4dc47be.mp3
+final_contratado|624241|Sub_Clair|Club Music Instrumental|137|dance-club-music-instrumental-624241|2026/10/21/audio_ba54bbcec3.mp3
