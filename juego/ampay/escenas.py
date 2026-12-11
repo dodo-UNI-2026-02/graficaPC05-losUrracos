@@ -225,47 +225,24 @@ class InicioDia(Escena):
         self.portada = em.portada if em else None
         self.foto = app.ultima_foto if em else None
         self.tigre = em.tigre if em else None              # lo que el chisme de ayer le hizo al famoso
-        # Sem05: la foto de ayer circula por WhatsApp; cada reenvío la vuelve a comprimir en JPEG
-        self.wsp, self.reenvios = None, 0
-        if em is not None and self.foto is not None and em.foto is not None and em.foto.tipo == "chisme":
-            self.reenvios = {"suave": 2, "picante": 6, "bomba": 10}[em.tono]     # lo exagerado se reenvía más
-            img = filtros.reenviar(self.foto, self.reenvios, config.CALIDAD_WHATSAPP)
-            k = config.ZOOMS[0][0] / img.get_width()           # a tamaño real (124 px), como la tomó el urraco
-            self.wsp = pygame.transform.scale(img, (config.ZOOMS[0][0], round(img.get_height() * k)))
         self.elenco = list(p.elenco)
         self.perseguidos = p.perseguidos
+        app.son.musica_on(0.3, "inicio_dia")
         app.son.tocar("jingle", 0.6)
 
     def evento(self, e):
         if self.t > 0.6 and self.continuar(e):
             self.app.cambiar(Calle(self.app))
 
-    def dibujar_whatsapp(self, s, x, y):
-        """Celular con el grupo de las tías: la foto reenviada N veces (cada reenvío la vuelve a comprimir en JPEG)."""
-        w, h = self.wsp.get_width() + 10, self.wsp.get_height() + 128
-        caja(s, (x, y, w, h), (30, 30, 34), (90, 90, 96), 10, 2)
-        s.fill((230, 222, 210), (x + 5, y + 12, w - 10, h - 24))
-        s.fill((30, 110, 90), (x + 5, y + 12, w - 10, 22))
-        texto(s, self.f.chica(), "Tías del barrio", (x + 9, y + 13), BLANCO)
-        texto(s, self.f.chica(), "37 participantes", (x + 9, y + 23), (190, 230, 210))
-        texto(s, self.f.chica(), "Reenviado muchas veces", (x + 9, y + 40), (110, 110, 110))
-        s.fill(BLANCO, (x + 5, y + 52, w - 10, self.wsp.get_height() + 30))
-        s.blit(self.wsp, (x + 5, y + 54))
-        yy = y + 58 + self.wsp.get_height()
-        texto(s, self.f.chica(), "¡¡pásalo!!", (x + 9, yy), TINTA)
-        texto(s, self.f.chica(), f"x{self.reenvios} reenvíos", (x + 9, yy + 10), ROJO)
-        calidad = max(5, config.CALIDAD_WHATSAPP - 4 * (self.reenvios - 1))       # igual que filtros.reenviar_arr
-        texto(s, self.f.chica(), f"JPEG calidad {calidad}", (x + 9, y + h - 24), (90, 90, 90))
-
     def dibujar(self, s):
         fondo_chicha(s, self.t, (255, 200, 0), (255, 220, 60))
         p = self.app.partida
-        cx = 124 if self.wsp is not None else 180                    # centro de la columna izquierda
+        cx = 180  # Centro de la columna del elenco y el rating.
         dy = 0 if self.tigre else 24                                 # sin tigre hay menos texto: baja un poco
         texto(s, self.f.titulo(46), f"DÍA {p.dia}", (cx, 14 + dy), ROSA, borde=TINTA, centro=True, ancho_borde=3)
         texto(s, self.f.titulo(20), p.mapa.nombre.upper(), (cx, 66 + dy), TINTA, centro=True)
         # el elenco de hoy, en muñequitos
-        ancho = 224 if self.wsp is not None else 320
+        ancho = 320
         sep = ancho / max(1, len(self.elenco))
         x0 = cx - ancho / 2 + sep / 2
         recuadro_elenco = pygame.Rect(int(cx - ancho / 2 - 6), 112 + dy, ancho + 12, 104)
@@ -305,8 +282,6 @@ class InicioDia(Escena):
             texto(s, self.f.titulo(30), DIARIO_CERO.upper(), (492, 50), ROJO, borde=TINTA, centro=True)
             parrafo(s, self.f.media(), "Hoy no hay portada... ¡porque todavía no tomaste ninguna foto! Sal a la calle "
                     "y consigue el primer chisme.", 388, 110, 210, TINTA)
-        if self.wsp is not None:                                     # el celular encima del borde del diario
-            self.dibujar_whatsapp(s, 244, (config.ALTO - self.wsp.get_height() - 128) // 2)
         avance = min(1.0, self.t / 0.55)
         valor = self.rating_antes + (p.rating - self.rating_antes) * avance
         barra_rating(s, self.f, recuadro_elenco.x, y_rating, recuadro_elenco.width, p.rating, valor)
@@ -858,7 +833,14 @@ INTERVALO_PANELES_FINAL = 0.8
 
 
 class Final(Escena):
-    """Tres finales: contratado (rumbo a la discoteca), sin chamba (imagen en 3 partes) y carceleta (carta del canal)."""
+    """Veredicto de Magoly y desenlace en la discoteca, sin chamba o en la carceleta."""
+
+    # Cada par contiene (archivo sin extensión, volumen) para el veredicto y el desenlace.
+    PISTAS = {
+        "victoria": (("10_pantalla_contratado", 0.80), ("11_final_contratado_discoteca", 0.20)),
+        "derrota_rating": (("12_pantalla_no_te_quedas", 0.95), ("13_final_sin_chamba", 0.40)),
+        "derrota_denuncias": (("14_pantalla_carceleta", 0.42), ("15_final_carceleta", 0.62)),
+    }
 
     def __init__(self, app):
         super().__init__(app)
@@ -868,12 +850,9 @@ class Final(Escena):
         self.part = Particulas()
         self.flash = 0.0
         self.fase = 0
+        app.son.musica_final(*self.PISTAS[self.estado][0], bucle=False)
         self.video = VideoCarceleta.cargar(bool(app.son.sonidos)) if self.estado == "derrota_denuncias" else None
         self.video_tv = VideoCarceleta.cargar(con_audio=False) if self.estado == "derrota_rating" else None
-        if self.estado == "victoria":
-            app.son.tocar("caja")
-        else:
-            app.son.tocar("trombon")
 
     OTRA = pygame.Rect(196, 326, 120, 22)
     SALIR = pygame.Rect(324, 326, 120, 22)
@@ -884,19 +863,24 @@ class Final(Escena):
             if self.OTRA.collidepoint(self.app.raton):
                 self.app.nueva_partida()
             elif self.SALIR.collidepoint(self.app.raton):
+                self.app.son.musica_off()
                 self.app.corriendo = False
         elif self.t > 1.5 and self.continuar(e) and self.fase == 0:
             self.fase, self.flash, self.t = 1, 0.5, 0.0
             self.part.lista.clear()
-            self.app.son.tocar("obturador" if self.estado == "victoria" else "pop")
+            self.app.son.musica_final(*self.PISTAS[self.estado][1], bucle=True)
 
     def actualizar(self, dt):
         super().actualizar(dt)
         self.part.actualizar(dt)
         self.flash = max(0.0, self.flash - dt)
         if self.fase == 1 and self.video is not None and self.t >= self.INICIO_VIDEO:
+            # El primer actualizar() inicia el audio propio del clip.
+            if self.video.inicio is None:
+                self.app.son.pausar_musica()
             if not self.video.actualizar(self.app.son.mudo):
                 self.video = None
+                self.app.son.reanudar_musica()
         if self.fase == 1 and self.video_tv is not None and self.t >= 2 * INTERVALO_PANELES_FINAL:
             if not self.video_tv.actualizar(mudo=True, bucle=True):
                 self.video_tv = None

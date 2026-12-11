@@ -107,15 +107,32 @@ La Pancera, La Blanca de Chucuchito, La Focacha Farfulla, Cristian Caverna, Carl
 La Señito Valcalcetín, Mario Heart y Susy Diez.
 
 En el mapa también andan **Peluchón y Yiyí** (el programa rival), los **carritos ambulantes**, **Firulais**, un
-**grupito de chicas** (en bikini en la playa) y uno de **musculosos**, y la gente del barrio. Sonidos y música
-CC0 descargados (Kenney, OpenGameArt y BigSoundBank), con los de numpy de respaldo.
+**grupito de chicas** (en bikini en la playa) y uno de **musculosos**, y la gente del barrio.
+
+### Sonido de la versión local de Jhorly
+
+La portada y la calle usan *Cumbia Switchblade (2)*. La pantalla previa de cada día reproduce *2018-11-15*
+de Doctor_Dreamchip en bucle, incluso al volver a jugar. La sala de edición usa *Jazz Lounge*.
+
+Cada veredicto suena una vez. Al continuar, se corta el sonido anterior y empieza la música del desenlace en bucle.
+
+| Veredicto | Al continuar |
+|---|---|
+| 10 · ¡Estás contratado! | 11 · Disco, rumbo a la discoteca |
+| 12 · No te quedas | 13 · Violín durante los tres paneles, con el televisor en silencio |
+| 14 · ¡A la carceleta! | 15 · Piano y violín durante la carta |
+
+En la carceleta, el piano y el violín se pausan justo antes de que el video reproduzca su audio.
+Cuando vuelve la carta, la música continúa desde donde se pausó. Si falta un archivo de los finales
+o la pista lo-fi, esa pantalla queda sin música de fondo. Los [créditos de audio](juego/assets/packs/CREDITOS.md)
+incluyen las fuentes y los nombres de los cinco MP3 de Pixabay que se conservan solo en local.
 
 ## Temas del curso que usa el juego
 
 | Semana | Tema | Dónde aparece en el juego | Código |
 |---|---|---|---|
 | Sem01–02 | Filtros por píxel y espacios de color | Filtro de TV (viñeta, líneas, aberración), foto de diario a color (posterizado y tramado), noche (oscurecer y azular), YCbCr | `filtros.tv_arr`, `periodico_arr`, `noche_arr`, `a_ycbcr` |
-| Sem05 | Compresión JPEG (YCbCr, submuestreo 4:2:0, DCT 8×8, tablas de cuantización con factor de calidad) | El celular de WhatsApp de cada mañana: la foto pierde calidad con cada reenvío | `filtros.jpeg_arr`, `reenviar_arr` |
+| Sem05 | Compresión JPEG (YCbCr, submuestreo 4:2:0, DCT 8×8, tablas de cuantización con factor de calidad) | El filtro se conserva para las pruebas de compresión, fuera de las pantallas de inicio | `filtros.jpeg_arr`, `reenviar_arr` |
 | Sem07 | Detección: cajas delimitadoras e intersección | La persona cuenta como "dentro de la foto" si ≥60 % de su caja cae en el visor; el Ampayómetro usa lo que tiene al lado, la cercanía y el encuadre | `foto.evaluar` |
 
 En esta rama ya no se usan la ecualización (retoque), la similitud de histogramas (foto repetida) ni union-find
@@ -134,7 +151,7 @@ En esta rama ya no se usan la ecualización (retoque), la similitud de histogram
 | `ampay/noticias.py` | Titulares por chisme y tono, portadas del diario y la consecuencia del tigre |
 | `ampay/mundo.py` | Simulación del mapa del día: famosos, grupitos, carritos, Firulais, vehículo, Peluchón y Yiyí, la calle que persigue al famoso |
 | `ampay/filtros.py` | Procesamiento de imágenes con numpy: look de tele (grano, barrido, viñeta), tramado de diario, gris |
-| `ampay/sonido.py` | Carga los sonidos CC0 de `assets/sonidos/` (los sintetizados con numpy quedan de respaldo) y las dos músicas en bucle |
+| `ampay/sonido.py` | Carga los efectos y controla el cambio de música entre la calle y la sala de edición |
 | `ampay/sprites.py` | Dibujo procedural del barrio y los personajes (con `--codigo`), carritos, vehículos, perro y luces |
 | `ampay/packs.py` | Arte con los packs descargados: mapas armados con piezas de Kenney y personajes de Szadi (sin modificar) |
 | `ampay/decorados.py` | Decorados por código que no vienen en ningún pack (quiosco, pantalla gigante, sombrillas, árbol...) |

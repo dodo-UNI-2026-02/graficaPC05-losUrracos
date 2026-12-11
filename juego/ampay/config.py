@@ -51,6 +51,3 @@ NOMBRE_TONO = {"suave": "LA VERDAD", "picante": "EXAGERADO", "bomba": "INVENTADO
 RATING_ABURRIDO = -2.0          # foto aburrida o día sin foto
 UMBRAL_ABURRIDO = 12            # jugosidad por debajo de esto aburre
 MULT_ROBADA = 0.5               # Peluchón y Yiyí ya lo grabaron
-
-# Temas del curso dentro del juego (solo visuales)
-CALIDAD_WHATSAPP = 70           # Sem05: calidad JPEG del primer reenvío (baja 4 en cada reenvío)

@@ -91,6 +91,22 @@ class TestJuegoCompleto(unittest.TestCase):
         self.assertIs(app.escena, calle)
         self.assertFalse(app.son.mudo)
 
+    def test_musica_de_la_previa_y_la_calle(self):
+        app = App(semilla=6, sonido=False)
+        with patch.object(app.son, "musica_on") as musica:
+            app.nueva_partida()
+            for dia in range(1, config.DIAS + 1):
+                if dia > 1:
+                    app.partida.dia = dia
+                    app.cambiar(InicioDia(app))
+                musica.assert_called_once_with(0.3, "inicio_dia")
+                musica.reset_mock()
+                app.escena.actualizar(0.7)
+                app.paso([bot.ev_clic((320, 200))], bot.DT)
+                self.assertIsInstance(app.escena, Calle)
+                musica.assert_called_once_with(0.3)
+                musica.reset_mock()
+
     def test_jugar_de_nuevo_desde_el_final(self):
         app = App(semilla=6, sonido=False)
         app.nueva_partida()
@@ -101,12 +117,59 @@ class TestJuegoCompleto(unittest.TestCase):
         app.paso([bot.ev_clic((320, 200))], bot.DT)
         for _ in range(80):
             app.paso([], bot.DT)
-        app.paso([bot.ev_clic(Final.OTRA.center)], bot.DT)
+        with patch.object(app.son, "musica_on") as musica:
+            app.paso([bot.ev_clic(Final.OTRA.center)], bot.DT)
+            musica.assert_called_once_with(0.3, "inicio_dia")
         self.assertIsInstance(app.escena, InicioDia)
         self.assertEqual(app.partida.dia, 1)
 
+    def test_pistas_de_los_finales(self):
+        for estado, previa, cierre in (("victoria", "10_", "11_"), ("derrota_rating", "12_", "13_"),
+                                      ("derrota_denuncias", "14_", "15_")):
+            with self.subTest(estado=estado):
+                app = App(semilla=6, sonido=False)
+                app.nueva_partida()
+                app.partida.estado = estado
+                with patch.object(app.son, "musica_final") as musica:
+                    app.cambiar(Final(app))
+                    self.assertTrue(musica.call_args.args[0].startswith(previa))
+                    self.assertFalse(musica.call_args.kwargs["bucle"])
+                    app.escena.t = 1.6
+                    app.paso([bot.ev_clic((320, 200))], bot.DT)
+                    self.assertEqual(musica.call_count, 2)
+                    self.assertTrue(musica.call_args.args[0].startswith(cierre))
+                    self.assertTrue(musica.call_args.kwargs["bucle"])
+
+    def test_video_de_carceleta_sin_musica_de_fondo(self):
+        from ampay.video import FPS_CARCELETA
+        app = App(semilla=6, sonido=False)
+        app.nueva_partida()
+        app.partida.estado = "derrota_denuncias"
+        final = Final(app)
+        video = final.video
+        self.assertIsNotNone(video)
+        final.t = 1.6
+        final.evento(bot.ev_clic((320, 200)))
+        eventos = []
+        with patch.object(app.son, "pausar_musica", side_effect=lambda: eventos.append("pausa")), \
+             patch.object(app.son, "reanudar_musica", side_effect=lambda: eventos.append("reanudar")), \
+             patch("pygame.time.get_ticks") as reloj, patch.object(video, "audio", create=True) as audio:
+            audio.play.side_effect = lambda: eventos.append("video")
+            audio.stop.side_effect = lambda: eventos.append("fin")
+            final.actualizar(final.INICIO_VIDEO - 0.01)
+            self.assertEqual(eventos, [])
+            for i in range(len(video.fotogramas)):
+                reloj.return_value = 1000 + (i * 1000 + FPS_CARCELETA - 1) // FPS_CARCELETA
+                final.actualizar(1 / FPS_CARCELETA)
+                self.assertEqual(video.indice, i)
+                self.assertEqual(eventos, ["pausa", "video"])
+            reloj.return_value += 100
+            final.actualizar(0.1)
+            self.assertIsNone(final.video)
+            self.assertEqual(eventos, ["pausa", "video", "fin", "reanudar"])
+
     def test_los_tres_finales(self):
-        """Contratado (Congreso), sin chamba (imagen en 3) y carceleta (carta del canal)."""
+        """Contratado (discoteca), sin chamba (imagen en 3) y carceleta (carta del canal)."""
         from ampay import escenas
         dibujos = {"victoria": "final_contratado", "derrota_rating": "final_sin_chamba",
                    "derrota_denuncias": "final_carceleta"}

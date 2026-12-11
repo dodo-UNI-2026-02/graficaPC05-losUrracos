@@ -11,7 +11,7 @@ completa (33 mecánicas) queda en la rama `main`.
 | 1 | 3 días, 3 mapas | Barrio, playa y Nochebuena en el centro; ≈46 s de calle por día, de tarde a noche. | |
 | 2 | Meta y finales | 40 de rating al final del día 3. Finales: contratado, sin chamba y carceleta. | |
 | 3 | Tutorial de Magoly | 5 páginas, botón SALTAR. | |
-| 4 | Pantalla previa al día | Elenco del día, portada del diario, celular de WhatsApp y el tigre de ayer. | |
+| 4 | Pantalla previa al día | Elenco del día, portada del diario, rating acumulado y el tigre de ayer. | |
 
 ## 2. Cámara y fotos
 
@@ -49,7 +49,7 @@ completa (33 mecánicas) queda en la rama `main`.
 | 19 | Consecuencia | Un titular EXAGERADO o INVENTADO le trae un problema al famoso (tabla `TIGRE` en `noticias.py`). | |
 | 20 | Al día siguiente | La pantalla previa cuenta el problema; en la calle el famoso lleva una nubecita negra, su nombre sale en rojo, la gente le grita su chisme y él responde «¡Es mentira!». | |
 | 21 | Final | Magoly cuenta a cuántos famosos perjudicaste. | |
-| 22 | WhatsApp (JPEG/DCT) | La foto de ayer se reenvía: 2 veces si era la verdad, 6 si era exagerado y 10 si era inventado. Solo es visual. | |
+| 22 | Inicio de día | El lo-fi acompaña la previa de cada día hasta que el jugador sale a la calle. | |
 
 ## 6. Interfaz
 

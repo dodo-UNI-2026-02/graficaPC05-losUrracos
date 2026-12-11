@@ -1,4 +1,4 @@
-"""Sonidos del juego: archivos CC0 de assets/sonidos (ver assets_fuente/sonido/) y, de respaldo, los generados con numpy."""
+"""Audio de Ampay TV. Las fuentes y licencias figuran en assets/packs/CREDITOS.md."""
 from pathlib import Path
 
 import numpy as np
@@ -120,25 +120,27 @@ def cumbia(compases=4, bpm=100):
     return mezcla
 
 
-ARCHIVOS = Path(__file__).resolve().parents[1] / "assets" / "sonidos"   # sonidos CC0 (ver assets_fuente/sonido/)
+ARCHIVOS = Path(__file__).resolve().parents[1] / "assets" / "sonidos"
 
 
 def _archivo(nombre):
-    for ext in (".ogg", ".wav", ".mp3"):
-        f = ARCHIVOS / (nombre + ext)
-        if f.exists():
-            return f
+    # Una pista elegida en MP3 o WAV tiene prioridad sobre el OGG de la versión anterior.
+    for carpeta in (ARCHIVOS / "jhorly", ARCHIVOS):
+        for ext in (".ogg", ".wav", ".mp3"):
+            f = carpeta / (nombre + ext)
+            if f.is_file():
+                return f
     return None
 
 
 class Sonidos:
-    """Sonidos reales (CC0) de assets/sonidos; si falta uno, el sintetizado. Sin audio, todo es silencio (tests)."""
+    """Carga la selección local, los archivos base y, en último caso, el sonido sintetizado."""
 
     def __init__(self, activo=True):
         self.sonidos = {}
         self.mudo = False
         self.musica = None             # canal de la cumbia sintetizada (respaldo)
-        self.pista = None              # "calle" o "edicion" cuando suena un archivo de música
+        self.pista = None              # Única pista musical activa, incluso si el video la pausa.
         self.volumen_musica = 0.35
         if not activo:
             return
@@ -179,23 +181,52 @@ class Sonidos:
             return
         self.volumen_musica = volumen
         archivo = _archivo("musica_" + pista)
-        if archivo is None:                                # respaldo: la cumbia sintetizada
+        if archivo is None and pista == "inicio_dia":
+            self.musica_off()  # Si falta el lo-fi, la previa queda sin música de fondo.
+            return
+        if archivo is None:
             s = self.sonidos.get("cumbia")
             if s and self.musica is None:
                 s.set_volume(0 if self.mudo else volumen)
                 self.musica = s.play(loops=-1)
             return
-        if self.pista == pista:
-            return
-        import pygame
+        if self.pista != pista:
+            self.musica_off()
+            self._reproducir(archivo, pista, volumen, bucle=True, entrada_ms=400)
+
+    def musica_final(self, nombre, volumen, *, bucle):
+        """Cada veredicto o desenlace ocupa en exclusiva el canal musical."""
         self.musica_off()
+        if not self.sonidos:
+            return
+        # Al avanzar rápido pueden seguir sonando el jingle o la denuncia de AlAire.
+        for efecto in self.sonidos.values():
+            efecto.stop()
+        archivo = _archivo(nombre)
+        if archivo is not None:
+            self._reproducir(archivo, nombre, volumen, bucle, 250 if bucle else 0)
+
+    def _reproducir(self, archivo, pista, volumen, bucle, entrada_ms):
+        import pygame
+        self.volumen_musica = volumen
         try:
             pygame.mixer.music.load(str(archivo))
             pygame.mixer.music.set_volume(0 if self.mudo else volumen)
-            pygame.mixer.music.play(loops=-1, fade_ms=400)
+            pygame.mixer.music.play(loops=-1 if bucle else 0, fade_ms=entrada_ms)
             self.pista = pista
-        except Exception:
+        except (pygame.error, OSError):
             self.pista = None
+
+    def pausar_musica(self):
+        if self.pista is not None:
+            import pygame
+            pygame.mixer.music.pause()
+
+    def reanudar_musica(self):
+        if self.pista is not None:
+            import pygame
+            pygame.mixer.music.set_volume(0 if self.mudo else self.volumen_musica)
+            pygame.mixer.music.unpause()
 
     def musica_off(self):
         if self.musica is not None:

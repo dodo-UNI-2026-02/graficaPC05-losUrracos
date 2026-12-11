@@ -12,3 +12,10 @@ assets_fuente/terceros/adarshs_prision/*.rar
 # candidatos de sonido bajados para probar (solo los elegidos van a assets_fuente/terceros/)
 assets_fuente/sonido/online/candidatos/
 assets_fuente/sonido/online/web/
+
+# Las descargas de Pixabay se usan en el juego local. Ver juego/assets/packs/CREDITOS.md.
+/juego/assets/sonidos/jhorly/musica_calle.mp3
+/juego/assets/sonidos/jhorly/musica_edicion.mp3
+/juego/assets/sonidos/jhorly/zumbido.mp3
+/juego/assets/sonidos/jhorly/11_final_contratado_discoteca.mp3
+/juego/assets/sonidos/jhorly/14_pantalla_carceleta.mp3
