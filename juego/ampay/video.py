@@ -35,11 +35,11 @@ class VideoCarceleta:
             audio = None
         return cls(fotogramas, audio)
 
-    def actualizar(self, mudo, bucle=False):
+    def actualizar(self, volumen, bucle=False):
         """Avanza con el reloj real para mantener el video a la par del audio."""
         ahora = pygame.time.get_ticks()
         if self.audio is not None:
-            self.audio.set_volume(0.0 if mudo else 1.0)
+            self.audio.set_volume(volumen)
         if self.inicio is None:
             self.inicio = ahora
             if self.audio is not None:

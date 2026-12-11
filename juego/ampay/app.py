@@ -8,7 +8,7 @@ from .sprites import Fuentes, crear_fondo
 
 
 class App:
-    def __init__(self, semilla=None, sonido=True, pantalla_completa=False):
+    def __init__(self, semilla=None, sonido=True, pantalla_completa=False, *, volumen=1.0):
         pygame.init()
         pygame.display.set_caption("Ampay TV · El urraco")
         banderas = pygame.SCALED | pygame.FULLSCREEN if pantalla_completa else 0
@@ -22,8 +22,15 @@ class App:
         self.reloj = pygame.time.Clock()
         self.f = Fuentes()
         self.son = Sonidos(sonido)
+        self.son.fijar_volumen(volumen)
         self.fondos = {}                    # un fondo por mapa (se dibuja la primera vez que se usa)
         self.boton_sonido = pygame.Rect(config.ANCHO - 22, 3, 19, 15)
+        self.panel_volumen = pygame.Rect(config.ANCHO - 151, self.boton_sonido.bottom + 3, 148, 32)
+        self.barra_volumen = self.panel_volumen.inflate(-20, 0)
+        self.barra_volumen.y += 21
+        self.barra_volumen.height = 4
+        self.volumen_abierto = False
+        self.arrastrando_volumen = False
         self.semilla = semilla
         self.partida = None
         self.ultima_foto = None
@@ -39,11 +46,12 @@ class App:
         return self.fondos[mapa_id]
 
     def dibujar_boton_sonido(self, s):
-        """Parlante en la esquina: clic (o M) para activar/desactivar el sonido."""
+        """Dibuja el parlante y, cuando se abre, el control de volumen."""
         r = self.boton_sonido
-        sobre = r.collidepoint(self.raton)
+        sobre = self.volumen_abierto or r.collidepoint(self.raton)
+        acento = (255, 230, 0)
         pygame.draw.rect(s, (20, 16, 28), r, border_radius=4)
-        pygame.draw.rect(s, (255, 230, 0) if sobre else (150, 140, 160), r, 1, border_radius=4)
+        pygame.draw.rect(s, acento if sobre else (150, 140, 160), r, 1, border_radius=4)
         x, y = r.x + 4, r.y + 4
         col = (250, 246, 236)
         s.fill(col, (x, y + 2, 3, 4))
@@ -54,6 +62,48 @@ class App:
         else:
             pygame.draw.arc(s, col, (x + 6, y, 5, 8), -1.2, 1.2, 1)
             pygame.draw.arc(s, col, (x + 7, y - 2, 7, 12), -1.2, 1.2, 1)
+
+        if self.volumen_abierto:
+            panel, barra = self.panel_volumen, self.barra_volumen
+            pygame.draw.rect(s, (20, 16, 28), panel, border_radius=4)
+            pygame.draw.rect(s, (150, 140, 160), panel, 1, border_radius=4)
+            fuente = self.f.chica()
+            etiqueta = fuente.render("VOLUMEN", True, col)
+            porcentaje = fuente.render(f"{self.son.volumen:.0%}", True, acento)
+            s.blit(etiqueta, (barra.left, panel.top + 5))
+            s.blit(porcentaje, (barra.right - porcentaje.get_width(), panel.top + 5))
+            x = barra.left + round((barra.width - 1) * self.son.volumen)
+            pygame.draw.rect(s, (94, 82, 106), barra, border_radius=2)
+            pygame.draw.rect(s, acento, (barra.left, barra.top, x - barra.left + 1, barra.height), border_radius=2)
+            pygame.draw.circle(s, col, (x, barra.centery), 4)
+
+    def _control_sonido(self, e):
+        if e.type == pygame.WINDOWFOCUSLOST:
+            self.arrastrando_volumen = False
+        if e.type not in (pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP, pygame.MOUSEMOTION, pygame.MOUSEWHEEL):
+            return False
+        sobre_boton = self.boton_sonido.collidepoint(self.raton)
+        sobre_panel = self.volumen_abierto and self.panel_volumen.collidepoint(self.raton)
+        presiono = e.type == pygame.MOUSEBUTTONDOWN and e.button == 1
+        solto = e.type == pygame.MOUSEBUTTONUP and e.button == 1
+        if presiono:
+            if sobre_boton:
+                self.volumen_abierto = not self.volumen_abierto
+                self.arrastrando_volumen = False
+                return True
+            if self.volumen_abierto and not sobre_panel:
+                self.volumen_abierto = self.arrastrando_volumen = False
+                return True                       # Cerrar el panel no dispara la cámara ni avanza la escena.
+            if sobre_panel and self.barra_volumen.inflate(16, 10).collidepoint(self.raton):
+                self.arrastrando_volumen = True
+        if self.arrastrando_volumen and (presiono or solto or e.type == pygame.MOUSEMOTION):
+            barra = self.barra_volumen
+            nivel = (self.raton[0] - barra.left) / (barra.width - 1)
+            self.son.fijar_volumen(round(nivel, 2))
+            if solto:
+                self.arrastrando_volumen = False
+            return True
+        return sobre_boton or sobre_panel
 
     def cambiar(self, escena):
         self.escena = escena
@@ -80,8 +130,7 @@ class App:
                 continue                           # el juego es puro mouse: el teclado no hace nada
             if hasattr(e, "pos") and e.type in (pygame.MOUSEMOTION, pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP):
                 self.raton = self._a_logico(e.pos)
-            if e.type == pygame.MOUSEBUTTONDOWN and e.button == 1 and self.boton_sonido.collidepoint(self.raton):
-                self.son.alternar_mudo()           # el clic en el parlante no llega a la escena (no toma foto)
+            if self._control_sonido(e):
                 continue
             self.escena.evento(e)
         self.escena.actualizar(dt)

@@ -138,7 +138,8 @@ class Sonidos:
 
     def __init__(self, activo=True):
         self.sonidos = {}
-        self.mudo = False
+        self.volumen = 1.0
+        self.volumenes_efectos = {}
         self.musica = None             # canal de la cumbia sintetizada (respaldo)
         self.pista = None              # Única pista musical activa, incluso si el video la pausa.
         self.volumen_musica = 0.35
@@ -172,8 +173,31 @@ class Sonidos:
     def tocar(self, nombre, volumen=1.0):
         s = self.sonidos.get(nombre)
         if s and not self.mudo:
-            s.set_volume(volumen)
+            self.volumenes_efectos[nombre] = volumen
+            s.set_volume(volumen * self.volumen)
             s.play()
+
+    @property
+    def mudo(self):
+        return self.volumen == 0
+
+    def fijar_volumen(self, nivel):
+        """Ajusta la mezcla sin reiniciar música ni efectos en curso."""
+        nivel = max(0.0, min(1.0, nivel))
+        if nivel == self.volumen:
+            return
+        self.volumen = nivel
+        self._aplicar_volumen_musica()
+        for nombre, volumen in self.volumenes_efectos.items():
+            self.sonidos[nombre].set_volume(volumen * nivel)
+
+    def _aplicar_volumen_musica(self):
+        volumen = self.volumen_musica * self.volumen
+        if self.musica is not None:
+            self.sonidos["cumbia"].set_volume(volumen)
+        if self.pista is not None:
+            import pygame
+            pygame.mixer.music.set_volume(volumen)
 
     def musica_on(self, volumen=0.35, pista="calle"):
         """Música en bucle. Cambia de pista si ya sonaba otra (calle -> edición)."""
@@ -187,12 +211,17 @@ class Sonidos:
         if archivo is None:
             s = self.sonidos.get("cumbia")
             if s and self.musica is None:
-                s.set_volume(0 if self.mudo else volumen)
+                self.musica_off()
+                s.set_volume(volumen * self.volumen)
                 self.musica = s.play(loops=-1)
+            else:
+                self._aplicar_volumen_musica()
             return
         if self.pista != pista:
             self.musica_off()
             self._reproducir(archivo, pista, volumen, bucle=True, entrada_ms=400)
+        else:
+            self._aplicar_volumen_musica()
 
     def musica_final(self, nombre, volumen, *, bucle):
         """Cada veredicto o desenlace ocupa en exclusiva el canal musical."""
@@ -211,7 +240,7 @@ class Sonidos:
         self.volumen_musica = volumen
         try:
             pygame.mixer.music.load(str(archivo))
-            pygame.mixer.music.set_volume(0 if self.mudo else volumen)
+            pygame.mixer.music.set_volume(volumen * self.volumen)
             pygame.mixer.music.play(loops=-1 if bucle else 0, fade_ms=entrada_ms)
             self.pista = pista
         except (pygame.error, OSError):
@@ -225,7 +254,7 @@ class Sonidos:
     def reanudar_musica(self):
         if self.pista is not None:
             import pygame
-            pygame.mixer.music.set_volume(0 if self.mudo else self.volumen_musica)
+            self._aplicar_volumen_musica()
             pygame.mixer.music.unpause()
 
     def musica_off(self):
@@ -236,12 +265,3 @@ class Sonidos:
             import pygame
             pygame.mixer.music.stop()
             self.pista = None
-
-    def alternar_mudo(self):
-        self.mudo = not self.mudo
-        vol = 0 if self.mudo else self.volumen_musica
-        if self.musica is not None:
-            self.musica.set_volume(vol)
-        if self.pista is not None:
-            import pygame
-            pygame.mixer.music.set_volume(vol)

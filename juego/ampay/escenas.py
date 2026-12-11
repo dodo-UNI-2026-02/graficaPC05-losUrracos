@@ -878,11 +878,11 @@ class Final(Escena):
             # El primer actualizar() inicia el audio propio del clip.
             if self.video.inicio is None:
                 self.app.son.pausar_musica()
-            if not self.video.actualizar(self.app.son.mudo):
+            if not self.video.actualizar(self.app.son.volumen):
                 self.video = None
                 self.app.son.reanudar_musica()
         if self.fase == 1 and self.video_tv is not None and self.t >= 2 * INTERVALO_PANELES_FINAL:
-            if not self.video_tv.actualizar(mudo=True, bucle=True):
+            if not self.video_tv.actualizar(volumen=0, bucle=True):
                 self.video_tv = None
         if self.estado == "victoria" and self.fase == 0 and random.random() < dt * 4:
             self.part.agregar(random.uniform(0, 640), -5, "confeti", 3)

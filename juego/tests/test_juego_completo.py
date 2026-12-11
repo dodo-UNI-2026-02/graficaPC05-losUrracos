@@ -65,7 +65,7 @@ class TestJuegoCompleto(unittest.TestCase):
         app.paso([], bot.DT)
         self.assertIsInstance(app.escena, Edicion)
 
-    def test_parlante_silencia_sin_tomar_foto(self):
+    def test_parlante_abre_y_ajusta_volumen_sin_tomar_fotos(self):
         app = App(semilla=5, sonido=False)
         app.nueva_partida()
         for _ in range(30):
@@ -73,11 +73,41 @@ class TestJuegoCompleto(unittest.TestCase):
         app.paso([bot.ev_clic((320, 200))], bot.DT)
         calle = app.escena
         boton = app.boton_sonido.center
-        app.paso([bot.ev_mover(boton), bot.ev_clic(boton)], bot.DT)
-        self.assertTrue(app.son.mudo)
-        self.assertEqual(calle.fotos, [])                        # el clic no llegó a la cámara
         app.paso([bot.ev_clic(boton)], bot.DT)
+        self.assertTrue(app.volumen_abierto)
+        self.assertEqual(app.son.volumen, 1.0)
+
+        barra = app.barra_volumen
+        app.paso([bot.ev_clic(barra.center)], bot.DT)
+        self.assertAlmostEqual(app.son.volumen, 0.5, delta=0.01)
+        app.paso([bot.ev_mover((barra.left - 30, barra.centery))], bot.DT)
+        self.assertTrue(app.son.mudo)
+        app.paso([bot.ev_mover((barra.right + 2, barra.centery))], bot.DT)
+        self.assertEqual(app.son.volumen, 1.0)
+        x = barra.left + round((barra.width - 1) * 0.25)
+        y = barra.bottom + 40   # soltar fuera del panel termina el arrastre
+        soltar = pygame.event.Event(pygame.MOUSEBUTTONUP, button=1, pos=(x * config.ESCALA, y * config.ESCALA))
+        app.paso([soltar, bot.ev_mover((300, 200))], bot.DT)
+        self.assertEqual(app.son.volumen, 0.25)
+
+        app.paso([bot.ev_clic((300, 200))], bot.DT)
+        self.assertFalse(app.volumen_abierto)
+        self.assertEqual(calle.fotos, [])                        # el clic de cierre no llegó a la cámara
+        app.paso([bot.ev_clic(boton)], bot.DT)
+        app.paso([bot.ev_clic(boton)], bot.DT)
+        self.assertFalse(app.volumen_abierto)
         self.assertFalse(app.son.mudo)
+        app.paso([bot.ev_clic((300, 200))], bot.DT)
+        self.assertEqual(len(calle.fotos), 1)
+
+    def test_el_volumen_se_conserva_al_empezar_partida(self):
+        app = App(semilla=5, sonido=False, volumen=0)
+        self.assertTrue(app.son.mudo)
+        app.paso([bot.ev_clic(app.boton_sonido.center), bot.ev_clic(app.barra_volumen.center)], bot.DT)
+        self.assertAlmostEqual(app.son.volumen, 0.5, delta=0.01)
+        volumen = app.son.volumen
+        app.nueva_partida()
+        self.assertEqual(app.son.volumen, volumen)
 
     def test_el_teclado_no_hace_nada(self):
         app = App(semilla=5, sonido=False)
@@ -160,9 +190,14 @@ class TestJuegoCompleto(unittest.TestCase):
             self.assertEqual(eventos, [])
             for i in range(len(video.fotogramas)):
                 reloj.return_value = 1000 + (i * 1000 + FPS_CARCELETA - 1) // FPS_CARCELETA
+                if i == 1:
+                    app.son.fijar_volumen(0)
+                if i == 2:
+                    app.son.fijar_volumen(0.65)
                 final.actualizar(1 / FPS_CARCELETA)
                 self.assertEqual(video.indice, i)
                 self.assertEqual(eventos, ["pausa", "video"])
+                audio.set_volume.assert_called_with(app.son.volumen)
             reloj.return_value += 100
             final.actualizar(0.1)
             self.assertIsNone(final.video)

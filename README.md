@@ -60,7 +60,7 @@ El juego es **puro mouse** (el teclado no hace nada).
 | Rueda / clic derecho | Zoom (3 niveles) |
 | Botón «¡AL CANAL!» (abajo, junto al rollo) | Terminar el día y pasar a la sala de edición (parpadea con el rollo lleno) |
 | Botones de la sala de edición | Elegir foto, elegir uno de los 3 titulares y salir al aire |
-| Parlante (esquina superior derecha) | Activar / desactivar el sonido, en cualquier pantalla |
+| Parlante (esquina superior derecha) | Abrir la barra de volumen en cualquier pantalla. Haz clic o arrastra para ajustar la música, los efectos y el audio del video. 0 % silencia el juego. Otro clic en el parlante o fuera del panel lo cierra. |
 | Botones del final | Jugar de nuevo · salir |
 
 **Un día (≈46 s de calle, de 16:00 a 01:00):** pescas a famosos con algo al lado (3 fotos) → eliges la foto y el

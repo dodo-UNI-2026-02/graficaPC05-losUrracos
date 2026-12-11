@@ -1,6 +1,7 @@
 """Tests de los filtros de imagen, los titulares y los sonidos generados."""
 import random
 import unittest
+from unittest.mock import Mock, patch
 
 import numpy as np
 
@@ -154,8 +155,46 @@ class TestSonido(unittest.TestCase):
         s = sonido.Sonidos(activo=False)
         s.tocar("obturador")
         s.musica_on()
-        s.alternar_mudo()
+        s.fijar_volumen(0)
         s.musica_off()
+
+    def test_volumen_maestro_ajusta_musica_y_efectos_en_curso(self):
+        s = sonido.Sonidos(activo=False)
+        efecto = s.sonidos["pop"] = Mock()
+        with patch("ampay.sonido._archivo", return_value="musica.mp3"), patch("pygame.mixer.music") as musica:
+            s.fijar_volumen(0.5)
+            s.musica_on(0.4)
+            musica.set_volume.assert_called_with(0.2)
+            s.tocar("pop", 0.8)
+            efecto.set_volume.assert_called_with(0.4)
+            s.pausar_musica()
+            s.fijar_volumen(-1)
+            self.assertTrue(s.mudo)
+            musica.set_volume.assert_called_with(0)
+            efecto.set_volume.assert_called_with(0)
+            s.tocar("pop", 0.8)
+            s.fijar_volumen(2)
+            self.assertEqual(s.volumen, 1)
+            s.reanudar_musica()
+            musica.set_volume.assert_called_with(0.4)
+            efecto.set_volume.assert_called_with(0.8)
+            musica.pause.assert_called_once()
+            musica.unpause.assert_called_once()
+            musica.play.assert_called_once()
+            efecto.play.assert_called_once()
+
+    def test_cumbia_de_respaldo_respeta_el_volumen(self):
+        s = sonido.Sonidos(activo=False)
+        cumbia = s.sonidos["cumbia"] = Mock()
+        with patch("ampay.sonido._archivo", side_effect=["calle.mp3", None]), patch("pygame.mixer.music") as musica:
+            s.musica_on(0.4)
+            s.fijar_volumen(0.5)
+            s.musica_on(0.4, "edicion")
+            musica.stop.assert_called_once()
+            cumbia.set_volume.assert_called_with(0.2)
+            s.fijar_volumen(0.25)
+            cumbia.set_volume.assert_called_with(0.1)
+            cumbia.play.assert_called_once_with(loops=-1)
 
 
 if __name__ == "__main__":
