@@ -228,7 +228,6 @@ class InicioDia(Escena):
         self.elenco = list(p.elenco)
         self.perseguidos = p.perseguidos
         app.son.musica_on(0.3, "inicio_dia")
-        app.son.tocar("jingle", 0.6)
 
     def evento(self, e):
         if self.t > 0.6 and self.continuar(e):
