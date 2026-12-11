@@ -924,9 +924,10 @@ class Final(Escena):
 URRACO = ("Male4", 3)          # el urraco con los packs: el personaje de Szadi con chaleco
 
 
-def urraco_szadi(s, x, y, escala, mira="U", paso=0.0):
-    """El urraco de Szadi escalado, con los pies en (x, y). Devuelve la esquina de arriba a la izquierda."""
-    hoja, v = packs.hoja_propia("urraco") or URRACO           # con gorra y cámara si está su hoja retocada
+def urraco_szadi(s, x, y, escala, mira="U", paso=0.0, contratado=False):
+    """El urraco de Szadi escalado, con los pies en (x, y). Devuelve la esquina de arriba a la izquierda.
+    Usa su hoja retocada (con cámara) y, si está contratado, la del chaleco rosa del canal con el logo."""
+    hoja, v = ((contratado and packs.hoja_propia("urraco_contratado")) or packs.hoja_propia("urraco") or URRACO)
     fila = v * 3 + {"D": 1, "U": 2}[mira]
     col = 4 + int(paso * 1.3) % 4 if paso > 0 else 0
     img = pygame.transform.scale_by(packs._cuadro(hoja, fila, col, False), escala)
@@ -938,8 +939,8 @@ def urraco_szadi(s, x, y, escala, mira="U", paso=0.0):
 def urraco_espalda(s, x, y, escala=4, chaleco=True, paso=0.0):
     """El urraco visto de espaldas (x, y = pies). Con chaleco del canal y el logo de la urraca en la espalda."""
     if packs.activo():
-        ox, oy = urraco_szadi(s, x, y, escala, "U", paso)
-        if chaleco:
+        ox, oy = urraco_szadi(s, x, y, escala, "U", paso, chaleco)
+        if chaleco and not packs.hoja_propia("urraco_contratado"):   # sin su hoja, el logo va por código
             _logo_urraca(s, ox + 16 * escala, oy + 27 * escala, escala * 0.8)
         return
     c = pygame.Surface((30, 40), pygame.SRCALPHA)
@@ -1036,31 +1037,52 @@ def _esquina_diarios(c):
     _kenney_1x2(c, (167, 194), 92, 96, 1)                        # señal de calle
 
 
+def _discoteca(s, f, t, cx):
+    """La discoteca al fondo de la avenida: fachada oscura, letrero de neón que parpadea y una pareja saliendo."""
+    for i, ang in enumerate((-0.5, 0.45)):                       # reflectores barriendo el cielo
+        a = ang + 0.35 * math.sin(t * 0.9 + i * 2)
+        haz = pygame.Surface((config.ANCHO, 200), pygame.SRCALPHA)
+        bx, by = cx + (-80 if i == 0 else 80), 120
+        pygame.draw.polygon(haz, (255, 240, 200, 50), [(bx, by), (bx + math.sin(a) * 260 - 22, by - 200),
+                                                       (bx + math.sin(a) * 260 + 22, by - 200)])
+        s.blit(haz, (0, 0))
+    s.fill((38, 26, 58), (cx - 130, 96, 260, 96))                # fachada
+    s.fill((26, 18, 42), (cx - 130, 96, 260, 6))
+    for i, wx in enumerate(range(cx - 118, cx + 118, 30)):        # ventanas con luces de colores
+        if abs(wx + 9 - cx) > 30:
+            on = (int(t * 3) + i) % 3
+            s.fill(((255, 46, 136), (0, 208, 255), (255, 230, 0))[on], (wx, 136, 18, 22))
+            s.fill((20, 14, 32), (wx + 8, 136, 2, 22))
+    prendido = int(t * 2.5) % 5 != 0                             # el neón titila cada tanto
+    s.fill((20, 14, 30), (cx - 92, 104, 184, 26))
+    pygame.draw.rect(s, (255, 46, 136) if prendido else (110, 40, 80), (cx - 92, 104, 184, 26), 2)
+    texto(s, f.titulo(20), "DISCO LA CUMBIA", (cx, 105), (0, 230, 255) if prendido else (40, 90, 110),
+          borde=TINTA, centro=True)
+    s.fill((255, 200, 90), (cx - 20, 150, 40, 42))               # la puerta, con luz adentro
+    s.fill((20, 14, 30), (cx - 22, 148, 44, 3))
+    for i in range(7):                                           # alfombra roja
+        s.fill((200, 30, 50), (cx - 18 - i, 192 - 0 + i // 2, 36 + 2 * i, 1))
+    if packs.activo():                                           # la pareja que sale (el próximo ampay)
+        packs.dibujar(s, ("Female2", 2), cx - 6, 192, (1, 0.3), t * 4, True, 0)
+        packs.dibujar(s, ("Male1", 1), cx + 8, 192, (-1, 0.3), t * 4, True, 1)
+        s.fill((30, 30, 30), (cx + 48, 160, 1, 1))
+        packs.dibujar(s, ("Male3", 3), cx + 34, 192, (0, 1), 0, False, 2)      # el portero
+
+
 def final_contratado(s, f, t):
-    """Final bueno: de espaldas, con el chaleco del canal, rumbo al Congreso. CONTINUARÁ..."""
-    _cielo(s, (0, 0, config.ANCHO, 210), (255, 120, 80), (255, 210, 140))
-    pygame.draw.circle(s, (255, 235, 160), (320, 150), 34)
-    # el Congreso al fondo: edificio neoclásico con cúpula y bandera
+    """Final bueno: de noche, con el chaleco del canal, rumbo a la discoteca a cazar el próximo ampay. CONTINUARÁ..."""
+    _cielo(s, (0, 0, config.ANCHO, 200), (20, 14, 50), (120, 50, 110))
+    for i in range(40):                                          # estrellas
+        sx, sy = (i * 137) % config.ANCHO, (i * 71) % 90
+        if (i + int(t * 2)) % 7:
+            s.fill((240, 230, 255), (sx, sy, 1, 1))
     cx = 320
-    s.fill((215, 200, 175), (cx - 120, 110, 240, 80))
-    pygame.draw.polygon(s, (230, 215, 190), [(cx - 70, 110), (cx + 70, 110), (cx, 84)])
-    pygame.draw.ellipse(s, (200, 185, 160), (cx - 26, 62, 52, 40))
-    s.fill((200, 185, 160), (cx - 26, 82, 52, 30))
-    for i in range(9):
-        s.fill((245, 235, 215), (cx - 100 + i * 25, 116, 8, 70))
-    s.fill((180, 165, 140), (cx - 120, 186, 240, 6))
-    s.fill((90, 80, 70), (cx - 1, 40, 2, 26))
-    ondea = int(2 * math.sin(t * 4))
-    s.fill(ROJO, (cx + 1, 40 + ondea, 7, 10))
-    s.fill(BLANCO, (cx + 8, 40 + ondea, 7, 10))
-    s.fill(ROJO, (cx + 15, 40 + ondea, 7, 10))
-    texto(s, f.titulo(14), "CONGRESO", (cx, 160), (120, 100, 80), centro=True)
+    _discoteca(s, f, t, cx)
     # la avenida en perspectiva
-    s.fill((150, 175, 110), (0, 192, config.ANCHO, config.ALTO - 192))
-    s.fill((190, 185, 170), (0, 192, config.ANCHO, 6))
-    pygame.draw.polygon(s, (70, 70, 80), [(cx - 40, 192), (cx + 40, 192), (config.ANCHO + 140, config.ALTO),
+    s.fill((40, 60, 50), (0, 192, config.ANCHO, config.ALTO - 192))
+    s.fill((110, 105, 120), (0, 192, config.ANCHO, 6))
+    pygame.draw.polygon(s, (50, 48, 62), [(cx - 40, 192), (cx + 40, 192), (config.ANCHO + 140, config.ALTO),
                                           (-140, config.ALTO)])
-    s.fill((120, 160, 90), (0, 192, cx - 40, 2))
     for i in range(6):
         k = ((t * 0.4 + i / 6) % 1)
         y = 194 + k * k * 170
@@ -1074,7 +1096,7 @@ def final_contratado(s, f, t):
     # CONTINUARÁ...
     if t > 1.0:
         txt = "CONTINUARÁ..."[:int((t - 1.0) * 10)]
-        texto(s, f.titulo(34), txt, (418, 268), AMARILLO, borde=TINTA, ancho_borde=3)
+        texto(s, f.titulo(34), txt, (400, 250), AMARILLO, borde=TINTA, ancho_borde=3)
     texto(s, f.titulo(22), "EL URRACO OFICIAL DE AMPAY TV", (320, 8), BLANCO, borde=TINTA, centro=True, ancho_borde=2)
 
 
@@ -1145,6 +1167,36 @@ def _panel_periodicos(s, f, t):
         burbuja(s, f, 140, 150, f"¡{DIARIO_CERO} a un sol!")
 
 
+def _tambito_abajo(s, t):
+    """Piso de losetas, refrigeradora de bebidas a la izquierda y caja registradora a la derecha."""
+    s.fill((150, 150, 140), (0, 160, 200, 4))                    # zócalo
+    for fy, y in enumerate(range(164, 280, 14)):                 # losetas
+        for fx, x in enumerate(range(0, 200, 20)):
+            s.fill((228, 228, 220) if (fx + fy) % 2 else (200, 200, 192), (x, y, 20, 14))
+    # refrigeradora de bebidas
+    s.fill(TINTA, (2, 140, 44, 104))
+    s.fill((60, 120, 200), (4, 142, 40, 100))
+    s.fill((190, 225, 245), (8, 150, 32, 76))
+    for fila, y in enumerate((154, 172, 190, 208)):
+        s.fill((150, 160, 170), (8, y + 14, 32, 2))
+        for i in range(5):
+            s.fill([ROJO, VERDE, NARANJA, CIAN, AMARILLO][(i + fila) % 5], (10 + i * 6, y + 3, 4, 11))
+    s.fill(BLANCO, (36, 180, 2, 14))                             # manija
+    texto_chico = pygame.font.Font(None, 12)
+    texto(s, texto_chico, "HELADAS", (24, 230), BLANCO, centro=True)
+    # mostrador con la caja registradora
+    s.fill(TINTA, (150, 170, 52, 80))
+    s.fill((200, 40, 40), (152, 172, 50, 78))
+    s.fill((150, 25, 30), (152, 172, 50, 6))
+    s.fill(BLANCO, (156, 196, 42, 10))
+    s.fill(TINTA, (158, 148, 34, 24))                            # caja registradora
+    s.fill((150, 150, 158), (160, 150, 30, 20))
+    s.fill((40, 90, 60), (163, 153, 14, 6))
+    s.fill((120, 255, 150), (165, 155, 6 if int(t * 2) % 2 else 9, 2))
+    for i in range(3):
+        s.fill((90, 90, 98), (163 + i * 6, 162, 4, 3))
+
+
 def _panel_tambito(s, f, t, imagen_tv=None):
     s.fill((235, 235, 225))                                      # tienda de barrio por dentro
     s.fill((200, 40, 40), (0, 0, 200, 22))
@@ -1169,17 +1221,9 @@ def _panel_tambito(s, f, t, imagen_tv=None):
         s.blit(pygame.transform.smoothscale(imagen_tv, encuadre.size), encuadre)
     s.fill(ROSA, (95, 84, 90, 11))
     texto(s, f.chica(), "AMPAY TV ¡EN VIVO!", (140, 84), AMARILLO, centro=True)
-    s.fill((170, 120, 80), (0, 200, 200, 70))                    # mostrador
-    s.fill((140, 95, 60), (0, 200, 200, 5))
-    urraco_espalda(s, 120, 236, 3, False)                        # de espaldas, mirando la tele
-    if packs.activo() and packs.hay(packs.INTERIOR):           # mostrador de madera (Roguelike Indoors)
-        for fila in range(2):
-            for col, x in enumerate(range(0, 200, 32)):
-                s.blit(packs.pieza_interior((432, 433, 434)[col % 3] - 27 * (1 - fila), 2), (x, 206 + fila * 32))
-    else:
-        s.fill((170, 120, 80), (0, 206, 200, 64))
-    s.fill((200, 40, 40), (100, 206, 44, 18))                    # polo del uniforme asomando
-    texto(s, f.chica(), "suspiro...", (40, 180), (110, 110, 110))
+    _tambito_abajo(s, t)
+    urraco_espalda(s, 96, 246, 3, False)                         # de pie en el pasillo, mirando la tele
+    texto(s, f.chica(), "suspiro...", (122, 128), (110, 110, 110))
 
 
 def final_carceleta(s, f, t):

@@ -23,7 +23,7 @@ Cada pack, con su licencia, está en `juego/assets/packs/CREDITOS.md`. Lo que tr
 | Efectos en la calle | 6 | 6 | 0 | 0 | Código |
 | Magoly | 4 | 2 | 0 | 4 (base de Jorly en Piskel + lentes y bocas) | Aseprite |
 | Interfaz | 23 | 23 | 0 | 0 | Código |
-| Finales | 9 | 9 | 5 en parte (Kenney y prisión) | urraco con cámara | Pack + código (urraco, Congreso, carta, textos), más el video de Jorly |
+| Finales | 9 | 9 | 5 en parte (Kenney y prisión) | urraco con cámara y urraco contratado | Pack + Aseprite + código (discoteca, Tambito, carta, textos), más el video de Jorly |
 | **Imágenes** | **94** | **92** | **46** | **19** | |
 | Sonido | 9 | 8 | 0 | 0 | Sintetizado por código, más el audio del zip de Jorly |
 | Fuentes | 3 | | | | Las del sistema (Impact, Arial Bold, Consolas Bold) |
@@ -122,8 +122,8 @@ rehacen muchas veces pierden calidad. Si se pule, se hace en Aseprite o en el mi
 
 | Asset | Cant. | Código | Pack descargado | Aseprite | Usa hoy |
 |---|---|---|---|---|---|
-| Contratado (fondo + urraco caminando) | 2 | ✔ | ✔ en parte: árboles y postes del RPG Urban | | Pack + código (el Congreso y el urraco) |
-| Sin chamba (3 paneles + tele del Tambito) | 4 | ✔ | ✔ en parte: fachada del canal y esquina (RPG Urban), anaqueles y mostrador (Roguelike Indoors) | | Pack + código (la tele usa el video de Jorly) |
+| Contratado (fondo + urraco caminando) | 2 | ✔ | ✔ en parte: árboles y postes del RPG Urban | ✔ urraco contratado (`famosos/urraco_contratado.aseprite`: chaleco rosa del canal y logo en espalda y pecho) | Pack + Aseprite + código (la discoteca de noche, con neón, reflectores y una pareja saliendo) |
+| Sin chamba (3 paneles + tele del Tambito) | 4 | ✔ | ✔ en parte: fachada del canal y esquina (RPG Urban), anaqueles (Roguelike Indoors) | | Pack + código: el Tambito tiene piso de losetas, refrigeradora de bebidas y caja registradora, y el urraco de pie mirando la tele (que usa el video de Jorly) |
 | Carceleta (celda, carta, animación) | 3 | ✔ | ✔ la celda: muro, piso y reja (prisión de Adarsh S) | | Pack + código (carta) + video de Jorly (`assets/carceleta.zip`) |
 
 El urraco de los finales sale del **Male4 v3** de Szadi (chaleco sobre polo a rayas) con su hoja propia en Aseprite
@@ -155,6 +155,7 @@ sola cerradura a la derecha.
 | Brenda Brillo | Aseprite | Corona de reina en lugar del lazo | `famosos/brenda.aseprite` |
 | Susy Diez | Aseprite | Banda cruzada | `famosos/susy.aseprite` |
 | Urraco | Aseprite | Cámara al pecho | `famosos/urraco.aseprite` |
+| Urraco contratado | Aseprite | Chaleco rosa del canal y logo de la urraca | `famosos/urraco_contratado.aseprite` |
 | Magoly | Piskel (Jorly) + Aseprite | Lentes de sol de diva y 4 bocas | `magoly/magoly.aseprite` |
 | Combi y combi navideña | Aseprite | Dibujadas desde cero, sin cobrador | `vehiculos/` |
 | Carretillas (4) | Aseprite | Dibujadas desde cero | `carritos/carritos.aseprite` |

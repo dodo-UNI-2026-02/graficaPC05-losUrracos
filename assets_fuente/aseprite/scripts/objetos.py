@@ -177,6 +177,33 @@ def urraco():
     return base, a
 
 
+CHALECO_CANAL = {(57, 62, 53): (130, 18, 70), (78, 85, 73): (196, 30, 104), (117, 126, 110): (240, 86, 156)}
+LOGO_ESPALDA = [".wwwww.",          # urraca blanca y negra con pico amarillo, sobre óvalo blanco
+                "wwwwkyw",
+                "wkkkkkw",
+                "kwkkwww",
+                ".wyyyw."]           # franja amarilla = «AMPAY TV»
+LOGO_PECHO = ["wk", "ky"]
+
+
+def urraco_contratado(urraco_hoja):
+    """El urraco con el chaleco del canal (rosa Ampay) y el logo de la urraca en la espalda y el pecho."""
+    a = urraco_hoja.copy()
+    for fila in range(3):
+        for col in range(R.COLS):
+            fr = R.cuadro(a, fila, col)
+            for y in range(18, 31):
+                for x in range(R.W):
+                    c = tuple(int(v) for v in fr[y, x, :3])
+                    if fr[y, x, 3] and c in CHALECO_CANAL:
+                        fr[y, x, :3] = CHALECO_CANAL[c]
+    d = R.desplazamientos(a)
+    pal = {"w": (250, 248, 240, 255), "k": (18, 16, 24, 255), "y": (255, 215, 30, 255)}
+    R.estampar(a, 2, LOGO_ESPALDA, (13, 22), pal, d)
+    R.estampar(a, 1, LOGO_PECHO, (18, 21), pal, d)
+    return a
+
+
 def main():
     for nombre, (f1, f2) in {"combi": ((210, 35, 40), (250, 200, 30)),
                              "combi_navidad": ((30, 150, 60), (210, 35, 40))}.items():
@@ -186,6 +213,7 @@ def main():
         guardar(fn(), "carritos", nombre)
     base, a = urraco()
     guardar(a, "famosos", "urraco", base)
+    guardar(urraco_contratado(a), "famosos", "urraco_contratado", a)
 
 
 if __name__ == "__main__":

@@ -18,7 +18,7 @@ Nochebuena en el centro): tienes que llenar la barra de **rating** con chismes.
 
 | Final | Cuándo | Qué se ve |
 |---|---|---|
-| **Contratado** | Llenas o superas la barra de rating | De espaldas, con el chaleco del canal y la urraca en la espalda, caminando hacia el Congreso. «CONTINUARÁ...» |
+| **Contratado** | Llenas o superas la barra de rating | De espaldas, con el chaleco rosa del canal y la urraca en la espalda, caminando de noche hacia una discoteca a cazar el próximo ampay. «CONTINUARÁ...» |
 | **Sin chamba** | No llenas la barra | Imagen partida en 3: sales del canal con tu cajita, vendes el Diario Cero en la esquina y miras a Magoly en la tele de El Tambito |
 | **Carceleta** | Dos denuncias por difamación (tres titulares INVENTADOS seguidos) | Tras las rejas te llega una carta del canal: te felicitan por tu trabajo... pero no contratan a alguien que está en cana |
 
