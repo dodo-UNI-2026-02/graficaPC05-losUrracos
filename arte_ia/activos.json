@@ -1,5 +1,5 @@
 {
-  "_nota": "Assets de la prueba. 'sujeto' describe QUÉ es; el estilo se agrega aparte. Nunca se usan nombres de personas reales. 'final' = tamaño en píxeles del juego (pantalla de 640x360).",
+  "_nota": "Assets de la prueba. 'sujeto' describe qué representa cada pieza del juego. El estilo se agrega aparte. Nunca se usan nombres de personas reales. 'final' = tamaño en píxeles del juego (pantalla de 640x360).",
   "activos": {
     "cuerwen": {
       "tipo": "sprite",

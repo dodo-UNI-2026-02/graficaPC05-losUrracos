@@ -1,4 +1,4 @@
-# Arte con IA para Ampay TV: Stable Diffusion → Aseprite
+# Arte para Ampay TV con Stable Diffusion y Aseprite
 
 El profesor aprobó usar IA, pero sin resultados genéricos. Por eso este flujo **no parte de un prompt suelto**:
 parte del juego que ya existe y de una gráfica popular peruana concreta, y termina en archivos de Aseprite que el
@@ -6,12 +6,12 @@ equipo puede retocar a mano.
 
 ## El flujo
 
-| Paso | Quién | Qué hace | Archivo |
+| Paso | Herramienta | Qué hace | Archivo |
 |---|---|---|---|
-| 1. Boceto | Python y el juego | Exporta los muñecos, carritos, retrato y mapas **desde el código del juego** (pose, colores de cada famoso, ubicación de los locales). | `bocetos.py` → `bocetos/` |
+| 1. Boceto | Python | Exporta los muñecos, carritos, retrato y mapas **desde el código del juego** (pose, colores de cada famoso, ubicación de los locales). | `bocetos.py` → `bocetos/` |
 | 2. Estilo | Stable Diffusion | Reinterpreta cada boceto (img2img) con el prompt del estilo. La composición sigue al juego y el estilo lo pone SD. | `generar.py` → `pruebas/sd/` |
 | 3. Limpieza | Python + Aseprite | Quita el fondo y las manchas sueltas, reduce al tamaño del juego y Aseprite fija la **paleta propia del estilo**, el tramado y el contorno. Guarda un `.aseprite` editable. | `postprocesar.py`, `aseprite/paletizar.lua` → `pruebas/assets/` |
-| 4. Elegir | Python | Maqueta de la calle con cada estilo, y láminas por asset que comparan tandas y estilos. | `hoja.py` → `pruebas/<tanda>/hojas/`; `comparar.py` → `comparacion/` |
+| 4. Elegir | Python | Prepara una maqueta de la calle con cada estilo y láminas que comparan las distintas versiones de cada pieza. | `hoja.py` → `pruebas/<tanda>/hojas/`; `comparar.py` → `comparacion/` |
 | 5. Mano | Equipo | Retoque en Aseprite: caras, animación de caminar (9 cuadros), detalles. | `.aseprite` |
 
 Los textos (nombres, titulares, logo) **no los hace la IA**: se escriben con las fuentes del juego.

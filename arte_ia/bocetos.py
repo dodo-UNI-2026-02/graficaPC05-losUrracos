@@ -1,4 +1,4 @@
-"""Paso 1 del flujo: se exportan los bocetos desde el propio juego (lo que ya está dibujado por código).
+"""Exporta los bocetos que el juego ya dibuja por código.
 
 SD no inventa la composición: parte de estos bocetos (img2img). Así se respetan la pose, los colores de cada famoso
 y la plantilla de los mapas (las puertas de los locales están donde la simulación las espera).

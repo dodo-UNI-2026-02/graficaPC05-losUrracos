@@ -1,5 +1,5 @@
 {
-  "_nota": "Cuatro direcciones de arte para Ampay TV. Cada estilo nace de una gráfica popular peruana concreta (no de 'pixel art' genérico). SD genera a partir de un prompt, el posproceso fija la paleta y Aseprite deja el archivo editable.",
+  "_nota": "Cuatro direcciones de arte para Ampay TV basadas en distintas gráficas populares peruanas. Stable Diffusion genera a partir de cada descripción, el posproceso fija la paleta y Aseprite deja el archivo editable.",
   "estilos": {
     "A_cartel_chicha": {
       "nombre": "Cartel chicha",
