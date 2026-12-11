@@ -129,14 +129,20 @@ class Mundo:
         playa = mapa.id == "playa"
         for (tipo, n), (cx, cy) in zip((("chica", 3), ("musculoso", 3)), puntos):
             miembros = []
+            separacion = 11
+            if config.ARTE == "packs":
+                if tipo == "musculoso":
+                    separacion = 22
+                elif playa:
+                    separacion = 20
             for k in range(n):
-                p = Persona(f"{tipo}_{k}", tipo, cx + (k - 1) * 11, cy + rng.uniform(-3, 3), vel=24, rng=rng)
+                p = Persona(f"{tipo}_{k}", tipo, cx + (k - 1) * separacion, cy + rng.uniform(-3, 3), vel=24, rng=rng)
                 p.datos.update(piel=rng.choice(PIELES), playa=playa, k=k,
                                pelo=rng.choice([(20, 20, 20), (110, 60, 30), RUBIO_GRUPO]),
                                ropa=rng.choice([ROSA, CIAN, AMARILLO, VERDE, NARANJA, MORADO]))
                 miembros.append(p)
                 self.entidades.append(p)
-            self.grupos[tipo] = dict(centro=(cx, cy), miembros=miembros, timer=rng.uniform(12, 18))
+            self.grupos[tipo] = dict(centro=(cx, cy), miembros=miembros, timer=rng.uniform(12, 18), separacion=separacion)
         self.carritos = []
         for i, (tipo, x0, x1, y) in enumerate(mapa.carritos):
             c = Persona(f"carrito_{tipo}", "carrito", rng.uniform(x0, x1), y, vel=9, rng=rng)
@@ -322,8 +328,9 @@ class Mundo:
         cx, cy = g["centro"]
         for p in g["miembros"]:
             k = p.datos["k"]
-            if p.objetivo is None and math.dist((p.x, p.y), (cx + (k - 1) * 11, cy)) > 3:
-                p.ir_a(cx + (k - 1) * 11, cy + (k % 2) * 3)
+            x = cx + (k - 1) * g["separacion"]
+            if p.objetivo is None and math.dist((p.x, p.y), (x, cy)) > 3:
+                p.ir_a(x, cy + (k % 2) * 3)
             if not p.avanzar(dt):
                 continue
             p.mira = (1.0 if k == 0 else (-1.0 if k == 2 else 0.0), 0.0 if k != 1 else 1.0)

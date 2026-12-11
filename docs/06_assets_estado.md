@@ -17,7 +17,7 @@ Cada pack, con su licencia, está en `juego/assets/packs/CREDITOS.md`. Lo que tr
 
 | Grupo | Assets | Código | Pack | Aseprite | Usa hoy |
 |---|---|---|---|---|---|
-| Personajes de la calle | 39 | 39 | 33 (Szadi + perro de Shepardskin) | 8 famosos (5 Aseprite + 3 de Jorly en Piskel) | Pack; esos 8 con su hoja propia |
+| Personajes de la calle | 39 | 39 | 33 (Szadi + perro de Shepardskin) | 8 famosos, 3 chicas de playa y 3 musculosos | Pack y hojas propias |
 | Carritos y vehículos | 7 | 7 | 5 (Pixel Vehicle de Kenney) | 6 (4 carretillas, combi y combi navideña) | Aseprite, salvo la cuatrimoto (pack) |
 | Fondos de los mapas | 6 | 6 | 3 en parte (Kenney) | 0 | Pack + decorados por código |
 | Efectos en la calle | 6 | 6 | 0 | 0 | Código |
@@ -35,10 +35,15 @@ Cada pack, con su licencia, está en `juego/assets/packs/CREDITOS.md`. Lo que tr
 | Famosos | 17 | ✔ | ✔ Szadi (una variante por famoso, ver tabla abajo) | | Pack | Su rasgo propio (cachos con luces, lentes, lámpara, casco, banda, micro…) y ropa moderna. Hoy se distinguen solo por el color y el nombre. |
 | Rivales (Peluchón y Yiyí) | 2 | ✔ | ✔ Szadi | | Pack | Cámara al hombro (Peluchón) y micro (Yiyí). |
 | Extras | 6 | ✔ | ✔ Szadi (toman las variantes libres del día) | | Pack | Ropa de calle en lugar de túnicas. |
-| Chicas | 6 | ✔ | ✔ Szadi (3 de calle; en la playa usan las mismas) | | Pack | Las 3 en bikini. |
-| Musculosos | 6 | ✔ | ✔ Szadi (3 de calle; en la playa usan los mismos) | | Pack | Brazos grandes, bividí, short y el cuadro de «sacar músculo». |
+| Chicas | 6 | ✔ | ✔ Szadi (3 de calle) | ✔ Piskel (3 en bikini) | Szadi en el barrio y el centro, Piskel en la playa | |
+| Musculosos | 6 | ✔ | ✔ Szadi (3 de respaldo) | ✔ Piskel (3 en short) | Piskel en los tres mapas | |
 | Vendedor de carrito | 1 | ✔ | ✔ Szadi (Male3 v2, señor calvo de bigote) | | Pack | Pose de empujar. |
 | Firulais | 1 | ✔ | ✔ Dog Sprites (Shepardskin) | | Pack | Camina y mira; el pack trae también sentado y ladrando. |
+
+La hoja `juego/assets/aseprite/grupos/Chicas_playa_packs.png` reúne las tres exportaciones del ZIP de Piskel.
+Cada variante conserva tres orientaciones y ocho cuadros por orientación, cuatro de reposo y cuatro de caminata.
+La hoja `juego/assets/aseprite/grupos/Musculosos_playa_packs.png` viene de `Musculosos_33px_Piskel.zip` y usa
+el mismo formato. Sus siluetas ya miden de 32 a 34 píxeles de alto, así que se dibujan al tamaño original.
 
 **Sprites de Szadi asignados** (hoja, versión de color 0–3), definidos en `PREFERIDO` de `juego/ampay/packs.py`:
 

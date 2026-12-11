@@ -233,6 +233,10 @@ def _es_mujer(fid):
 
 
 PROPIAS = ASEPRITE / "famosos"                           # hojas retocadas de cada famoso (<id>.png, 256×144)
+GRUPOS = ASEPRITE / "grupos"                             # tres variantes de 256×144 apiladas por hoja
+CHICAS_PLAYA = GRUPOS / "Chicas_playa_packs.png"
+MUSCULOSOS = GRUPOS / "Musculosos_playa_packs.png"
+TAMANOS_CHICAS_PLAYA = ((27, 40), (29, 44), (29, 44))         # siluetas de 32–34 px, como los NPC de Szadi
 
 
 @lru_cache(maxsize=None)
@@ -308,11 +312,15 @@ def variante_de(fid):
 
 
 def variante_extra(e):
-    """Extras, chicas y musculosos: toman las variantes que no usa ningún famoso ese día."""
+    """Usa hojas propias para los grupitos cuando corresponde y variantes de Szadi para el resto."""
     n = int("".join(ch for ch in e.id if ch.isdigit()) or 0)
     if e.tipo == "chica":
+        if e.datos.get("playa") and CHICAS_PLAYA.is_file():
+            return CHICAS_PLAYA.stem, e.datos["k"]
         pool = _dia["libres"]["m"]
     elif e.tipo == "musculoso":
+        if MUSCULOSOS.is_file():
+            return MUSCULOSOS.stem, e.datos["k"]
         pool = _dia["libres"]["h"]
         n += 3                                             # que no coincidan con los primeros extras
     else:
@@ -322,15 +330,21 @@ def variante_extra(e):
 
 @lru_cache(maxsize=None)
 def _hoja_szadi(nombre):
-    if nombre.startswith("@"):                             # hoja propia: 3 filas, versión 0
-        img = pygame.image.load(str(PROPIAS / f"{nombre[1:]}.png"))
-        return img.convert_alpha() if pygame.display.get_surface() else img
-    return _cargar(SZADI / f"{nombre}.png")
+    if nombre in (CHICAS_PLAYA.stem, MUSCULOSOS.stem):
+        ruta = GRUPOS / f"{nombre}.png"
+    elif nombre.startswith("@"):                             # hoja propia: 3 filas, versión 0
+        ruta = PROPIAS / f"{nombre[1:]}.png"
+    else:
+        return _cargar(SZADI / f"{nombre}.png")
+    img = pygame.image.load(str(ruta))
+    return img.convert_alpha() if pygame.display.get_surface() else img
 
 
 @lru_cache(maxsize=None)
 def _cuadro(hoja, fila, col, espejo):
     img = _hoja_szadi(hoja).subsurface((col * 32, fila * 48, 32, 48))
+    if hoja == CHICAS_PLAYA.stem:
+        img = pygame.transform.scale(img, TAMANOS_CHICAS_PLAYA[fila // 3])
     return pygame.transform.flip(img, True, False) if espejo else img
 
 
@@ -350,7 +364,9 @@ def dibujar(s, var, x, y, mira=(0, 1), paso=0.0, moviendo=False, fase=0.0):
         col = 4 + int(paso * 1.3) % 4                      # 4 cuadros de caminar
     else:
         col = int(pygame.time.get_ticks() / 250 + fase) % 4  # 4 cuadros de respirar
-    s.blit(_cuadro(hoja, fila, col, d == "R"), (int(x) - 16, int(y) - 41))
+    img = _cuadro(hoja, fila, col, d == "R")
+    pie = (41 * img.get_height() + 47) // 48                # misma línea de apoyo tras escalar
+    s.blit(img, (int(x) - img.get_width() // 2, int(y) - pie))
 
 
 def fase_de(ident):

@@ -11,9 +11,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "herramientas"))
 
 import pygame  # noqa: E402
 
-from ampay import config  # noqa: E402
+from ampay import config, packs  # noqa: E402
 from ampay.app import App  # noqa: E402
 from ampay.escenas import AlAire, Calle, Edicion, Final, InicioDia, Portada, Tutorial  # noqa: E402
+from ampay.mundo import Mundo  # noqa: E402
+from ampay.partida import Partida  # noqa: E402
+from ampay.sprites import dibujar_entidad  # noqa: E402
 import bot  # noqa: E402
 
 
@@ -136,6 +139,76 @@ class TestJuegoCompleto(unittest.TestCase):
                 self.assertIsInstance(app.escena, Calle)
                 musica.assert_called_once_with(0.3)
                 musica.reset_mock()
+
+    def test_el_grupo_de_playa_dibuja_las_tres_variantes_de_piskel(self):
+        partida = Partida(5)
+        partida.dia = 2
+        hoja = pygame.image.load(str(packs.CHICAS_PLAYA))
+        self.assertEqual(hoja.get_size(), (256, 432))
+        with patch.object(config, "ARTE", "packs"), patch("pygame.time.get_ticks", return_value=0):
+            chicas = Mundo(partida, 5).grupos["chica"]["miembros"]
+            self.assertEqual([b.x - a.x for a, b in zip(chicas, chicas[1:])], [20, 20])
+            medidas = ((27, 40, 35), (29, 44, 38), (29, 44, 38))
+            for k, (chica, (ancho, alto, pie)) in enumerate(zip(chicas, medidas)):
+                chica.x, chica.y = 16, 41
+                chica.paso = 2.0
+                for mira, fila, espejo in (((0, 1), 1, False), ((0, -1), 2, False),
+                                           ((-1, 0), 0, False), ((1, 0), 0, True)):
+                    chica.mira = mira
+                    for moviendo in (False, True):
+                        chica.moviendo = moviendo
+                        with self.subTest(variante=k, mira=mira, moviendo=moviendo):
+                            col = 6 if moviendo else packs.fase_de(chica.id)
+                            cuadro = hoja.subsurface((col * 32, (k * 3 + fila) * 48, 32, 48))
+                            cuadro = pygame.transform.scale(cuadro, (ancho, alto))
+                            if espejo:
+                                cuadro = pygame.transform.flip(cuadro, True, False)
+                            esperado = pygame.Surface((32, 48), pygame.SRCALPHA)
+                            esperado.blit(cuadro, (16 - ancho // 2, 41 - pie))
+                            real = pygame.Surface((32, 48), pygame.SRCALPHA)
+                            dibujar_entidad(real, chica, 0)
+                            silueta = real.get_bounding_rect(128)
+                            self.assertIn(silueta.height, (32, 33, 34))
+                            self.assertLessEqual(silueta.width, 16)
+                            self.assertEqual(silueta.bottom, 41)
+                            self.assertEqual(pygame.image.tobytes(real, "RGBA"), pygame.image.tobytes(esperado, "RGBA"))
+
+    def test_el_grupo_mantiene_sus_sprites_fuera_de_la_playa(self):
+        partida = Partida(5)
+        for dia in (1, 3):
+            partida.dia = dia
+            chicas = Mundo(partida, 5).grupos["chica"]["miembros"]
+            for chica in chicas:
+                self.assertIn(packs.variante_extra(chica), packs.MUJERES)
+
+    def test_los_musculosos_dibujan_sus_variantes_en_los_tres_mapas(self):
+        partida = Partida(5)
+        hoja = pygame.image.load(str(packs.MUSCULOSOS))
+        self.assertEqual(hoja.get_size(), (256, 432))
+        casos = ((1, (0, 1), 1, 1), (2, (1, 0), 0, 6), (3, (0, -1), 2, 0))
+        with patch.object(config, "ARTE", "packs"), patch("pygame.time.get_ticks") as reloj:
+            for dia, mira, fila, col in casos:
+                partida.dia = dia
+                grupo = Mundo(partida, 5).grupos["musculoso"]["miembros"]
+                self.assertEqual([b.x - a.x for a, b in zip(grupo, grupo[1:])], [22, 22])
+                for k, personaje in enumerate(grupo):
+                    with self.subTest(dia=dia, variante=k):
+                        personaje.x, personaje.y = 16, 41
+                        personaje.mira = mira
+                        personaje.moviendo = col >= 4
+                        personaje.paso = 2.0
+                        reloj.return_value = 250 * ((col - packs.fase_de(personaje.id)) % 4)
+                        cuadro = hoja.subsurface((col * 32, (k * 3 + fila) * 48, 32, 48))
+                        if mira == (1, 0):
+                            cuadro = pygame.transform.flip(cuadro, True, False)
+                        esperado = pygame.Surface((32, 48), pygame.SRCALPHA)
+                        esperado.blit(cuadro, (0, 0))
+                        real = pygame.Surface((32, 48), pygame.SRCALPHA)
+                        dibujar_entidad(real, personaje, 0)
+                        silueta = real.get_bounding_rect(128)
+                        self.assertIn(silueta.height, (32, 33, 34))
+                        self.assertEqual(silueta.bottom, 41)
+                        self.assertEqual(pygame.image.tobytes(real, "RGBA"), pygame.image.tobytes(esperado, "RGBA"))
 
     def test_jugar_de_nuevo_desde_el_final(self):
         app = App(semilla=6, sonido=False)

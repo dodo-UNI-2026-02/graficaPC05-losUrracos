@@ -28,7 +28,7 @@ completa (33 mecánicas) queda en la rama `main`.
 | # | Mecánica | Cómo funciona | Decisión |
 |---|---|---|---|
 | 10 | Famosos | 6 al azar por día. Pasean, se cruzan (4 encuentros por día), se compran algo en los carritos y se acercan al grupito que les gusta. Sin habilidades. | |
-| 11 | Grupitos | 3 chicas (en bikini en la playa) y 3 musculosos (en short en la playa, en bividí en los otros mapas). Se mudan de sitio cada 14–20 s. | |
+| 11 | Grupitos | 3 chicas (en bikini en la playa) y 3 musculosos (en short en los tres mapas con el arte por defecto). Se mudan de sitio cada 14–20 s. | |
 | 12 | Carritos ambulantes | Máximo 2 por mapa, pregonan y avanzan despacio. | |
 | 13 | Firulais | Sigue a los famosos. | |
 | 14 | Peluchón y Yiyí | Se pegan a un famoso y lo graban unos segundos: si le tomas foto a ese famoso, vale la mitad. | |
